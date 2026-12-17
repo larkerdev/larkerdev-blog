@@ -17,6 +17,7 @@
  "docStatus": "full",
  "docNote": "docs/ 最完整：创作过程、改造方案、需求、评审、排期、验收、部署、使用说明共 20+ 份",
  "docCount": 22,
+ "contentKind": "story",
  "facts": {
   "first": "2026-11-25",
   "last": "2026-12-17",

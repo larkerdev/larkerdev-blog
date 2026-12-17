@@ -14,7 +14,12 @@
   "missing": 5,
   "commits": 256,
   "files": 18509,
-  "docs": 76
+  "docs": 76,
+  "kinds": {
+   "story": 17,
+   "readme": 0,
+   "facts": 0
+  }
  },
  "categories": [
   "全部",

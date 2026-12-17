@@ -17,6 +17,7 @@
  "docStatus": "missing",
  "docNote": "仓库里没有 docs/，也没有 README，创作过程只能从提交历史还原",
  "docCount": 0,
+ "contentKind": "story",
  "facts": {
   "first": "2026-12-04",
   "last": "2026-12-17",

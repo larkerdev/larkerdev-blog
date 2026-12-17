@@ -17,6 +17,7 @@
  "docStatus": "partial",
  "docNote": "docs/ 有需求提示词（trae.md）与前端设计系统详细设计文档，无创作过程记录",
  "docCount": 2,
+ "contentKind": "story",
  "facts": {
   "first": "2026-11-20",
   "last": "2026-11-20",

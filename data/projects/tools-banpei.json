@@ -16,6 +16,7 @@
  "docStatus": "partial",
  "docNote": "仅有 README（说明这是 Pages 部署副本，主仓库在 Gitee），无创作过程",
  "docCount": 1,
+ "contentKind": "story",
  "facts": {
   "first": "2026-12-10",
   "last": "2026-12-10",

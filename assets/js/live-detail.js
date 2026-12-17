@@ -62,6 +62,8 @@
       '<header class="article-head"><h1>' + B.esc(d.name) + '</h1>' +
       '<p class="lead">' + B.esc(d.tagline) + '</p>' +
       '<div class="head-row">' + B.badge(d.docStatus) +
+      (d.contentKind === 'readme' ? '<span class="kind">项目介绍 · 来自 README</span>' :
+        d.contentKind === 'facts' ? '<span class="kind">仅事实 · 无介绍</span>' : '') +
       '<span class="repo">' + B.esc(d.repo.replace('https://github.com/', '')) + '</span></div></header>' +
       '<div class="article-body"><div class="prose">' + d.story.html + '</div>' +
       '<aside class="side">' +

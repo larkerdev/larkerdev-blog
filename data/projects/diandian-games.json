@@ -17,6 +17,7 @@
  "docStatus": "full",
  "docNote": "docs/ 有架构与更新规范、功能与合规评审报告、部署上线指南，9 个子项目各有 CHANGELOG",
  "docCount": 32,
+ "contentKind": "story",
  "facts": {
   "first": "2026-12-16",
   "last": "2026-12-17",

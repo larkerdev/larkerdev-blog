@@ -17,6 +17,7 @@
  "docStatus": "full",
  "docNote": "docs/ 有创作记录（V1–V6 迭代全过程与六个坑）、A4 打印工具说明、模版对照",
  "docCount": 3,
+ "contentKind": "story",
  "facts": {
   "first": "2026-11-23",
   "last": "2026-11-23",

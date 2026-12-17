@@ -17,6 +17,7 @@
  "docStatus": "full",
  "docNote": "docs/ 有创作过程记录（自媒体素材）、技术点与核心实现、变更历史、使用说明四份",
  "docCount": 6,
+ "contentKind": "story",
  "facts": {
   "first": "2026-12-17",
   "last": "2026-12-17",

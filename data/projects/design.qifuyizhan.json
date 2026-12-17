@@ -16,6 +16,7 @@
  "docStatus": "partial",
  "docNote": "有 README（运行方式、目录结构、部署），无创作过程记录",
  "docCount": 1,
+ "contentKind": "story",
  "facts": {
   "first": "2026-11-20",
   "last": "2026-11-20",

@@ -17,6 +17,7 @@
  "docStatus": "missing",
  "docNote": "无 README、无 docs/，只有 README.pdf 与 5 次提交，创作记录缺失",
  "docCount": 0,
+ "contentKind": "story",
  "facts": {
   "first": "2024-09-08",
   "last": "2024-09-18",

@@ -15,6 +15,7 @@
  "docStatus": "missing",
  "docNote": "纯产物仓库，无 README、无 docs/，仅 4 次提交",
  "docCount": 0,
+ "contentKind": "story",
  "facts": {
   "first": "2026-12-05",
   "last": "2026-12-05",

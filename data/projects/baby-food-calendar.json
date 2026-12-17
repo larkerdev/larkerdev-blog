@@ -17,6 +17,7 @@
  "docStatus": "full",
  "docNote": "docs/ 有辅食日历创作过程、变更记录、上线配置文档三份",
  "docCount": 4,
+ "contentKind": "story",
  "facts": {
   "first": "2026-12-16",
   "last": "2026-12-16",

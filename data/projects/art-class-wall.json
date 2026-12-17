@@ -17,6 +17,7 @@
  "docStatus": "missing",
  "docNote": "仓库无 docs/、无 README，只有 3 次提交，过程无从还原",
  "docCount": 0,
+ "contentKind": "story",
  "facts": {
   "first": "2026-11-19",
   "last": "2026-11-19",

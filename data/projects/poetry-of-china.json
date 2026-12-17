@@ -16,6 +16,7 @@
  "docStatus": "partial",
  "docNote": "无 README、无 docs/，只有一份「使用说明.html」；创作记录缺失",
  "docCount": 0,
+ "contentKind": "story",
  "facts": {
   "first": "2026-11-20",
   "last": "2026-12-05",

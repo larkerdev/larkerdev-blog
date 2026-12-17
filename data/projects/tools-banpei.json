@@ -1,0 +1,102 @@
+{
+ "id": "tools-banpei",
+ "name": "班配",
+ "tagline": "班级搭配助手，从版式到字都能自己改",
+ "category": "班级工具",
+ "stack": [
+  "单文件 HTML",
+  "原生 JS"
+ ],
+ "repo": "https://github.com/larkerdev/tools-banpei",
+ "site": "https://banpei.ximyan.com",
+ "commits": 16,
+ "files": 4,
+ "first": "2026-12-10",
+ "last": "2026-12-10",
+ "docStatus": "partial",
+ "docNote": "仅有 README（说明这是 Pages 部署副本，主仓库在 Gitee），无创作过程",
+ "docCount": 1,
+ "facts": {
+  "first": "2026-12-10",
+  "last": "2026-12-10",
+  "commits": 16,
+  "files": 4,
+  "docCount": 1,
+  "docStatus": "partial",
+  "docNote": "仅有 README（说明这是 Pages 部署副本，主仓库在 Gitee），无创作过程"
+ },
+ "story": {
+  "html": "<h2 id=\"这是什么\">这是什么</h2>\n<p>班级文化布置的排版助手：输入站点名称、拼音、标语、印章用字，直接出可打印的版式。16 次提交全部集中在 2026-12-10 一天，版本号从 M0.1 走到 M0.16，是一轮高密度的小步迭代。</p>\n<h2 id=\"能确认的过程\">能确认的过程</h2>\n<ul><li><strong>M0.14</strong>：站点名称、拼音、标语、印章用字都可自定义。</li><li><strong>M0.15</strong>：去掉铅笔款，末尾改成自定义字标识位。</li><li><strong>M0.16</strong>：拼音与标语支持留空。</li></ul>\n<p>从版本说明能看出迭代方向很清楚——<strong>先做能改，再做少即是多</strong>：能自填的字段一项项加上去，然后砍掉不好用的样式（铅笔款），把版式收敛到少数几种。</p>\n<h2 id=\"仓库结构\">仓库结构</h2>\n<p>这个 GitHub 仓库是 <code>deploy.sh</code> 生成的 Pages 部署副本，只有一个 <code>index.html</code> 加 <code>.nojekyll</code>；主仓库在 Gitee，本目录在主仓库里被 <code>.gitignore</code> 排除。</p>\n<h2 id=\"资料现状\">资料现状</h2>\n<p><strong>只有部署说明，缺创作记录。</strong> 版本号与提交说明能拼出迭代顺序，但每个版式为什么留、为什么砍，没有留档。</p>",
+  "toc": [
+   {
+    "id": "这是什么",
+    "text": "这是什么"
+   },
+   {
+    "id": "能确认的过程",
+    "text": "能确认的过程"
+   },
+   {
+    "id": "仓库结构",
+    "text": "仓库结构"
+   },
+   {
+    "id": "资料现状",
+    "text": "资料现状"
+   }
+  ],
+  "chars": 423
+ },
+ "docs": [
+  {
+   "path": "README.md",
+   "size": 349,
+   "sizeText": "349 B"
+  }
+ ],
+ "commitsList": [
+  {
+   "date": "2026-12-10",
+   "subject": "M0.16：拼音与标语支持留空"
+  },
+  {
+   "date": "2026-12-10",
+   "subject": "M0.15：去掉铅笔款，末尾改成自定义字标识位"
+  },
+  {
+   "date": "2026-12-10",
+   "subject": "M0.14：站点名称/拼音/标语/印章用字可自定义"
+  },
+  {
+   "date": "2026-12-10",
+   "subject": "M0.13：建班导入框补备份来源指引"
+  },
+  {
+   "date": "2026-12-10",
+   "subject": "M0.12：建班页支持从备份文件/文本直接导入建班"
+  },
+  {
+   "date": "2026-12-10",
+   "subject": "M0.11：设置面板扩充（8 款标识 / 3 种字体 / 9 套主题色）"
+  },
+  {
+   "date": "2026-12-10",
+   "subject": "M0.10：默认座位阵列 logo + 设置面板可选四种品牌标识"
+  },
+  {
+   "date": "2026-12-10",
+   "subject": "M0.9：logo 位加标语 + 页头吸顶常驻"
+  }
+ ],
+ "neighbors": {
+  "prev": {
+   "id": "baby-food-calendar",
+   "name": "辅食日历"
+  },
+  "next": {
+   "id": "poetry-of-china",
+   "name": "古诗站"
+  }
+ },
+ "generatedAt": "2026-12-17 22:57"
+}

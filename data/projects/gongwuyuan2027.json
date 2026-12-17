@@ -1,0 +1,77 @@
+{
+ "id": "gongwuyuan2027",
+ "name": "公务员招考信息",
+ "tagline": "340 条招考信息，一个能按地区、单位、时间筛的静态站",
+ "category": "信息聚合",
+ "stack": [
+  "HTML",
+  "CSS",
+  "原生 JS"
+ ],
+ "repo": "https://github.com/larkerdev/gongwuyuan2027",
+ "site": "https://gwy2027.ximyan.com",
+ "commits": 3,
+ "files": 14,
+ "first": "2026-12-04",
+ "last": "2026-12-04",
+ "docStatus": "missing",
+ "docNote": "仓库无 docs/ 与 README，仅有 3 次提交，过程信息极少",
+ "docCount": 0,
+ "facts": {
+  "first": "2026-12-04",
+  "last": "2026-12-04",
+  "commits": 3,
+  "files": 14,
+  "docCount": 0,
+  "docStatus": "missing",
+  "docNote": "仓库无 docs/ 与 README，仅有 3 次提交，过程信息极少"
+ },
+ "story": {
+  "html": "<h2 id=\"缘起\">缘起</h2>\n<p>国考、省考、事业单位的公告分散在各省人事考试网，报名时间窗口短，错过就是一年。目标很直接：把招考公告聚成一张可筛选的表，按地区、单位、时间排序，点进去看原文。</p>\n<h2 id=\"过程\">过程</h2>\n<p><strong>2026-12-04 一次性成型。</strong> 首版提交就带上了 340 条招考数据，<code>data-json/</code> 存结构化数据，页面按职能拆成五张：<code>index.html</code>（总览）、<code>positions.html</code>（职位表）、<code>detail.html</code> 与 <code>post-detail.html</code>（详情两级）、<code>stats.html</code>（统计）、<code>about.html</code>（说明）。</p>\n<p><strong>同一天完成域名与前端产物同步。</strong> 提交记录显示「同步公务员招考网站前端产物（2026-12-04，340 条招考数据）」，之后只补了 CNAME。也就是说这是一个「一次建站、数据待续」的项目。</p>\n<h2 id=\"取舍\">取舍</h2>\n<ul><li>两级详情：<code>detail.html</code> 看公告，<code>post-detail.html</code> 看单个职位，避免一张长表塞进所有字段。</li><li>数据全静态：JSON 直接跟着仓库走，托管在 Pages 上不需要任何后端。</li><li>只有 3 次提交说明抓取脚本没有进这个仓库；数据更新目前是手工同步。</li></ul>\n<h2 id=\"资料现状\">资料现状</h2>\n<p><strong>缺少创作记录。</strong> 没有 <code>docs/</code>、没有 README，连数据字段口径都没有文档。真要长期维护，至少需要：数据来源清单、字段说明、更新频率与手工同步步骤。</p>",
+  "toc": [
+   {
+    "id": "缘起",
+    "text": "缘起"
+   },
+   {
+    "id": "过程",
+    "text": "过程"
+   },
+   {
+    "id": "取舍",
+    "text": "取舍"
+   },
+   {
+    "id": "资料现状",
+    "text": "资料现状"
+   }
+  ],
+  "chars": 579
+ },
+ "docs": [],
+ "commitsList": [
+  {
+   "date": "2026-12-04",
+   "subject": "Create CNAME"
+  },
+  {
+   "date": "2026-12-04",
+   "subject": "同步公务员招考网站前端产物（2026-12-04，340条招考数据）"
+  },
+  {
+   "date": "2026-12-04",
+   "subject": "Initial commit"
+  }
+ ],
+ "neighbors": {
+  "prev": {
+   "id": "K12Ace",
+   "name": "K12Ace 中小学赛事"
+  },
+  "next": {
+   "id": "k12-family-study-nav",
+   "name": "起步线 K12"
+  }
+ },
+ "generatedAt": "2026-12-17 22:57"
+}

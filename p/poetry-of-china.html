@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>古诗站 · larkerdev 创作志</title>
 <meta name="description" content="以《全唐诗》级数据打底，做成能读、能查、能听的静态站">
+<meta name="theme-color" content="#f6f2ea">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/style.css">
-
 </head>
 <body><header class="site-head">
-  <a class="brand" href="../index.html">
+  <a class="brand" href="../../index.html">
     <span class="brand-mark">记</span>
     <span class="brand-text"><strong>larkerdev</strong><em>创作志</em></span>
   </a>
   <nav class="site-nav">
-    <a href="../index.html">项目</a>
-    <a href="../about.html">关于</a>
+    <a href="../../index.html">项目</a>
+    <a href="../../about.html">关于</a>
     <a href="https://github.com/larkerdev" target="_blank" rel="noopener">GitHub</a>
   </nav>
 </header>
@@ -33,19 +33,20 @@
 
   <div class="article-body">
     <div class="prose">
-      <h2>这是什么</h2>
+      <h2 id="这是什么">这是什么</h2>
 <p>一个古诗主题的静态站：按诗人、按体裁、按诗集浏览，正文页、作者页、检索页齐全，共 8600 多个文件，<code>_astro/</code> 下是构建产物，说明这是一次 Astro 构建、直接发布 dist 的做法。</p>
-<h2>能确认的过程</h2>
+<h2 id="能确认的过程">能确认的过程</h2>
 <ul><li><strong>2026-11-20 首次上线</strong>，之后到 12-05 共 14 次构建提交。</li><li><strong>提交信息统一是 <code>build(textbook): 同步教材产物 ...</code></strong>，说明内容与页面由构建流水线产出，仓库里存的是产物而不是源码；每次内容更新就是重跑一次构建。</li><li><strong>12-05 出现 <code>poetry-of-china-preview</code> 与正文分离</strong>：草稿预览单独出一个仓库，正式站只在内容定稿后构建。</li></ul>
-<h2>需要说明的一点</h2>
+<h2 id="需要说明的一点">需要说明的一点</h2>
 <p>这个仓库是<strong>产物仓库</strong>：没有源码、没有构建脚本、没有 README。因此「作品是怎么做出来的」目前无法从仓库还原，只能看到结果与更新节奏。</p>
-<h2>资料现状</h2>
+<h2 id="资料现状">资料现状</h2>
 <p><strong>缺创作记录，也缺源码位置说明。</strong> 建议至少补一份 README，写清：数据来源、构建命令、源码仓库地址、预览仓库与正式仓库的发布流程。</p>
     </div>
     <aside class="side">
       <div class="side-box">
         <h4>项目档案</h4>
-        <dl class="facts"><div><dt>分类</dt><dd>内容站点</dd></div><div><dt>首次提交</dt><dd>2026-11-20</dd></div><div><dt>最近更新</dt><dd>2026-12-05</dd></div><div><dt>提交次数</dt><dd>14 次</dd></div><div><dt>文件数</dt><dd>8658 个</dd></div><div><dt>docs 文档</dt><dd>无</dd></div></dl><div class="fact-links"><a class="btn" href="https://github.com/larkerdev/poetry-of-china" target="_blank" rel="noopener">仓库</a><a class="btn btn-ghost" href="https://poetry.ximyan.com" target="_blank" rel="noopener">访问站点</a></div>
+        <dl class="facts"><div><dt>分类</dt><dd>内容站点</dd></div><div><dt>首次提交</dt><dd>2026-11-20</dd></div><div><dt>最近更新</dt><dd>2026-12-05</dd></div><div><dt>提交次数</dt><dd>14 次</dd></div><div><dt>文件数</dt><dd>8658 个</dd></div><div><dt>docs 文档</dt><dd>无</dd></div></dl>
+        <div class="fact-links"><a class="btn" href="https://github.com/larkerdev/poetry-of-china" target="_blank" rel="noopener">仓库</a><a class="btn btn-ghost" href="https://poetry.ximyan.com" target="_blank" rel="noopener">访问站点</a></div>
       </div>
       <div class="side-box">
         <h4>资料状态 · 有文档</h4>
@@ -63,9 +64,8 @@
   <nav class="pager"><a href="tools-banpei.html"><small>上一个</small><strong>班配</strong></a><a class="next" href="poetry-of-china-preview.html"><small>下一个</small><strong>古诗站 · 草稿预览</strong></a></nav>
 </main>
 <footer class="site-foot">
-  <p>收录 17 个项目 · 资料与原文归档在仓库 <code>docs/</code> 目录</p>
-  <p class="muted">数据来自 GitHub  自动同步，创作过程整理自各项目 docs。</p>
-  <p class="muted">返回 <a href="../index.html">静态列表</a> 或 <a href="../index-spa.html">运行时列表</a></p>
+  <p>项目索引 · 资料与原文归档在仓库 <code>docs/</code> 目录</p>
+  <p class="muted">返回 <a href="../index.html">静态列表</a> 或 <a href="../spa/index.html">运行时列表</a></p>
 </footer>
 </body>
 </html>

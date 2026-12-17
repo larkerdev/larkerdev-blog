@@ -1,0 +1,82 @@
+{
+ "id": "design.qifuyizhan",
+ "name": "企服驿站",
+ "tagline": "企业全流程服务网站，内容全在 JSON 里",
+ "category": "设计与实验",
+ "stack": [
+  "静态 HTML",
+  "JSON 数据层"
+ ],
+ "repo": "https://github.com/larkerdev/design.qifuyizhan",
+ "site": "https://qifuyizhan.ximyan.com",
+ "commits": 3,
+ "files": 55,
+ "first": "2026-11-20",
+ "last": "2026-11-20",
+ "docStatus": "partial",
+ "docNote": "有 README（运行方式、目录结构、部署），无创作过程记录",
+ "docCount": 1,
+ "facts": {
+  "first": "2026-11-20",
+  "last": "2026-11-20",
+  "commits": 3,
+  "files": 55,
+  "docCount": 1,
+  "docStatus": "partial",
+  "docNote": "有 README（运行方式、目录结构、部署），无创作过程记录"
+ },
+ "story": {
+  "html": "<h2 id=\"这是什么\">这是什么</h2>\n<p>一套纯静态、无构建、无框架的企业服务网站：服务清单、服务详情、办事流程向导、政策库、政策详情、关于、隐私、条款、404，共十来个页面。所有内容（服务、政策、流程、站点信息）放在 <code>assets/data/*.json</code>，页面按业务模块拆开，改内容不用改代码。</p>\n<h2 id=\"能确认的过程\">能确认的过程</h2>\n<p><strong>2026-11-20 建站并上线</strong>（<code>qifuyizhan.ximyan.com</code>）。3 次提交：Initial commit、<code>init FIRST</code>、Create CNAME——典型的「设计稿直接落成站点」路径，与同账户下的 <code>design.ai-web</code> 同日，属于同一批设计实验。</p>\n<h2 id=\"结构上的决定\">结构上的决定</h2>\n<ul><li><strong>内容与页面分离</strong>：<code>assets/data/</code> 存服务、政策、流程数据，页面只负责渲染与筛选。</li><li><strong>按业务模块拆页</strong>：服务列表、服务详情、流程向导、政策库各占独立文件，避免单页塞进所有逻辑。</li><li><strong>必须走 HTTP</strong>：<code>file://</code> 下浏览器不允许读本地 JSON，README 明确要求在目录里起 <code>python3 -m http.server</code>，否则顶部会出现红色提示条。</li><li><strong>四阶段流程可勾选</strong>：办事向导的任务清单带本地进度保存。</li></ul>\n<h2 id=\"资料现状\">资料现状</h2>\n<p><strong>只有 README，缺创作记录。</strong> 目录结构与运行方式写得很清楚，但信息架构为什么这么分、政策数据从哪儿来、设计稿与实现差多少，都没有留档。</p>",
+  "toc": [
+   {
+    "id": "这是什么",
+    "text": "这是什么"
+   },
+   {
+    "id": "能确认的过程",
+    "text": "能确认的过程"
+   },
+   {
+    "id": "结构上的决定",
+    "text": "结构上的决定"
+   },
+   {
+    "id": "资料现状",
+    "text": "资料现状"
+   }
+  ],
+  "chars": 585
+ },
+ "docs": [
+  {
+   "path": "README.md",
+   "size": 6071,
+   "sizeText": "6 KB"
+  }
+ ],
+ "commitsList": [
+  {
+   "date": "2026-11-20",
+   "subject": "Create CNAME"
+  },
+  {
+   "date": "2026-11-20",
+   "subject": "init  FIRST"
+  },
+  {
+   "date": "2026-11-20",
+   "subject": "Initial commit"
+  }
+ ],
+ "neighbors": {
+  "prev": {
+   "id": "design.ai-web",
+   "name": "AI 生成网页设计系统"
+  },
+  "next": {
+   "id": "art-class-wall",
+   "name": "小小美术馆"
+  }
+ },
+ "generatedAt": "2026-12-17 22:57"
+}

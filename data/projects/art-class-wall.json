@@ -1,0 +1,73 @@
+{
+ "id": "art-class-wall",
+ "name": "小小美术馆",
+ "tagline": "美术班的作品墙，每幅画都有自己的位置",
+ "category": "教育成长",
+ "stack": [
+  "HTML",
+  "CSS",
+  "原生 JS"
+ ],
+ "repo": "https://github.com/larkerdev/art-class-wall",
+ "site": "https://art-wall.design.ximyan.com",
+ "commits": 3,
+ "files": 72,
+ "first": "2026-11-19",
+ "last": "2026-11-19",
+ "docStatus": "missing",
+ "docNote": "仓库无 docs/、无 README，只有 3 次提交，过程无从还原",
+ "docCount": 0,
+ "facts": {
+  "first": "2026-11-19",
+  "last": "2026-11-19",
+  "commits": 3,
+  "files": 72,
+  "docCount": 0,
+  "docStatus": "missing",
+  "docNote": "仓库无 docs/、无 README，只有 3 次提交，过程无从还原"
+ },
+ "story": {
+  "html": "<h2 id=\"这是什么\">这是什么</h2>\n<p>「小小美术馆 · 美术班作品墙」：把班里孩子的画作按作者、主题排成一面墙，点开看大图。纯静态，数据放 <code>data/</code>，样式在 <code>css/</code>，画作资源在 <code>assets/</code>，<code>a/</code> 下是可直接分享的单幅页面。</p>\n<h2 id=\"能确认的过程\">能确认的过程</h2>\n<p><strong>2026-11-19 一次性建站。</strong> 三次提交分别是 Initial commit、init first、Create CNAME，也就是说站点在一天内完成并挂上 <code>art-wall.design.ximyan.com</code>，之后没有继续迭代的记录。</p>\n<h2 id=\"资料现状\">资料现状</h2>\n<p><strong>缺少创作记录，也缺少 README。</strong> 目前能确认的只有目录结构与提交时间，作品组织方式（按作者还是按主题）、图片压缩口径、隐私处理（是否公开孩子姓名）都没有文档。这类面向未成年人作品的站点，隐私口径尤其应该落成文字。</p>",
+  "toc": [
+   {
+    "id": "这是什么",
+    "text": "这是什么"
+   },
+   {
+    "id": "能确认的过程",
+    "text": "能确认的过程"
+   },
+   {
+    "id": "资料现状",
+    "text": "资料现状"
+   }
+  ],
+  "chars": 347
+ },
+ "docs": [],
+ "commitsList": [
+  {
+   "date": "2026-11-19",
+   "subject": "Create CNAME"
+  },
+  {
+   "date": "2026-11-19",
+   "subject": "init first"
+  },
+  {
+   "date": "2026-11-19",
+   "subject": "Initial commit"
+  }
+ ],
+ "neighbors": {
+  "prev": {
+   "id": "design.qifuyizhan",
+   "name": "企服驿站"
+  },
+  "next": {
+   "id": "demo_sjz2025",
+   "name": "干细胞学院网站 Demo"
+  }
+ },
+ "generatedAt": "2026-12-17 22:57"
+}

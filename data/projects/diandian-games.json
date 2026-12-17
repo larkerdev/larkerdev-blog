@@ -1,0 +1,258 @@
+{
+ "id": "diandian-games",
+ "name": "点点的游戏和学习",
+ "tagline": "9 个打开即用的网页小项目，一个稳定的总入口",
+ "category": "教育成长",
+ "stack": [
+  "HTML",
+  "CSS",
+  "原生 JS"
+ ],
+ "repo": "https://github.com/larkerdev/diandian-games",
+ "site": "https://games.ximyan.com",
+ "commits": 9,
+ "files": 112,
+ "first": "2026-12-16",
+ "last": "2026-12-17",
+ "docStatus": "full",
+ "docNote": "docs/ 有架构与更新规范、功能与合规评审报告、部署上线指南，9 个子项目各有 CHANGELOG",
+ "docCount": 32,
+ "facts": {
+  "first": "2026-12-16",
+  "last": "2026-12-17",
+  "commits": 9,
+  "files": 112,
+  "docCount": 32,
+  "docStatus": "full",
+  "docNote": "docs/ 有架构与更新规范、功能与合规评审报告、部署上线指南，9 个子项目各有 CHANGELOG"
+ },
+ "story": {
+  "html": "<h2 id=\"缘起\">缘起</h2>\n<p>给孩子做的东西，第一版往往是散的：每个小游戏一个 HTML，发在会话里，过两周就找不到了。这个项目要解决的是「收得住」——根目录是稳定的总入口门户，<code>games/</code> 下每个游戏都是独立、自包含的子目录（自带 <code>index.html</code>、<code>README.md</code>、<code>docs/</code>）。</p>\n<h2 id=\"过程\">过程</h2>\n<p><strong>2026-12-12 ～ 12-16 子项目陆续创建。</strong> 从 01 混合运算闯关起步，依次做出 02 猫猫过家家、03 古诗词学堂、04 拼音、05 单词、06 奥数、07 观察力、08 自我认知测评。</p>\n<p><strong>2026-12-16 集合架构重构 + 功能与合规评审。</strong> 同一天补了三份文档：架构与更新规范、子项目功能与合规评审报告、部署上线指南。评审报告逐个过版权与隐私口径，直接引出 07 的双图库整改。</p>\n<p><strong>2026-12-17 增补 09 幸运抽奖屋，门户改为页面/数据分离。</strong> <code>site.data.js</code> 存导航与汇总数据，<code>build.py</code> 只在新增子项目时跑一次，更新单个游戏只改它自己的目录。</p>\n<p><strong>2026-12-17 版权整改与体验优化。</strong> 07 观察力改成「点点自制图库 + 原版图库」双分类；09 抽奖屋 v1.1.0 重做开奖动画与转盘排版。</p>\n<h2 id=\"架构上的关键约定\">架构上的关键约定</h2>\n<ul><li><strong>增量维护</strong>：改一个子项目不碰其它目录，只有新增子项目才重建汇总入口。</li><li><strong>每个子项目自带文档</strong>：<code>docs/CHANGELOG.md</code> 记版本，<code>docs/合规与隐私说明.md</code> 记数据边界，<code>docs/项目说明.md</code> 记玩法与实现。</li><li><strong>纯前端零依赖</strong>：无后端、无数据库，<code>build.py</code> 只生成汇总清单，缺了也能手工改。</li></ul>\n<h2 id=\"资料现状\">资料现状</h2>\n<p><strong>创作资料最齐全的一个。</strong> 集合层有规范、评审、部署三份长文，子项目层 9 份 CHANGELOG 加各自的合规说明与项目说明，可以直接作为「一个项目该怎么留档」的样板。</p>",
+  "toc": [
+   {
+    "id": "缘起",
+    "text": "缘起"
+   },
+   {
+    "id": "过程",
+    "text": "过程"
+   },
+   {
+    "id": "架构上的关键约定",
+    "text": "架构上的关键约定"
+   },
+   {
+    "id": "资料现状",
+    "text": "资料现状"
+   }
+  ],
+  "chars": 760
+ },
+ "docs": [
+  {
+   "path": "README.md",
+   "size": 8547,
+   "sizeText": "8 KB"
+  },
+  {
+   "path": "docs/CHANGELOG.md",
+   "size": 6973,
+   "sizeText": "7 KB"
+  },
+  {
+   "path": "docs/子项目功能与合规评审报告.md",
+   "size": 23221,
+   "sizeText": "23 KB"
+  },
+  {
+   "path": "docs/架构与更新规范.md",
+   "size": 9907,
+   "sizeText": "10 KB"
+  },
+  {
+   "path": "docs/部署上线指南.md",
+   "size": 11198,
+   "sizeText": "11 KB"
+  },
+  {
+   "path": "games/01-math-mixed/docs/CHANGELOG.md",
+   "size": 555,
+   "sizeText": "555 B"
+  },
+  {
+   "path": "games/01-math-mixed/docs/合规与隐私说明.md",
+   "size": 1800,
+   "sizeText": "2 KB"
+  },
+  {
+   "path": "games/01-math-mixed/docs/项目说明.md",
+   "size": 2685,
+   "sizeText": "3 KB"
+  },
+  {
+   "path": "games/02-cat-house/docs/CHANGELOG.md",
+   "size": 543,
+   "sizeText": "543 B"
+  },
+  {
+   "path": "games/02-cat-house/docs/合规与隐私说明.md",
+   "size": 1864,
+   "sizeText": "2 KB"
+  },
+  {
+   "path": "games/02-cat-house/docs/项目说明.md",
+   "size": 2967,
+   "sizeText": "3 KB"
+  },
+  {
+   "path": "games/03-poetry/docs/CHANGELOG.md",
+   "size": 684,
+   "sizeText": "684 B"
+  },
+  {
+   "path": "games/03-poetry/docs/合规与隐私说明.md",
+   "size": 1997,
+   "sizeText": "2 KB"
+  },
+  {
+   "path": "games/03-poetry/docs/项目说明.md",
+   "size": 2506,
+   "sizeText": "2 KB"
+  },
+  {
+   "path": "games/04-pinyin/docs/CHANGELOG.md",
+   "size": 695,
+   "sizeText": "695 B"
+  },
+  {
+   "path": "games/04-pinyin/docs/合规与隐私说明.md",
+   "size": 2343,
+   "sizeText": "2 KB"
+  },
+  {
+   "path": "games/04-pinyin/docs/项目说明.md",
+   "size": 2994,
+   "sizeText": "3 KB"
+  },
+  {
+   "path": "games/05-words/docs/CHANGELOG.md",
+   "size": 531,
+   "sizeText": "531 B"
+  },
+  {
+   "path": "games/05-words/docs/合规与隐私说明.md",
+   "size": 2173,
+   "sizeText": "2 KB"
+  },
+  {
+   "path": "games/05-words/docs/项目说明.md",
+   "size": 2850,
+   "sizeText": "3 KB"
+  },
+  {
+   "path": "games/06-aoshu/docs/CHANGELOG.md",
+   "size": 1426,
+   "sizeText": "1 KB"
+  },
+  {
+   "path": "games/06-aoshu/docs/合规与隐私说明.md",
+   "size": 2216,
+   "sizeText": "2 KB"
+  },
+  {
+   "path": "games/06-aoshu/docs/项目说明.md",
+   "size": 3303,
+   "sizeText": "3 KB"
+  },
+  {
+   "path": "games/07-eye/docs/CHANGELOG.md",
+   "size": 3219,
+   "sizeText": "3 KB"
+  },
+  {
+   "path": "games/07-eye/docs/合规与隐私说明.md",
+   "size": 5403,
+   "sizeText": "5 KB"
+  },
+  {
+   "path": "games/07-eye/docs/项目说明.md",
+   "size": 6332,
+   "sizeText": "6 KB"
+  },
+  {
+   "path": "games/08-self-portrait/docs/CHANGELOG.md",
+   "size": 643,
+   "sizeText": "643 B"
+  },
+  {
+   "path": "games/08-self-portrait/docs/合规与隐私说明.md",
+   "size": 2607,
+   "sizeText": "3 KB"
+  },
+  {
+   "path": "games/08-self-portrait/docs/项目说明.md",
+   "size": 2776,
+   "sizeText": "3 KB"
+  },
+  {
+   "path": "games/09-lottery/docs/CHANGELOG.md",
+   "size": 2642,
+   "sizeText": "3 KB"
+  },
+  {
+   "path": "games/09-lottery/docs/合规与隐私说明.md",
+   "size": 4483,
+   "sizeText": "4 KB"
+  },
+  {
+   "path": "games/09-lottery/docs/项目说明.md",
+   "size": 6126,
+   "sizeText": "6 KB"
+  }
+ ],
+ "commitsList": [
+  {
+   "date": "2026-12-17",
+   "subject": "feat(lottery): 09抽奖屋v1.1.0 开奖动画与转盘排版优化，记录新增玩法标签"
+  },
+  {
+   "date": "2026-12-17",
+   "subject": "feat: 新增09幸运抽奖屋并重构门户为页面/数据分离架构"
+  },
+  {
+   "date": "2026-12-16",
+   "subject": "fix: 汇总门户移动端适配优化（修复窄屏横向溢出与卡片标签重叠，导航折叠，触控/安全区/弹窗优化）"
+  },
+  {
+   "date": "2026-12-16",
+   "subject": "chore: publish.sh 推送前 rebase 远程；部署指南按实测更新令牌/凭证/CNAME 自动提交说明"
+  },
+  {
+   "date": "2026-12-16",
+   "subject": "Create CNAME"
+  },
+  {
+   "date": "2026-12-16",
+   "subject": "Delete CNAME"
+  },
+  {
+   "date": "2026-12-16",
+   "subject": "chore: 新增 GitHub Pages 一键部署脚本（建仓/推送/Pages/域名/证书/HTTPS/验收，幂等）"
+  },
+  {
+   "date": "2026-12-16",
+   "subject": "docs: 新增 GitHub Pages + games.ximyan.com 部署上线指南"
+  }
+ ],
+ "neighbors": {
+  "prev": {
+   "id": "xiaozhao2027",
+   "name": "2027 届校招信息站"
+  },
+  "next": {
+   "id": "tools-clock",
+   "name": "全屏时钟"
+  }
+ },
+ "generatedAt": "2026-12-17 22:57"
+}

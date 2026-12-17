@@ -1,0 +1,97 @@
+{
+ "id": "xiaozhao2027",
+ "name": "2027 届校招信息站",
+ "tagline": "把散在各处的计算机类校招信息，收成一张能每天刷新的表",
+ "category": "信息聚合",
+ "stack": [
+  "HTML",
+  "CSS",
+  "原生 JS"
+ ],
+ "repo": "https://github.com/larkerdev/xiaozhao2027",
+ "site": "https://xiaozhao.ximyan.com",
+ "commits": 28,
+ "files": 421,
+ "first": "2026-12-04",
+ "last": "2026-12-17",
+ "docStatus": "missing",
+ "docNote": "仓库里没有 docs/，也没有 README，创作过程只能从提交历史还原",
+ "docCount": 0,
+ "facts": {
+  "first": "2026-12-04",
+  "last": "2026-12-17",
+  "commits": 28,
+  "files": 421,
+  "docCount": 0,
+  "docStatus": "missing",
+  "docNote": "仓库里没有 docs/，也没有 README，创作过程只能从提交历史还原"
+ },
+ "story": {
+  "html": "<h2 id=\"缘起\">缘起</h2>\n<p>2027 届的秋招信息散在学校就业网、企业官网、公众号和各类群聊里，同一家公司不同批次的投递时间经常被漏掉。与其每天在十几个页面之间翻，不如做一个每天自动同步的站：只聚合计算机类岗位，只保留「什么时候开、招什么、去哪儿投」这三件事。</p>\n<h2 id=\"过程\">过程</h2>\n<p><strong>2026-12-04 首版上线。</strong> 先立骨架：<code>index.html</code> 做总览，<code>jobs.html</code> 列岗位，<code>jobs-data.js</code> 存数据。页面是纯静态的，数据用 <code>data.js</code> 和独立的 JSON 分开放，改数据不用碰模板。</p>\n<p><strong>分批补齐栏目。</strong> 随后陆续加了 <code>rec-data.js</code>（推荐位数据）、<code>analysis/</code>（按公司、城市、批次的统计产物）、<code>daily/</code>（每天新增的增量页）、<code>units/</code>（按单位拆的详情条目）。每个目录都只装一类数据，页面按需读取，避免单文件越滚越大。</p>\n<p><strong>2026-12-16 起进入日常同步。</strong> 提交记录变成「站点同步 2026-12-17 14:00」这样的固定节奏，一天两到三轮，说明数据抓取与发布已经跑成流水线，人只需要看结果。</p>\n<h2 id=\"取舍\">取舍</h2>\n<ul><li>只做计算机类：范围一收窄，抓取规则和去重逻辑就简单得多，也不用为「岗位该不该收录」反复讨论。</li><li>数据与模板分离：<code>data.js</code>、<code>jobs-data.js</code>、<code>rec-data.js</code> 各自独立，页面只负责渲染，改版不动数据。</li><li>增量优先：<code>daily/</code> 只放当天新增，历史数据不回写，站点体积可控。</li></ul>\n<h2 id=\"资料现状\">资料现状</h2>\n<p><strong>缺少创作记录。</strong> 仓库无 <code>docs/</code>、无 README，上面这些过程是从 28 次提交的时间与说明里推回来的；决策理由、踩过的坑、数据源评估都没有留下文字。建议补一份 <code>docs/创作过程.md</code>，至少写清数据源清单、去重规则和同步任务配置。</p>",
+  "toc": [
+   {
+    "id": "缘起",
+    "text": "缘起"
+   },
+   {
+    "id": "过程",
+    "text": "过程"
+   },
+   {
+    "id": "取舍",
+    "text": "取舍"
+   },
+   {
+    "id": "资料现状",
+    "text": "资料现状"
+   }
+  ],
+  "chars": 740
+ },
+ "docs": [],
+ "commitsList": [
+  {
+   "date": "2026-12-17",
+   "subject": "站点同步 2026-12-17 14:00"
+  },
+  {
+   "date": "2026-12-17",
+   "subject": "站点同步 2026-12-17 02:07"
+  },
+  {
+   "date": "2026-12-16",
+   "subject": "站点同步 2026-12-16 14:05"
+  },
+  {
+   "date": "2026-12-16",
+   "subject": "站点同步 2026-12-16 02:03"
+  },
+  {
+   "date": "2026-12-15",
+   "subject": "站点同步 2026-12-15 14:11"
+  },
+  {
+   "date": "2026-12-15",
+   "subject": "站点同步 2026-12-15 02:14"
+  },
+  {
+   "date": "2026-12-14",
+   "subject": "站点同步 2026-12-14 14:11"
+  },
+  {
+   "date": "2026-12-14",
+   "subject": "站点同步 2026-12-14 02:13"
+  }
+ ],
+ "neighbors": {
+  "prev": {
+   "id": "tools-resource-collect",
+   "name": "集页"
+  },
+  "next": {
+   "id": "diandian-games",
+   "name": "点点的游戏和学习"
+  }
+ },
+ "generatedAt": "2026-12-17 22:57"
+}

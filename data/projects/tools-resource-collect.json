@@ -1,0 +1,205 @@
+{
+ "id": "tools-resource-collect",
+ "name": "集页",
+ "tagline": "37 小时，从一条视频到一个能自己更新的内容站",
+ "category": "信息聚合",
+ "stack": [
+  "Python 采集",
+  "静态站",
+  "GitHub Actions"
+ ],
+ "repo": "https://github.com/larkerdev/tools-resource-collect",
+ "site": "https://resource-collect.ximyan.com",
+ "commits": 130,
+ "files": 186,
+ "first": "2026-11-25",
+ "last": "2026-12-17",
+ "docStatus": "full",
+ "docNote": "docs/ 最完整：创作过程、改造方案、需求、评审、排期、验收、部署、使用说明共 20+ 份",
+ "docCount": 22,
+ "facts": {
+  "first": "2026-11-25",
+  "last": "2026-12-17",
+  "commits": 130,
+  "files": 186,
+  "docCount": 22,
+  "docStatus": "full",
+  "docNote": "docs/ 最完整：创作过程、改造方案、需求、评审、排期、验收、部署、使用说明共 20+ 份"
+ },
+ "story": {
+  "html": "<h2 id=\"缘起\">缘起</h2>\n<p>2026-11-25 凌晨一点，刷到一条讲「免费学拼音网站」的视频号。内容有意思，但只在微信里能看。顺手去 B 站搜同款，发现同一支账号把内容分发到了多个平台——那一刻意识到：缺的不是内容，是把内容收成一份清单的地方。</p>\n<p>于是有了「集页」：一集一页，把值得收藏的视频和图文收成主题清单。</p>\n<h2 id=\"过程\">过程</h2>\n<p><strong>从手工 HTML 到规则化采集。</strong> 最初只是几个手拼的页面，后来把「找内容—去重—写数据—出页面」交给一套纯规则程序：不登录、不下载视频、不绕过付费，只读各平台公开的搜索与详情接口。采集只写数据，页面是固定模板，站点始终纯静态。</p>\n<p><strong>两个印象最深的坑。</strong> 一是视频号能分享却不能直接在浏览器里播，抖音搜索页会弹验证码，最后确定以 B 站为主数据源，公众号和小红书用「链接采集」补齐——不是所有平台都要硬接。二是最早的数据写入直接覆盖文件，一次中断就可能让整站空白；改成先写临时文件、再原子替换、覆盖前留快照，并加了采集后自检。</p>\n<p><strong>第二天下午做了一次全项目评审</strong>，列出 18 个问题，从「默认部署会把 .git 和备份目录公开」到「标题没转义可能执行脚本」，然后按「先止血、再安全、再任务化、最后美化」排期。</p>\n<p><strong>2026-11-27 起进入两期模板体系。</strong> 一期做页面版式模板与板块导航（D64–D80），二期做 AI 模板与主题工坊，每一期都有设计、评审、排期、验收四份文档互相咬合。</p>\n<h2 id=\"现在的样子\">现在的样子</h2>\n<p>12 个采集单元（8 个合辑 + 4 个单条）、4 个浏览页 + 1 个本机采集台、6 套主题。单条 B 站链接命中 UP 主合集时一次展开全集，详情页分集目录在播放器下方，390px 手机屏实测无横向溢出。GitHub Actions 每天北京时间 07:00 采集一次，数据有变化才提交。</p>\n<h2 id=\"资料现状\">资料现状</h2>\n<p><strong>全项目里文档最厚的一个。</strong> <code>docs/project/</code> 有创作过程、改造方案、需求、评审、待办、工作日志；<code>docs/phase1</code>、<code>docs/phase2</code> 各有设计、评审、排期、验收；<code>docs/ops</code> 有部署、Pages、NAS 三种落地方案。</p>",
+  "toc": [
+   {
+    "id": "缘起",
+    "text": "缘起"
+   },
+   {
+    "id": "过程",
+    "text": "过程"
+   },
+   {
+    "id": "现在的样子",
+    "text": "现在的样子"
+   },
+   {
+    "id": "资料现状",
+    "text": "资料现状"
+   }
+  ],
+  "chars": 846
+ },
+ "docs": [
+  {
+   "path": "README.md",
+   "size": 28341,
+   "sizeText": "28 KB"
+  },
+  {
+   "path": "docs/README.md",
+   "size": 11249,
+   "sizeText": "11 KB"
+  },
+  {
+   "path": "docs/ops/DEPLOY.md",
+   "size": 24929,
+   "sizeText": "24 KB"
+  },
+  {
+   "path": "docs/ops/GITHUB-PAGES.md",
+   "size": 14947,
+   "sizeText": "15 KB"
+  },
+  {
+   "path": "docs/ops/NAS-DEPLOY.md",
+   "size": 10018,
+   "sizeText": "10 KB"
+  },
+  {
+   "path": "docs/phase1/ACCEPTANCE-TEMPLATES-P1-20261127.md",
+   "size": 17803,
+   "sizeText": "17 KB"
+  },
+  {
+   "path": "docs/phase1/DESIGN-TEMPLATES-P1-20261127.md",
+   "size": 37058,
+   "sizeText": "36 KB"
+  },
+  {
+   "path": "docs/phase1/SCHEDULE-TEMPLATES-P1-20261127.md",
+   "size": 7792,
+   "sizeText": "8 KB"
+  },
+  {
+   "path": "docs/phase2/DESIGN-TEMPLATES-P2-20261127.md",
+   "size": 51571,
+   "sizeText": "50 KB"
+  },
+  {
+   "path": "docs/phase2/GUIDE-TEMPLATES-P2-20261127.md",
+   "size": 22679,
+   "sizeText": "22 KB"
+  },
+  {
+   "path": "docs/phase2/REVIEW-TEMPLATES-P2-20261127.md",
+   "size": 11787,
+   "sizeText": "12 KB"
+  },
+  {
+   "path": "docs/phase2/SCHEDULE-TEMPLATES-P2-20261127.md",
+   "size": 11429,
+   "sizeText": "11 KB"
+  },
+  {
+   "path": "docs/project/CREATION-STORY-20261126.md",
+   "size": 12760,
+   "sizeText": "12 KB"
+  },
+  {
+   "path": "docs/project/PLAN-20261126.md",
+   "size": 60893,
+   "sizeText": "59 KB"
+  },
+  {
+   "path": "docs/project/PLAN-TEMPLATES-20261127.md",
+   "size": 29339,
+   "sizeText": "29 KB"
+  },
+  {
+   "path": "docs/project/REQUIREMENTS-SECTIONS-SCHEDULE-20261126.md",
+   "size": 32584,
+   "sizeText": "32 KB"
+  },
+  {
+   "path": "docs/project/REQUIREMENTS-SETTINGS-PAGE-20261126.md",
+   "size": 14619,
+   "sizeText": "14 KB"
+  },
+  {
+   "path": "docs/project/REVIEW-20261126.md",
+   "size": 14844,
+   "sizeText": "14 KB"
+  },
+  {
+   "path": "docs/project/REVIEW-SETTINGS-PAGE-20261126.md",
+   "size": 8983,
+   "sizeText": "9 KB"
+  },
+  {
+   "path": "docs/project/TODO.md",
+   "size": 37140,
+   "sizeText": "36 KB"
+  },
+  {
+   "path": "docs/project/WORKLOG.md",
+   "size": 98820,
+   "sizeText": "97 KB"
+  },
+  {
+   "path": "docs/research/REPORT-CHANNELS-PLATFORM-20261127.md",
+   "size": 18945,
+   "sizeText": "19 KB"
+  }
+ ],
+ "commitsList": [
+  {
+   "date": "2026-12-17",
+   "subject": "data: 定时采集 2026-12-17 10:58"
+  },
+  {
+   "date": "2026-12-16",
+   "subject": "data: 定时采集 2026-12-16 18:04"
+  },
+  {
+   "date": "2026-12-16",
+   "subject": "data: 定时采集 2026-12-16 00:22"
+  },
+  {
+   "date": "2026-12-14",
+   "subject": "data: 定时采集 2026-12-14 18:25"
+  },
+  {
+   "date": "2026-12-13",
+   "subject": "data: 定时采集 2026-12-13 17:53"
+  },
+  {
+   "date": "2026-12-12",
+   "subject": "data: 定时采集 2026-12-12 20:06"
+  },
+  {
+   "date": "2026-12-11",
+   "subject": "data: 定时采集 2026-12-11 19:53"
+  },
+  {
+   "date": "2026-12-10",
+   "subject": "data: 定时采集 2026-12-10 19:00"
+  }
+ ],
+ "neighbors": {
+  "prev": null,
+  "next": {
+   "id": "xiaozhao2027",
+   "name": "2027 届校招信息站"
+  }
+ },
+ "generatedAt": "2026-12-17 22:57"
+}

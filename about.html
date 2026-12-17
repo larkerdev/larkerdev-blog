@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>关于 · larkerdev 创作志</title>
 <meta name="description" content="这个博客怎么来的、数据从哪儿取、怎么更新。">
+<meta name="theme-color" content="#f6f2ea">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/style.css">
-
 </head>
 <body><header class="site-head">
   <a class="brand" href="index.html">
@@ -34,9 +34,10 @@
 
     <h2>数据从哪儿来</h2>
     <ul>
-      <li><strong>项目事实</strong>：<code>scripts/sync_github.py</code> 克隆 <code>larkerdev</code> 下的仓库，读 <code>git log</code> 与文件树，得到提交数、首末提交、文件数、docs 清单、自定义域名。</li>
-      <li><strong>创作过程</strong>：人工整理自各仓库 <code>docs/</code>，写成 <code>docs/projects/&lt;id&gt;.md</code>，构建时渲染进详情页。</li>
-      <li><strong>原文归档</strong>：<code>docs/raw/</code> 保存从各仓库 docs 抽取的纯文本，便于检索与离线查阅。</li>
+      <li><strong>仓库事实</strong>：<code>scripts/sync_github.py</code> 克隆 <code>larkerdev</code> 下的仓库，读 <code>git log</code> 与文件树，得到提交数、首末提交、文件数、docs 清单、自定义域名。</li>
+      <li><strong>创作过程</strong>：人工整理自各仓库 <code>docs/</code>，写成 <code>docs/projects/&lt;id&gt;.md</code>。</li>
+      <li><strong>数据文件</strong>：<code>scripts/build_data.py</code> 合成 <code>data/meta.json</code>、<code>data/projects.json</code> 和每个项目一份的 <code>data/projects/&lt;id&gt;.json</code>。</li>
+      <li><strong>两个版本</strong>：根目录是构建时渲染的静态页面，<code>spa/</code> 是浏览器读 JSON 的运行时版本，两者数据同源。</li>
     </ul>
 
     <h2>资料完整度</h2>
@@ -49,9 +50,10 @@
     <p>目前 17 个项目中，5 个缺记录、6 个只有文档。完整清单见仓库 <code>docs/资料完整度清单.md</code>。</p>
 
     <h2>怎么更新</h2>
-    <pre class="code">python3 scripts/sync_github.py   # 拉取仓库事实与 docs
-python3 scripts/build_site.py    # 重新生成页面</pre>
-    <p>同步脚本可以在 GitHub Actions 里定时跑；站点是纯静态产物，直接托管在 Pages 上，没有后端、没有数据库。</p>
+    <pre class="code">python3 scripts/sync_github.py --archive   # 拉仓库事实 + 归档 docs
+python3 scripts/build_data.py             # 合成数据 JSON（不碰页面）
+python3 scripts/build_static.py           # 仅当要刷新静态版时才跑</pre>
+    <p>只改某个项目的创作记录时：改 <code>docs/projects/&lt;id&gt;.md</code> → 跑 <code>build_data.py</code> → 推送，运行时版本立刻生效；静态版再跑一次 <code>build_static.py</code>。</p>
   </div>
 
   <section class="sect">
@@ -65,7 +67,7 @@ python3 scripts/build_site.py    # 重新生成页面</pre>
 <footer class="site-foot">
   <p>收录 17 个项目 · 资料与原文归档在仓库 <code>docs/</code> 目录</p>
   <p class="muted">数据来自 GitHub 2026-12-17 22:57 自动同步，创作过程整理自各项目 docs。</p>
-  
+  <p class="muted">这是静态版本 · <a href="spa/about.html">看运行时版本</a></p>
 </footer>
 </body>
 </html>

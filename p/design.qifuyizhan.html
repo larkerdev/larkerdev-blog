@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>企服驿站 · larkerdev 创作志</title>
 <meta name="description" content="企业全流程服务网站，内容全在 JSON 里">
+<meta name="theme-color" content="#f6f2ea">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/style.css">
-
 </head>
 <body><header class="site-head">
-  <a class="brand" href="../index.html">
+  <a class="brand" href="../../index.html">
     <span class="brand-mark">记</span>
     <span class="brand-text"><strong>larkerdev</strong><em>创作志</em></span>
   </a>
   <nav class="site-nav">
-    <a href="../index.html">项目</a>
-    <a href="../about.html">关于</a>
+    <a href="../../index.html">项目</a>
+    <a href="../../about.html">关于</a>
     <a href="https://github.com/larkerdev" target="_blank" rel="noopener">GitHub</a>
   </nav>
 </header>
@@ -33,24 +33,25 @@
 
   <div class="article-body">
     <div class="prose">
-      <h2>这是什么</h2>
+      <h2 id="这是什么">这是什么</h2>
 <p>一套纯静态、无构建、无框架的企业服务网站：服务清单、服务详情、办事流程向导、政策库、政策详情、关于、隐私、条款、404，共十来个页面。所有内容（服务、政策、流程、站点信息）放在 <code>assets/data/*.json</code>，页面按业务模块拆开，改内容不用改代码。</p>
-<h2>能确认的过程</h2>
+<h2 id="能确认的过程">能确认的过程</h2>
 <p><strong>2026-11-20 建站并上线</strong>（<code>qifuyizhan.ximyan.com</code>）。3 次提交：Initial commit、<code>init FIRST</code>、Create CNAME——典型的「设计稿直接落成站点」路径，与同账户下的 <code>design.ai-web</code> 同日，属于同一批设计实验。</p>
-<h2>结构上的决定</h2>
+<h2 id="结构上的决定">结构上的决定</h2>
 <ul><li><strong>内容与页面分离</strong>：<code>assets/data/</code> 存服务、政策、流程数据，页面只负责渲染与筛选。</li><li><strong>按业务模块拆页</strong>：服务列表、服务详情、流程向导、政策库各占独立文件，避免单页塞进所有逻辑。</li><li><strong>必须走 HTTP</strong>：<code>file://</code> 下浏览器不允许读本地 JSON，README 明确要求在目录里起 <code>python3 -m http.server</code>，否则顶部会出现红色提示条。</li><li><strong>四阶段流程可勾选</strong>：办事向导的任务清单带本地进度保存。</li></ul>
-<h2>资料现状</h2>
+<h2 id="资料现状">资料现状</h2>
 <p><strong>只有 README，缺创作记录。</strong> 目录结构与运行方式写得很清楚，但信息架构为什么这么分、政策数据从哪儿来、设计稿与实现差多少，都没有留档。</p>
     </div>
     <aside class="side">
       <div class="side-box">
         <h4>项目档案</h4>
-        <dl class="facts"><div><dt>分类</dt><dd>设计与实验</dd></div><div><dt>首次提交</dt><dd>2026-11-20</dd></div><div><dt>最近更新</dt><dd>2026-11-20</dd></div><div><dt>提交次数</dt><dd>3 次</dd></div><div><dt>文件数</dt><dd>55 个</dd></div><div><dt>docs 文档</dt><dd>1 份</dd></div></dl><div class="fact-links"><a class="btn" href="https://github.com/larkerdev/design.qifuyizhan" target="_blank" rel="noopener">仓库</a><a class="btn btn-ghost" href="https://qifuyizhan.ximyan.com" target="_blank" rel="noopener">访问站点</a></div>
+        <dl class="facts"><div><dt>分类</dt><dd>设计与实验</dd></div><div><dt>首次提交</dt><dd>2026-11-20</dd></div><div><dt>最近更新</dt><dd>2026-11-20</dd></div><div><dt>提交次数</dt><dd>3 次</dd></div><div><dt>文件数</dt><dd>55 个</dd></div><div><dt>docs 文档</dt><dd>1 份</dd></div></dl>
+        <div class="fact-links"><a class="btn" href="https://github.com/larkerdev/design.qifuyizhan" target="_blank" rel="noopener">仓库</a><a class="btn btn-ghost" href="https://qifuyizhan.ximyan.com" target="_blank" rel="noopener">访问站点</a></div>
       </div>
       <div class="side-box">
         <h4>资料状态 · 有文档</h4>
         <p class="muted">有 README（运行方式、目录结构、部署），无创作过程记录</p>
-        <ul class="doclist"><li><code>README.md</code><span>5 KB</span></li></ul>
+        <ul class="doclist"><li><code>README.md</code><span>6 KB</span></li></ul>
       </div>
     </aside>
   </div>
@@ -63,9 +64,8 @@
   <nav class="pager"><a href="design.ai-web.html"><small>上一个</small><strong>AI 生成网页设计系统</strong></a><a class="next" href="art-class-wall.html"><small>下一个</small><strong>小小美术馆</strong></a></nav>
 </main>
 <footer class="site-foot">
-  <p>收录 17 个项目 · 资料与原文归档在仓库 <code>docs/</code> 目录</p>
-  <p class="muted">数据来自 GitHub  自动同步，创作过程整理自各项目 docs。</p>
-  <p class="muted">返回 <a href="../index.html">静态列表</a> 或 <a href="../index-spa.html">运行时列表</a></p>
+  <p>项目索引 · 资料与原文归档在仓库 <code>docs/</code> 目录</p>
+  <p class="muted">返回 <a href="../index.html">静态列表</a> 或 <a href="../spa/index.html">运行时列表</a></p>
 </footer>
 </body>
 </html>

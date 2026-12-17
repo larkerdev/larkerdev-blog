@@ -10,12 +10,14 @@
   var status = '';
   var STATUS_NAME = { full: '记录完整', partial: '仅有文档', missing: '缺记录' };
 
-  // 状态筛选提示条（从「待补记录」等统计入口进入时出现）
-  var note = document.createElement('p');
-  note.className = 'filter-note';
-  note.hidden = true;
-  var gridWrap = grid.parentNode;
-  gridWrap.insertBefore(note, grid);
+  // 状态筛选提示条（静态页面里已内置 #filterNote，没有就新建一个）
+  var note = document.getElementById('filterNote');
+  if (!note) {
+    note = document.createElement('p');
+    note.className = 'filter-note';
+    note.hidden = true;
+    grid.parentNode.insertBefore(note, grid);
+  }
 
   function apply() {
     var kw = (input && input.value || '').trim().toLowerCase();

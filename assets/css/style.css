@@ -380,3 +380,11 @@ pre.code {
 .spa-error strong { display: block; margin-bottom: .4rem; color: var(--accent); }
 .spa-error p { margin: .4rem 0; color: var(--ink-soft); }
 .spa-error pre.code { background: var(--paper-2); margin: .6rem 0; }
+
+/* 运行时详情页的目录 */
+.toc-link {
+  display: block; font-size: .84rem; color: var(--ink-soft);
+  padding: .22rem 0; border-bottom: 1px dotted var(--line);
+}
+.toc-link:last-child { border-bottom: none; }
+.toc-link:hover { color: var(--accent); }

@@ -32,6 +32,11 @@
       ['项目', s.projects || 0], ['记录完整', s.full || 0], ['仅有文档', s.partial || 0],
       ['缺记录', s.missing || 0], ['提交', s.commits || 0]
     ];
+    if (s.kinds) {
+      items.push(['创作记录', s.kinds.story || 0]);
+      items.push(['项目介绍', s.kinds.readme || 0]);
+      items.push(['仅事实', s.kinds.facts || 0]);
+    }
     $('statCards').innerHTML = items.map(function (x) {
       return '<div class="card"><strong>' + x[1] + '</strong><span>' + x[0] + '</span></div>';
     }).join('');
@@ -41,11 +46,23 @@
     }
   }
 
+  function renderDiff() {
+    var panel = $('diffPanel');
+    if (!state || !state.git || !state.git.dirty) { panel.hidden = true; return; }
+    api('/api/diff').then(function (d) {
+      var txt = (d.cached || '') + (d.stat || '');
+      if (!txt.trim()) { panel.hidden = true; return; }
+      $('diffBox').textContent = txt.trim();
+      panel.hidden = false;
+    }).catch(function () {});
+  }
+
   function renderGit() {
     if (!state || !state.git) return;
     $('branch').textContent = state.git.branch || '—';
     $('dirty').textContent = state.git.dirty ? ('未提交 ' + state.git.dirty + ' 项') : '工作区干净';
     $('lastCommit').textContent = state.git.last || '';
+    renderDiff();
   }
 
   function fillConfig() {
@@ -210,6 +227,24 @@
   $('probeBtn').addEventListener('click', function () {
     $('probeWrap').hidden = true;
     run('probe');
+  });
+  function fillFromProbe(pick) {
+    if (!state || !state.probe || !state.probe.repos) return;
+    var names = state.probe.repos.filter(pick).map(function (r) { return r.name; });
+    if (!names.length) { note('没有符合条件的仓库'); return; }
+    setMode('list');
+    $('repos').value = names.join('\n');
+    $('owner').value = state.probe.owner || $('owner').value;
+    note('已填入 ' + names.length + ' 个仓库，记得保存');
+  }
+  $('fillAll').addEventListener('click', function () {
+    fillFromProbe(function () { return true; });
+  });
+  $('fillDocs').addEventListener('click', function () {
+    fillFromProbe(function (r) { return r.hasDocs; });
+  });
+  $('fillReadme').addEventListener('click', function () {
+    fillFromProbe(function (r) { return r.hasDocs || r.hasReadme; });
   });
   $('cancelBtn').addEventListener('click', function () {
     api('/api/job/cancel', {}).catch(function () {});

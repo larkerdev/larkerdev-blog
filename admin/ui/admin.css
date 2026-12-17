@@ -103,3 +103,10 @@ textarea { resize: vertical; font-family: ui-monospace, "SF Mono", Menlo, monosp
 
 [hidden] { display: none !important; }
 .row-col label { flex: 0 0 auto; }
+
+.diff-panel summary { cursor: pointer; font-size: 13px; color: var(--ink-soft); }
+.diff {
+  margin: 10px 0 0; background: #fbf7ef; border: 1px solid var(--line); border-radius: 8px;
+  padding: 10px 12px; font: 12px/1.6 ui-monospace, Menlo, monospace; max-height: 220px; overflow: auto;
+  white-space: pre-wrap;
+}

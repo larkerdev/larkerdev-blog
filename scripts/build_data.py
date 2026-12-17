@@ -32,6 +32,8 @@ OUT_META = os.path.join(ROOT, "data", "meta.json")
 OUT_DETAIL = os.path.join(ROOT, "data", "projects")
 
 CATEGORY_ORDER = ["信息聚合", "教育成长", "家庭生活", "班级工具", "效率工具", "内容站点", "设计与实验", "站点与归档"]
+FALLBACK_CATEGORY = "其他"          # 没有整理稿的项目落在这里
+RAW_DIR = os.path.join(ROOT, "docs", "raw")
 VALID_STATUS = ("full", "partial", "missing")
 REQUIRED = ("id", "name", "tagline", "category", "stack", "docStatus", "docNote")
 
@@ -59,6 +61,8 @@ def load_projects():
 
 
 def split_stack(s):
+    if isinstance(s, list):
+        return [str(x).strip() for x in s if str(x).strip()]
     return [x.strip() for x in re.split(r"[/、]", s or "") if x.strip()]
 
 
@@ -66,6 +70,112 @@ def human_size(n):
     if not n:
         return "—"
     return f"{n / 1024:.0f} KB" if n >= 1024 else f"{n} B"
+
+
+def read_readme(pid):
+    """从 docs/raw/<pid>/ 里找归档的 README 正文（sync --archive 产出）。"""
+    d = os.path.join(RAW_DIR, pid)
+    if not os.path.isdir(d):
+        return ""
+    for fn in sorted(os.listdir(d)):
+        if re.match(r"(?i)^readme.*\.txt$", fn):
+            return open(os.path.join(d, fn), encoding="utf-8", errors="ignore").read()
+    return ""
+
+
+def guess_stack(f):
+    sig = f.get("signals") or {}
+    stack = []
+    if sig.get("package.json"):
+        stack.append("Node")
+    if sig.get("requirements.txt") or sig.get("pyproject.toml"):
+        stack.append("Python")
+    if sig.get("dockerfile"):
+        stack.append("Docker")
+    if sig.get("index.html") and not stack:
+        stack.append("原生 JS / HTML")
+    if not stack and sig.get("index.html"):
+        stack.append("静态站点")
+    return stack or ["未标注"]
+
+
+def intro_story(pid, f, readme, has_process_docs):
+    """没有人工整理稿时，按 README / docs 自动生成「项目介绍」，不冒充创作过程。"""
+    parts = []
+    if readme:
+        parts.append('<p class="notice">本节由仓库 README 自动摘录，是<strong>项目介绍</strong>，'
+                     '不含创作过程。想看过程，需要在该仓库补 docs/ 或写整理稿。</p>')
+    elif has_process_docs:
+        parts.append('<p class="notice">这个仓库有 docs/ 文档，但还没有整理成创作记录，'
+                     '下面只列文档清单与仓库概况。</p>')
+    else:
+        parts.append('<p class="notice">这个仓库没有 README，也没有 docs/，'
+                     '下面只有从 git 能算出的事实。</p>')
+
+    toc = []
+    if readme:
+        text = readme.strip()
+        text = re.sub(r"^#\s+.*\n+", "", text, count=1)   # 去掉 README 的一级标题，页面自己有小节标题
+        cut = len(text) > 6000
+        body, readme_toc = to_html(text[:6000] + ("\n\n（README 较长，已截断）" if cut else ""))
+        parts.append("<h2>项目介绍</h2>" + body)
+        toc = readme_toc[:8]
+
+    facts = [
+        f"提交 {f.get('commits', 0)} 次，文件 {f.get('files', 0)} 个",
+        f"首次提交 {f.get('first') or '—'}，最近更新 {f.get('last') or '—'}",
+    ]
+    if f.get("docCount"):
+        facts.append(f"docs/ 与根目录说明文档共 {f['docCount']} 份")
+    if f.get("site"):
+        facts.append(f"站点：{f['site']}")
+    parts.append("<h2>仓库概况</h2><ul>" + "".join(f"<li>{x}</li>" for x in facts) + "</ul>")
+
+    if f.get("docs"):
+        items = "".join(
+            f'<li><code>{d["path"]}</code><span>{human_size(d.get("size", 0))}</span></li>'
+            for d in f["docs"][:14]
+        )
+        parts.append("<h2>文档清单</h2><ul class=\"doclist\">" + items + "</ul>")
+
+    html_body = "".join(parts)
+    return {"html": html_body, "toc": [{"id": h, "text": t} for h, t in toc],
+            "chars": len(re.sub(r"<[^>]+>", "", html_body))}
+
+
+def intro_project(pid, f):
+    readme = read_readme(pid)
+    has_process_docs = any(str(d.get("path", "")).lower().startswith("docs/") for d in f.get("docs", []))
+    if readme:
+        kind, status = "readme", "partial"
+        note = "只有 README，没有创作过程记录，按「项目介绍」展示"
+    elif has_process_docs:
+        kind, status = "docs", "partial"
+        note = f"docs/ 有 {f.get('docCount', 0)} 份文档，但还没整理成创作记录"
+    else:
+        kind, status = "facts", "missing"
+        note = "没有 docs/，也没有 README，只有 git 事实"
+
+    first_line = ""
+    for line in readme.splitlines():
+        line = re.sub(r"^[#>*\-\s]+", "", line).strip()
+        if len(line) >= 6 and not line.startswith("!["):
+            first_line = line[:40]
+            break
+
+    return {
+        "id": pid,
+        "name": pid,
+        "tagline": first_line or "仓库 " + pid,
+        "category": FALLBACK_CATEGORY,
+        "stack": guess_stack(f),
+        "docStatus": status,
+        "docNote": note,
+        "contentKind": kind,
+        "_intro": True,
+        "_readme": readme,
+        "_hasProcessDocs": has_process_docs,
+    }
 
 
 def build(facts, projects):
@@ -95,6 +205,13 @@ def build(facts, projects):
 
         rows.append({"p": p, "f": f, "order_key": (f.get("last") or "", f.get("commits") or 0)})
 
+    covered = {r["p"]["id"] for r in rows}
+    for pid, f in sorted(known.items()):
+        if pid in covered or f.get("error") or not f.get("files"):
+            continue
+        rows.append({"p": intro_project(pid, f), "f": f,
+                     "order_key": (f.get("last") or "", f.get("commits") or 0), "intro": True})
+
     rows.sort(key=lambda r: r["order_key"], reverse=True)
 
     list_items, details = [], {}
@@ -120,22 +237,27 @@ def build(facts, projects):
             "docStatus": p["docStatus"],
             "docNote": p.get("docNote", ""),
             "docCount": f.get("docCount", 0),
+            "contentKind": p.get("contentKind", "story"),
             "detail": f"data/projects/{pid}.json",
         }
         list_items.append(item)
         details[pid] = {
             **{k: item[k] for k in ("id", "name", "tagline", "category", "stack", "repo", "site",
-                                    "commits", "files", "first", "last", "docStatus", "docNote", "docCount")},
+                                    "commits", "files", "first", "last", "docStatus", "docNote",
+                                    "docCount", "contentKind")},
             "facts": {
                 "first": item["first"], "last": item["last"], "commits": item["commits"],
                 "files": item["files"], "docCount": item["docCount"],
                 "docStatus": item["docStatus"], "docNote": item["docNote"],
             },
-            "story": {
-                "html": p["storyHtml"],
-                "toc": [{"id": hid, "text": text} for hid, text in p["toc"]],
-                "chars": len(re.sub(r"\s+", "", p["body"])),
-            },
+            "story": (
+                intro_story(pid, f, p["_readme"], p["_hasProcessDocs"]) if p.get("_intro") else
+                {
+                    "html": p["storyHtml"],
+                    "toc": [{"id": hid, "text": text} for hid, text in p["toc"]],
+                    "chars": len(re.sub(r"\s+", "", p["body"])),
+                }
+            ),
             "docs": docs,
             "commitsList": f.get("recent", []),
             "neighbors": {
@@ -144,7 +266,8 @@ def build(facts, projects):
             },
         }
 
-    used_cats = [c for c in CATEGORY_ORDER if any(i["category"] == c for i in list_items)]
+    used_cats = [c for c in CATEGORY_ORDER + [FALLBACK_CATEGORY]
+                 if any(i["category"] == c for i in list_items)]
     stats = {
         "projects": len(list_items),
         "full": sum(1 for i in list_items if i["docStatus"] == "full"),
@@ -153,6 +276,11 @@ def build(facts, projects):
         "commits": sum(i["commits"] for i in list_items),
         "files": sum(i["files"] for i in list_items),
         "docs": sum(i["docCount"] for i in list_items),
+        "kinds": {
+            "story": sum(1 for i in list_items if i["contentKind"] == "story"),
+            "readme": sum(1 for i in list_items if i["contentKind"] == "readme"),
+            "facts": sum(1 for i in list_items if i["contentKind"] == "facts"),
+        },
     }
     generated = facts.get("generatedAt", "")
 

@@ -23,6 +23,10 @@
 
 <main>
   <section class="cards" id="statCards"></section>
+  <details class="panel diff-panel" id="diffPanel" hidden>
+    <summary>未提交改动</summary>
+    <pre class="diff" id="diffBox"></pre>
+  </details>
 
   <section class="panel">
     <h2>数据源 <span class="hint">抓谁的仓库、抓哪些</span></h2>
@@ -62,6 +66,11 @@
 
     <div id="probeWrap" hidden>
       <p class="hint" id="probeNote"></p>
+      <div class="actions">
+        <button class="btn btn-ghost" id="fillAll">全部填入清单</button>
+        <button class="btn btn-ghost" id="fillDocs">只填有 docs 的</button>
+        <button class="btn btn-ghost" id="fillReadme">填有文档的（docs 或 README）</button>
+      </div>
       <table class="table">
         <thead><tr><th>仓库</th><th>docs/</th><th>README</th><th>最近提交</th><th>大小</th><th>说明</th></tr></thead>
         <tbody id="probeRows"></tbody>
@@ -100,6 +109,8 @@
       <button class="btn" data-act="data">生成数据</button>
       <button class="btn" data-act="static">构建静态版</button>
       <button class="btn" data-act="mirror">镜像 spa</button>
+      <button class="btn btn-ghost" data-act="data-check">校验数据</button>
+      <button class="btn btn-ghost" data-act="sync-fresh">重新克隆</button>
       <button class="btn btn-ghost" data-act="publish-dry">发布预演</button>
       <button class="btn btn-warn" data-act="publish">发布到 main</button>
     </div>

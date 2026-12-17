@@ -388,3 +388,13 @@ pre.code {
 }
 .toc-link:last-child { border-bottom: none; }
 .toc-link:hover { color: var(--accent); }
+
+/* 内容类型标签：介绍型与仅事实型 */
+.kind {
+  font-size: .74rem; color: var(--ink-soft); border: 1px solid var(--line);
+  border-radius: 999px; padding: .12rem .5rem; background: #fff;
+}
+.notice {
+  border-left: 3px solid var(--accent); background: #fdf8ef;
+  padding: .6rem .8rem; margin: 0 0 1.2rem; font-size: .9rem; color: var(--ink-soft);
+}

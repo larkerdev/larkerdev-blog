@@ -106,6 +106,15 @@ def main():
         if not os.path.exists(os.path.join(ROOT, must)):
             sys.exit(f"缺少 {must}，先跑 build_data.py / build_static.py / mirror_live.py")
 
+    # 发布前的两道门禁：数据自洽 + live/spa 一致
+    if "--skip-checks" not in sys.argv:
+        for name, args in (("数据校验", ["scripts/build_data.py", "--check"]),
+                           ("镜像一致性", ["scripts/mirror_live.py", "--check"])):
+            r = subprocess.run(["python3", *args], cwd=ROOT, capture_output=True, text=True)
+            if r.returncode != 0:
+                sys.exit(f"{name}失败，已中止发布：\n{(r.stdout + r.stderr).strip()}\n"
+                         "确认无误可加 --skip-checks 跳过")
+
     files = collect_files()
     if not files:
         sys.exit("没有可发布的文件")

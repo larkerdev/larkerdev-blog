@@ -152,6 +152,10 @@ def build_detail(d):
     nb = d.get("neighbors") or {}
     prevp, nextp = nb.get("prev"), nb.get("next")
     label, tip = STATUS_LABEL.get(d["docStatus"], STATUS_LABEL["missing"])
+    kind = d.get("contentKind", "story")
+    kind_tag = {"story": "", "readme": "项目介绍 · 来自 README",
+                "facts": "仅事实 · 无介绍"}.get(kind, "")
+    kind_html = f'<span class="kind">{kind_tag}</span>' if kind_tag else ""
     rows = [
         ("分类", d["category"]),
         ("首次提交", d["first"] or "—"),
@@ -195,6 +199,7 @@ def build_detail(d):
     <p class="lead">{html.escape(d['tagline'])}</p>
     <div class="head-row">
       {badge(d['docStatus'])}
+      {kind_html}
       <span class="repo">{d['repo'].replace('https://github.com/', '')}</span>
     </div>
   </header>

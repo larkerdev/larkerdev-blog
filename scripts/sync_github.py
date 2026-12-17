@@ -100,8 +100,16 @@ def collect(owner, name):
     if os.path.exists(cp):
         cname = open(cp, encoding="utf-8", errors="ignore").read().strip()
 
+    low = {f.lower() for f in files}
+    signals = {
+        k: any(f == k or f.endswith("/" + k) for f in low)
+        for k in ("package.json", "requirements.txt", "pyproject.toml", "index.html",
+                  "cname", "dockerfile", "makefile", "gemfile")
+    }
+
     return {
         "repo": f"{owner}/{name}",
+        "signals": signals,
         "url": f"https://github.com/{owner}/{name}",
         "files": len(files),
         "commits": len(log),

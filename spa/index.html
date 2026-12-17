@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>larkerdev 创作志 · 实时版</title>
+<meta name="description" content="同一份数据的运行时渲染版本：浏览器读取 data/projects.json 生成项目列表。">
+<meta name="theme-color" content="#f6f2ea">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header class="site-head">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">记</span>
+    <span class="brand-text"><strong>larkerdev</strong><em>创作志</em></span>
+  </a>
+  <nav class="site-nav">
+    <a href="index.html">项目</a>
+    <a href="about.html">关于</a>
+    <a href="../index.html">静态版</a>
+    <a href="https://github.com/larkerdev" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">实时版 · 页面与数据分离</p>
+    <h1>把做过的东西，<br>连同怎么做的，一起留下来。</h1>
+    <p class="lead">这个页面只有骨架：打开后由浏览器读取 <code>data/projects.json</code>，再生成统计、筛选和卡片。
+      根目录的 <a href="../index.html">静态版本</a> 是同一份数据在构建时写进 HTML 的结果。</p>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="toolbar">
+    <div class="chips" id="chips"></div>
+    <label class="search">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><path d="M13.5 13.5 18 18"></path></svg>
+      <input id="q" type="search" placeholder="搜索项目、技术栈" autocomplete="off">
+    </label>
+  </section>
+
+  <p class="filter-note" id="filterNote" hidden></p>
+  <p class="spa-state" id="loading" hidden>正在读取 data/projects.json…</p>
+  <div id="errorBox" class="spa-error" hidden></div>
+  <section class="grid" id="grid"></section>
+  <p class="empty" id="empty" hidden>没有匹配的项目，换个关键词试试。</p>
+</main>
+
+<footer class="site-foot">
+  <p>项目索引 · 资料与原文归档在仓库 <code>docs/</code> 目录</p>
+  <p class="muted">这是实时版，卡片由浏览器按 <code>data/projects.json</code> 生成。</p>
+  <p class="muted">返回 <a href="../index.html">静态版本</a></p>
+</footer>
+
+<script src="../assets/js/live-core.js"></script>
+<script src="../assets/js/live-list.js"></script>
+</body>
+</html>

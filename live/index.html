@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>larkerdev 创作志 · 运行时版本</title>
+<title>larkerdev 创作志 · 实时版</title>
 <meta name="description" content="同一份数据的运行时渲染版本：浏览器读取 data/projects.json 生成项目列表。">
 <meta name="theme-color" content="#f6f2ea">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
@@ -25,7 +25,7 @@
 
 <main class="wrap">
   <section class="hero">
-    <p class="eyebrow">运行时版本 · 页面与数据分离</p>
+    <p class="eyebrow">实时版 · 页面与数据分离</p>
     <h1>把做过的东西，<br>连同怎么做的，一起留下来。</h1>
     <p class="lead">这个页面只有骨架：打开后由浏览器读取 <code>data/projects.json</code>，再生成统计、筛选和卡片。
       根目录的 <a href="../index.html">静态版本</a> 是同一份数据在构建时写进 HTML 的结果。</p>
@@ -49,11 +49,11 @@
 
 <footer class="site-foot">
   <p>项目索引 · 资料与原文归档在仓库 <code>docs/</code> 目录</p>
-  <p class="muted">这是运行时版本，卡片由浏览器按 <code>data/projects.json</code> 生成。</p>
+  <p class="muted">这是实时版，卡片由浏览器按 <code>data/projects.json</code> 生成。</p>
   <p class="muted">返回 <a href="../index.html">静态版本</a></p>
 </footer>
 
-<script src="../assets/js/runtime-core.js"></script>
-<script src="../assets/js/runtime-list.js"></script>
+<script src="../assets/js/live-core.js"></script>
+<script src="../assets/js/live-list.js"></script>
 </body>
 </html>

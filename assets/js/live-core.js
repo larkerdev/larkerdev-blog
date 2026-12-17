@@ -1,4 +1,4 @@
-// 运行时版本共用工具：取数据、转义、状态徽章、错误提示。
+// 实时版共用工具：取数据、转义、状态徽章、错误提示。
 window.Blog = (function () {
   var STATUS = {
     full: { label: '记录完整', tip: '有创作过程记录' },
@@ -33,7 +33,7 @@ window.Blog = (function () {
     var tip;
     if (location.protocol === 'file:') {
       tip = '<p>浏览器在 <code>file://</code> 下不允许读取本地 JSON（同源策略）。用本地服务器打开即可：</p>' +
-        '<pre class="code">python3 -m http.server 8899\n# 打开 http://127.0.0.1:8899/runtime/index.html</pre>' +
+        '<pre class="code">python3 -m http.server 8899\n# 打开 http://127.0.0.1:8899/live/index.html</pre>' +
         '<p>或者直接看已经渲染好的 <a href="../index.html">静态版本</a>。</p>';
     } else if (kind === 'load') {
       tip = '<p>请求没有成功，可能是路径不对或网络中断。刷新一次，或直接看已经渲染好的 <a href="../index.html">静态版本</a>。</p>';

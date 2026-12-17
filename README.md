@@ -20,31 +20,31 @@ docs/projects/*.md（人工叙事）──┐
                                 │                  data/projects/<id>.json   详情用（每个项目一份）
                                 │
                                 ├─build_static.py─▶ index.html / about.html / p/<id>.html（构建时渲染）
-                                └─（无）──────────▶ runtime/*.html（浏览器运行时读 JSON 渲染）
+                                └─（无）──────────▶ live/*.html（浏览器运行时读 JSON 渲染）
 ```
 
-`build_data.py` 只产出 JSON，不碰 HTML；`build_static.py` 只读 JSON 写 HTML。所以「只更新数据」时不必重建静态页（运行时版本刷新即生效），而静态版本多一步构建。
+`build_data.py` 只产出 JSON，不碰 HTML；`build_static.py` 只读 JSON 写 HTML。所以「只更新数据」时不必重建静态页（实时版刷新即生效），而静态版本多一步构建。
 
 ## 两个版本（同时存在）
 
 | 版本 | 入口 | 页面怎么来 | 数据怎么来 | 适合 |
 | --- | --- | --- | --- | --- |
 | 静态版本 | `/`（`index.html`） | 构建时把数据写进 HTML | `build_static.py` 读 JSON 渲染 | `file://` 双击可看、无请求、SEO 友好、弱网不白屏 |
-| 运行时版本 | `/runtime/`（`runtime/index.html`） | 只有骨架，浏览器现场渲染 | 浏览器 `fetch` 读 `data/projects.json` 与 `data/projects/<id>.json` | 改 JSON 刷新即生效、页面与数据彻底分离 |
+| 实时版 | `/live/`（`live/index.html`） | 只有骨架，浏览器现场渲染 | 浏览器 `fetch` 读 `data/projects.json` 与 `data/projects/<id>.json` | 改 JSON 刷新即生效、页面与数据彻底分离 |
 
 两版是「同一套页面、同一个文件名，只差一层路径」：
 
-| 页面 | 静态版 | 运行时版 |
+| 页面 | 静态版 | 实时版 |
 | --- | --- | --- |
-| 列表 | `/index.html` | `/runtime/index.html` |
-| 关于 | `/about.html` | `/runtime/about.html` |
-| 详情 | `/p/<id>.html` | `/runtime/project.html?id=<id>` |
+| 列表 | `/index.html` | `/live/index.html` |
+| 关于 | `/about.html` | `/live/about.html` |
+| 详情 | `/p/<id>.html` | `/live/project.html?id=<id>` |
 
-三行里只有详情不一样：运行时版只有一个模板文件，靠 `?id=` 区分项目（这正是它不必为每个项目生成文件的原因）；静态版则是一个项目一个 HTML。列表与关于连文件名都一样，只差 `/runtime/` 这层路径。
+三行里只有详情不一样：实时版只有一个模板文件，靠 `?id=` 区分项目（这正是它不必为每个项目生成文件的原因）；静态版则是一个项目一个 HTML。列表与关于连文件名都一样，只差 `/live/` 这层路径。
 
-两边共用同一份 JSON、同一套 CSS、同样的类名与筛选逻辑；互有「静态版 / 运行时版」互链，方便对照。
+两边共用同一份 JSON、同一套 CSS、同样的类名与筛选逻辑；互有「静态版 / 实时版」互链，方便对照。
 
-运行时版本需要 HTTP 环境（`file://` 下浏览器禁止读本地 JSON），页面对此有兜底提示；静态版本没有这个限制。
+实时版需要 HTTP 环境（`file://` 下浏览器禁止读本地 JSON），页面对此有兜底提示；静态版本没有这个限制。
 
 ## 目录
 
@@ -53,17 +53,17 @@ docs/projects/*.md（人工叙事）──┐
 ├── index.html              静态首页：项目卡片、分类筛选、搜索（构建产物）
 ├── about.html              静态关于页：数据来源、完整度口径、状态表（构建产物）
 ├── p/<id>.html             静态详情页：创作过程、项目档案、资料清单、提交轨迹（构建产物）
-├── runtime/
+├── live/
 │   ├── index.html          运行时首页：骨架 + 读列表 JSON 渲染
 │   ├── project.html        运行时详情页：?id=<id>，按需读单项目 JSON
 │   └── about.html          运行时关于页：统计与状态表由 JSON 填
 ├── assets/
 │   ├── css/style.css       全站样式（暖纸编辑风，含深色模式与移动端适配）
 │   ├── js/site.js          静态首页的筛选与搜索
-│   ├── js/runtime-core.js      运行时共用：取数、转义、状态徽章、错误兜底
-│   ├── js/runtime-list.js      运行时列表页
-│   ├── js/runtime-detail.js    运行时详情页
-│   ├── js/runtime-about.js     运行时关于页
+│   ├── js/live-core.js      运行时共用：取数、转义、状态徽章、错误兜底
+│   ├── js/live-list.js      运行时列表页
+│   ├── js/live-detail.js    运行时详情页
+│   ├── js/live-about.js     运行时关于页
 │   └── img/favicon.svg
 ├── data/
 │   ├── github.json         各仓库事实数据（同步脚本产出）
@@ -93,13 +93,13 @@ python3 scripts/sync_github.py --archive
 # 2. 生成数据（只出 JSON，不碰页面）
 python3 scripts/build_data.py
 
-# 3. 生成静态版页面（运行时版本不需要这一步；默认增量，只重建变了的页）
+# 3. 生成静态版页面（实时版不需要这一步；默认增量，只重建变了的页）
 python3 scripts/build_static.py            # 加 --force 强制全量
 
 # 4. 预览
 python3 -m http.server 8899
 # 静态版：   http://127.0.0.1:8899/index.html
-# 运行时版： http://127.0.0.1:8899/runtime/index.html
+# 实时版： http://127.0.0.1:8899/live/index.html
 ```
 
 依赖：Python 3.9+、git。无第三方包（docx 解析用标准库 zipfile）。
@@ -108,7 +108,7 @@ python3 -m http.server 8899
 
 | 改了什么 | 要跑的命令 |
 | --- | --- |
-| 某个项目的创作记录 `docs/projects/<id>.md` | `build_data.py`（运行时版刷新即生效）；需要静态版同步再跑 `build_static.py` |
+| 某个项目的创作记录 `docs/projects/<id>.md` | `build_data.py`（实时版刷新即生效）；需要静态版同步再跑 `build_static.py` |
 | 仓库有提交、想更新提交数与轨迹 | `sync_github.py` → `build_data.py` → [`build_static.py`] |
 | 只改样式 `assets/css/style.css` | 什么都不用跑，两版都直接生效 |
 
@@ -124,7 +124,7 @@ fork 的仓库（`chinese-poetry`、`cn-math-taxonomy`）与空仓库（`tools-t
 
 ## 部署
 
-推到 GitHub 后在仓库 Settings → Pages 选择 `main` 分支根目录即可。静态版无需任何服务端依赖；运行时版在 Pages 上正常读取 `data/*.json`（同源、路径为 `../data/`）。
+推到 GitHub 后在仓库 Settings → Pages 选择 `main` 分支根目录即可。静态版无需任何服务端依赖；实时版在 Pages 上正常读取 `data/*.json`（同源、路径为 `../data/`）。
 
 ## 更新节奏
 

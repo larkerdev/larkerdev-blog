@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>关于 · larkerdev 创作志（运行时版）</title>
+<title>关于 · larkerdev 创作志（实时版）</title>
 <meta name="description" content="这个博客怎么来的、数据从哪儿取、怎么更新。">
 <meta name="theme-color" content="#f6f2ea">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
@@ -40,7 +40,7 @@
       <li><strong>仓库事实</strong>：<code>scripts/sync_github.py</code> 读 <code>git log</code> 与文件树，产出提交数、首末提交、文件数、docs 清单、自定义域名。</li>
       <li><strong>创作过程</strong>：人工整理自各仓库 <code>docs/</code>，写成 <code>docs/projects/&lt;id&gt;.md</code>。</li>
       <li><strong>数据文件</strong>：<code>scripts/build_data.py</code> 合成 <code>data/meta.json</code>、<code>data/projects.json</code> 和每个项目一份的 <code>data/projects/&lt;id&gt;.json</code>。</li>
-      <li><strong>两个版本</strong>：根目录是构建时渲染的静态页面，这里是浏览器读 JSON 的运行时版本，两者数据同源。</li>
+      <li><strong>两个版本</strong>：根目录是构建时渲染的静态页面，这里是浏览器读 JSON 的实时版，两者数据同源。</li>
     </ul>
 
     <h2>资料完整度</h2>
@@ -67,10 +67,10 @@ python3 scripts/build_static.py           # 静态版多这一步；只更新数
 
 <footer class="site-foot">
   <p>资料与原文归档在仓库 <code>docs/</code> 目录</p>
-  <p class="muted">这是运行时版本 · 返回 <a href="../index.html">静态版本</a></p>
+  <p class="muted">这是实时版 · 返回 <a href="../index.html">静态版本</a></p>
 </footer>
 
-<script src="../assets/js/runtime-core.js"></script>
-<script src="../assets/js/runtime-about.js"></script>
+<script src="../assets/js/live-core.js"></script>
+<script src="../assets/js/live-about.js"></script>
 </body>
 </html>

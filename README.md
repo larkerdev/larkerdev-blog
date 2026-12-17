@@ -46,11 +46,30 @@ docs/projects/*.md（人工叙事）──┐
 
 实时版需要 HTTP 环境（`file://` 下浏览器禁止读本地 JSON），页面对此有兜底提示；静态版本没有这个限制。
 
+## 分支模型：源码与产物分开
+
+| 分支 | 内容 | 谁在用 |
+| --- | --- | --- |
+| `main` | 只有发布产物：`index.html`、`about.html`、`p/`、`live/`、`spa/`、`data/`、`assets/`、`.nojekyll` | GitHub Pages 直接从这里发布 |
+| `admin` | 源码与内容：`scripts/`、`docs/`、`assets/` 源文件、`live/` 页面源、`data/github.json` | 日常开发都在这里 |
+
+两条分支**不做 merge**，发布是单向覆盖：
+
+```bash
+python3 scripts/build_data.py
+python3 scripts/build_static.py
+python3 scripts/mirror_live.py
+python3 scripts/publish.py --dry-run   # 先看会新增/修改/删除什么
+python3 scripts/publish.py             # 提交并推送 main
+```
+
+`publish.py` 用一个临时 worktree 检出 `main`，清空后按白名单拷入产物，再提交推送——所以 `p/` 里已删除的项目页会同步消失，`docs/`、`scripts/` 永远不会被带上。`main` 上不要手改任何文件，下次发布会覆盖掉。
+
 ## 目录
 
 ```
 .
-├── index.html              静态首页：项目卡片、分类筛选、搜索（构建产物）
+├── index.html              静态首页：项目卡片、分类筛选、搜索（构建产物，不进 admin 分支）
 ├── about.html              静态关于页：数据来源、完整度口径、状态表（构建产物）
 ├── p/<id>.html             静态详情页：创作过程、项目档案、资料清单、提交轨迹（构建产物）
 ├── live/

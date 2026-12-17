@@ -37,7 +37,7 @@
       <li><strong>仓库事实</strong>：<code>scripts/sync_github.py</code> 克隆 <code>larkerdev</code> 下的仓库，读 <code>git log</code> 与文件树，得到提交数、首末提交、文件数、docs 清单、自定义域名。</li>
       <li><strong>创作过程</strong>：人工整理自各仓库 <code>docs/</code>，写成 <code>docs/projects/&lt;id&gt;.md</code>。</li>
       <li><strong>数据文件</strong>：<code>scripts/build_data.py</code> 合成 <code>data/meta.json</code>、<code>data/projects.json</code> 和每个项目一份的 <code>data/projects/&lt;id&gt;.json</code>。</li>
-      <li><strong>两个版本</strong>：根目录是构建时渲染的静态页面，<code>spa/</code> 是浏览器读 JSON 的运行时版本，两者数据同源。</li>
+      <li><strong>两个版本</strong>：根目录是构建时渲染的静态页面，<code>runtime/</code> 是浏览器读 JSON 的运行时版本，两者数据同源。</li>
     </ul>
 
     <h2>资料完整度</h2>
@@ -67,7 +67,7 @@ python3 scripts/build_static.py           # 仅当要刷新静态版时才跑</p
 <footer class="site-foot">
   <p>收录 17 个项目 · 资料与原文归档在仓库 <code>docs/</code> 目录</p>
   <p class="muted">数据来自 GitHub 2026-12-17 22:57 自动同步，创作过程整理自各项目 docs。</p>
-  <p class="muted">这是静态版本 · <a href="spa/about.html">看运行时版本</a></p>
+  <p class="muted">这是静态版本 · <a href="runtime/about.html">看运行时版本</a></p>
 </footer>
 </body>
 </html>

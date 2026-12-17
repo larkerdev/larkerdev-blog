@@ -20,7 +20,7 @@ docs/projects/*.md（人工叙事）──┐
                                 │                  data/projects/<id>.json   详情用（每个项目一份）
                                 │
                                 ├─build_static.py─▶ index.html / about.html / p/<id>.html（构建时渲染）
-                                └─（无）──────────▶ spa/*.html（浏览器运行时读 JSON 渲染）
+                                └─（无）──────────▶ runtime/*.html（浏览器运行时读 JSON 渲染）
 ```
 
 `build_data.py` 只产出 JSON，不碰 HTML；`build_static.py` 只读 JSON 写 HTML。所以「只更新数据」时不必重建静态页（运行时版本刷新即生效），而静态版本多一步构建。
@@ -29,10 +29,20 @@ docs/projects/*.md（人工叙事）──┐
 
 | 版本 | 入口 | 页面怎么来 | 数据怎么来 | 适合 |
 | --- | --- | --- | --- | --- |
-| 静态版本 | `/index.html` | 构建时把数据写进 HTML | `build_static.py` 读 JSON 渲染 | `file://` 双击可看、无请求、SEO 友好、弱网不白屏 |
-| 运行时版本 | `/spa/index.html` | 只有骨架，浏览器现场渲染 | 浏览器 `fetch` 读 `data/projects.json` 与 `data/projects/<id>.json` | 改 JSON 刷新即生效、页面与数据彻底分离 |
+| 静态版本 | `/`（`index.html`） | 构建时把数据写进 HTML | `build_static.py` 读 JSON 渲染 | `file://` 双击可看、无请求、SEO 友好、弱网不白屏 |
+| 运行时版本 | `/runtime/`（`runtime/index.html`） | 只有骨架，浏览器现场渲染 | 浏览器 `fetch` 读 `data/projects.json` 与 `data/projects/<id>.json` | 改 JSON 刷新即生效、页面与数据彻底分离 |
 
-两边共用同一份 JSON、同一套 CSS、同样的类名与筛选逻辑；互有「静态版 / 运行时版」互链，方便对照。详情页在运行时版本里同样走 `spa/project.html?id=<id>`，按需加载该项目的那一份 JSON。
+两版是「同一套页面、同一个文件名，只差一层路径」：
+
+| 页面 | 静态版 | 运行时版 |
+| --- | --- | --- |
+| 列表 | `/index.html` | `/runtime/index.html` |
+| 关于 | `/about.html` | `/runtime/about.html` |
+| 详情 | `/p/<id>.html` | `/runtime/project.html?id=<id>` |
+
+三行里只有详情不一样：运行时版只有一个模板文件，靠 `?id=` 区分项目（这正是它不必为每个项目生成文件的原因）；静态版则是一个项目一个 HTML。列表与关于连文件名都一样，只差 `/runtime/` 这层路径。
+
+两边共用同一份 JSON、同一套 CSS、同样的类名与筛选逻辑；互有「静态版 / 运行时版」互链，方便对照。
 
 运行时版本需要 HTTP 环境（`file://` 下浏览器禁止读本地 JSON），页面对此有兜底提示；静态版本没有这个限制。
 
@@ -43,17 +53,17 @@ docs/projects/*.md（人工叙事）──┐
 ├── index.html              静态首页：项目卡片、分类筛选、搜索（构建产物）
 ├── about.html              静态关于页：数据来源、完整度口径、状态表（构建产物）
 ├── p/<id>.html             静态详情页：创作过程、项目档案、资料清单、提交轨迹（构建产物）
-├── spa/
+├── runtime/
 │   ├── index.html          运行时首页：骨架 + 读列表 JSON 渲染
 │   ├── project.html        运行时详情页：?id=<id>，按需读单项目 JSON
 │   └── about.html          运行时关于页：统计与状态表由 JSON 填
 ├── assets/
 │   ├── css/style.css       全站样式（暖纸编辑风，含深色模式与移动端适配）
 │   ├── js/site.js          静态首页的筛选与搜索
-│   ├── js/spa-core.js      运行时共用：取数、转义、状态徽章、错误兜底
-│   ├── js/spa-list.js      运行时列表页
-│   ├── js/spa-detail.js    运行时详情页
-│   ├── js/spa-about.js     运行时关于页
+│   ├── js/runtime-core.js      运行时共用：取数、转义、状态徽章、错误兜底
+│   ├── js/runtime-list.js      运行时列表页
+│   ├── js/runtime-detail.js    运行时详情页
+│   ├── js/runtime-about.js     运行时关于页
 │   └── img/favicon.svg
 ├── data/
 │   ├── github.json         各仓库事实数据（同步脚本产出）
@@ -89,7 +99,7 @@ python3 scripts/build_static.py            # 加 --force 强制全量
 # 4. 预览
 python3 -m http.server 8899
 # 静态版：   http://127.0.0.1:8899/index.html
-# 运行时版： http://127.0.0.1:8899/spa/index.html
+# 运行时版： http://127.0.0.1:8899/runtime/index.html
 ```
 
 依赖：Python 3.9+、git。无第三方包（docx 解析用标准库 zipfile）。

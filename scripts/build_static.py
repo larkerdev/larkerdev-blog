@@ -10,7 +10,7 @@
     p/<id>.html           项目详情
     about.html            关于页
 
-运行时版本在 spa/ 目录，读同一份 data/*.json；两者用页脚互相链接。
+运行时版本在 runtime/ 目录，读同一份 data/*.json；两者用页脚互相链接。
 """
 import hashlib
 import html
@@ -139,7 +139,7 @@ def build_index(meta, listing):
 </main>
 <script src="assets/js/site.js"></script>
 """ + footer(listing["count"], listing["generatedAt"],
-             '这是构建时渲染的静态版本，卡片已经写进 HTML · <a href="spa/index.html">看运行时版本</a>')
+             '这是构建时渲染的静态版本，卡片已经写进 HTML · <a href="runtime/index.html">看运行时版本</a>')
 
 
 def build_detail(d):
@@ -221,7 +221,7 @@ def build_detail(d):
   {pager}
 </main>
 """ + footer(None, None,
-             '返回 <a href="../index.html">静态列表</a> 或 <a href="../spa/index.html">运行时列表</a>')
+             '返回 <a href="../index.html">静态列表</a> 或 <a href="../runtime/index.html">运行时列表</a>')
 
 
 def build_about(meta, listing):
@@ -251,7 +251,7 @@ def build_about(meta, listing):
       <li><strong>仓库事实</strong>：<code>scripts/sync_github.py</code> 克隆 <code>larkerdev</code> 下的仓库，读 <code>git log</code> 与文件树，得到提交数、首末提交、文件数、docs 清单、自定义域名。</li>
       <li><strong>创作过程</strong>：人工整理自各仓库 <code>docs/</code>，写成 <code>docs/projects/&lt;id&gt;.md</code>。</li>
       <li><strong>数据文件</strong>：<code>scripts/build_data.py</code> 合成 <code>data/meta.json</code>、<code>data/projects.json</code> 和每个项目一份的 <code>data/projects/&lt;id&gt;.json</code>。</li>
-      <li><strong>两个版本</strong>：根目录是构建时渲染的静态页面，<code>spa/</code> 是浏览器读 JSON 的运行时版本，两者数据同源。</li>
+      <li><strong>两个版本</strong>：根目录是构建时渲染的静态页面，<code>runtime/</code> 是浏览器读 JSON 的运行时版本，两者数据同源。</li>
     </ul>
 
     <h2>资料完整度</h2>
@@ -279,7 +279,7 @@ python3 scripts/build_static.py           # 仅当要刷新静态版时才跑</p
   </section>
 </main>
 """ + footer(listing["count"], listing["generatedAt"],
-             '这是静态版本 · <a href="spa/about.html">看运行时版本</a>')
+             '这是静态版本 · <a href="runtime/about.html">看运行时版本</a>')
 
 
 def load_manifest():

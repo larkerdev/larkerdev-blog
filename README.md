@@ -100,6 +100,7 @@ python3 scripts/publish.py             # 提交并推送 main
 └── scripts/
     ├── sync_github.py      同步 GitHub：仓库事实 + docs 原文归档
     ├── markdown_lite.py    极简 Markdown 渲染（标题锚点 + 目录），零依赖
+    ├── scaffold.py         给缺整理稿的仓库生成骨架草稿
     ├── build_data.py       合成 meta / 列表 / 每项目详情 JSON + 完整度清单
     └── build_static.py     读 JSON 渲染静态版三件套（首页、关于、详情）
 ```
@@ -112,7 +113,7 @@ python3 scripts/publish.py             # 提交并推送 main
 python3 admin/server.py            # http://127.0.0.1:8800/admin/
 ```
 
-界面上三块：数据源（填 owner、选全部/清单/单个、试抓看清单并可一键填入）、站点设置（标题/品牌/简介）、运行（同步 → 生成数据 → 构建 → 镜像 → 发布，日志实时回显）。详见 `docs/管理端.md`。
+界面上四块：数据源（填 owner、选全部/清单/单个、试抓看清单并可一键填入）、站点设置（标题/品牌/简介）、整理稿（缺的项目一键起骨架）、运行（同步 → 生成数据 → 构建 → 镜像 → 发布，日志实时回显）。详见 `docs/管理端.md`。
 
 按钮背后就是 `scripts/` 里的命令，所以关掉界面直接敲命令，结果一致。配置只有一份：`site.config.json`。
 

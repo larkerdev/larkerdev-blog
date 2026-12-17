@@ -57,6 +57,42 @@
     }).catch(function () {});
   }
 
+  function renderStory() {
+    api("/api/scaffold").then(function (d) {
+      var todo = (d.repos || []).filter(function (r) { return !r.hasStory; });
+      $("storyNote").textContent = todo.length
+        ? "还有 " + todo.length + " 个项目没有整理稿，正文会按 README / 事实降级展示。"
+        : "全部 " + (d.repos || []).length + " 个项目都有整理稿。";
+      var table = $("storyTable");
+      var body = table.querySelector("tbody");
+      body.innerHTML = todo.map(function (r) {
+        return "<tr><td>" + esc(r.id) + "</td>" +
+          "<td>" + r.docCount + " 份</td>" +
+          "<td>" + (r.hasReadme ? "有 " + r.readmeChars + " 字" : "无") + "</td>" +
+          "<td>" + r.commits + "</td>" +
+          "<td>" + (r.hasReadme ? "介绍型" : "仅事实") + "</td>" +
+          '<td><button class="btn btn-mini" data-scaffold="' + esc(r.id) + '">起骨架</button></td></tr>';
+      }).join("");
+      table.hidden = !todo.length;
+      $("scaffoldAll").hidden = !todo.length;
+      $("scaffoldAll").textContent = "给这 " + todo.length + " 个起骨架";
+    }).catch(function (e) { $("storyNote").textContent = "读取失败：" + e.message; });
+  }
+
+  function scaffold(ids) {
+    note("生成骨架…");
+    fetch("/api/scaffold", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids: ids })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.error) { note(d.error); return; }
+      note("已生成 " + (d.created.length || 0) + " 份骨架" +
+        (d.skipped.length ? "，跳过 " + d.skipped.length + " 个（" + d.skipped.map(function (s) { return s.id + ":" + s.reason; }).join("，") + "）" : "") +
+        "。写正文后点「生成数据 → 构建静态版」。");
+      renderStory();
+    }).catch(function (e) { note("失败：" + e.message); });
+  }
+
   function renderGit() {
     if (!state || !state.git) return;
     $('branch').textContent = state.git.branch || '—';
@@ -146,7 +182,8 @@
       return '<tr><td><code>' + esc(r.name) + '</code></td><td>' + cell(r.hasDocs) + '</td><td>' +
         cell(r.hasReadme) + '</td><td class="muted">' + esc(r.pushed) + '</td><td class="muted">' +
         (r.size >= 1024 ? (r.size / 1024).toFixed(1) + ' MB' : r.size + ' KB') + '</td><td class="muted">' +
-        esc(r.desc || '') + '</td></tr>';
+        esc(r.desc || '') + '</td><td><button class="btn btn-mini" data-only="' +
+        esc(r.name) + '">只抓这个</button></td></tr>';
     }).join('');
   }
 
@@ -158,6 +195,8 @@
       ? '运行中 · ' + s.name + ' · ' + s.elapsed + 's'
       : (map[s.status] || '空闲') + (s.name ? ' · ' + s.name : '') + ' · ' + s.elapsed + 's';
     $('cancelBtn').hidden = s.status !== 'running';
+    var link = $('logLink');
+    if (link && s.id) { link.href = '/api/log?id=' + s.id; link.hidden = false; }
     document.querySelectorAll('[data-act]').forEach(function (b) { b.disabled = s.status === 'running'; });
   }
 
@@ -237,6 +276,25 @@
     $('owner').value = state.probe.owner || $('owner').value;
     note('已填入 ' + names.length + ' 个仓库，记得保存');
   }
+  if ($('storyTable')) {
+    $('storyTable').addEventListener('click', function (e) {
+      var id = e.target.getAttribute && e.target.getAttribute('data-scaffold');
+      if (id) scaffold([id]);
+    });
+    $('scaffoldAll').addEventListener('click', function () { scaffold(null); });
+    renderStory();
+  }
+
+  if ($('probeRows')) {
+    $('probeRows').addEventListener('click', function (e) {
+      var name = e.target.getAttribute && e.target.getAttribute('data-only');
+      if (!name) return;
+      setMode('repo');
+      $('repo').value = (state && state.probe && state.probe.owner ? state.probe.owner : $('owner').value) + '/' + name;
+      note('已切到单个仓库：' + $('repo').value + '，记得保存');
+    });
+  }
+
   $('fillAll').addEventListener('click', function () {
     fillFromProbe(function () { return true; });
   });

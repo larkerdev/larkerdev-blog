@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 sys.path.insert(0, os.path.join(ROOT, "admin"))
 
 import siteconfig  # noqa: E402
+import scaffold  # noqa: E402
 from jobs import MANAGER  # noqa: E402
 
 PUBLIC_PREFIXES = ("/assets/", "/data/", "/p/", "/live/", "/spa/")
@@ -85,6 +86,8 @@ def state():
         "stats": meta.get("stats") or {},
         "generatedAt": meta.get("generatedAt") or "",
         "probe": probe,
+        "scaffold": {i["id"]: {k: v for k, v in i.items() if not k.startswith("_")}
+                     for i in scaffold.plan()} if os.path.exists(os.path.join(ROOT, "data", "github.json")) else {},
         "job": MANAGER.current.snapshot(0) if MANAGER.current else None,
     }
 
@@ -186,6 +189,26 @@ class Handler(BaseHTTPRequestHandler):
             since = int((q.get("since") or ["0"])[0])
             self.send_json(job.snapshot(since))
             return
+        if path == "/api/scaffold":
+            items = scaffold.plan()
+            self.send_json({
+                "repos": [{k: v for k, v in i.items() if not k.startswith("_")} for i in items],
+                "missing": sum(1 for i in items if not i["hasStory"]),
+            })
+            return
+        if path == "/api/log":
+            job = MANAGER.get((q.get("id") or [""])[0])
+            if not job:
+                self.send_error(404)
+                return
+            body = "\n".join(job.lines).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Disposition", f'attachment; filename="job-{job.id}.log"')
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if path == "/api/diff":
             self.send_json({"stat": git("diff", "--stat"), "cached": git("diff", "--cached", "--stat")})
             return
@@ -208,6 +231,15 @@ class Handler(BaseHTTPRequestHandler):
                 cfg["source"]["repos"] = [r.strip() for r in cfg["source"]["repos"].splitlines() if r.strip()]
             siteconfig.save(cfg)
             self.send_json({"ok": True, "config": cfg})
+            return
+
+        if u.path == "/api/scaffold":
+            ids = body.get("ids")
+            if ids is not None and not isinstance(ids, list):
+                self.send_json({"error": "ids 必须是数组"}, 400)
+                return
+            res = scaffold.write(ids, force=bool(body.get("force")))
+            self.send_json({"ok": True, **res})
             return
 
         if u.path == "/api/run":

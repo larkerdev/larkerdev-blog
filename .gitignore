@@ -2,3 +2,13 @@
 .DS_Store
 __pycache__/
 *.pyc
+
+# ── 发布产物 ──────────────────────────────────────────────
+# 这些文件由脚本生成、只推到 main 分支，admin 分支不追踪（本地仍可存在）
+/index.html
+/about.html
+/p/
+/spa/
+/data/meta.json
+/data/projects.json
+/data/projects/

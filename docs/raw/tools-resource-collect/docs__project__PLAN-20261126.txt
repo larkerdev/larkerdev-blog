@@ -1,0 +1,516 @@
+# 改造方案（2026-11-26）
+
+> 最后更新：2026-11-26 · 多端并发项目：决策只增不改，改动必须同批落档（见第八章、D34–D39）
+>
+> 依据：`docs/project/REVIEW-20261126.md`（问题清单与论证过程）与后续三轮评估（服务去留、个人收藏层、GitHub 同类项目调研）。
+> 本文只保留**结论、决策与执行口径**，过程论证见评审文档，不再重复。
+
+## 一、目标与边界
+
+**目标（三件事）**
+
+1. 采集从「常驻服务」变成「可调度的任务」，公开部署不再依赖长跑进程。
+2. 数据从「两处存、直接覆盖写」变成「单一真源 + 可校验 + 原子写」。
+3. 增加一层薄的个人收藏：localStorage 本地存、只显示自己收藏、可导出/导入。
+
+**不变**
+
+- 站点仍是纯静态 + 固定模板，采集只写数据、不改页面。
+- 不引入账号、后端、数据库、定时同步。
+- 采集只读公开接口：不登录、不下载视频、不绕过付费、不抓取私有收藏夹。
+
+## 二、决策清单
+
+| 编号 | 决策 | 落点 |
+|---|---|---|
+| D1 | `server.py` 默认只监听 `127.0.0.1`；加 `--public` 才绑 `0.0.0.0`，且必须配 token | `collector/server.py` |
+| D2 | 公开部署只跑静态 + 任务；`server.py` 定位为「本机采集台」，不作为线上入口 | `docs/ops/DEPLOY.md` |
+| D3 | 静态托管加白名单：只放行 5 个页面 + `assets/**` + `collector/collect.html`；拒绝 `.` 开头目录、`backups/`、`docs/`、`*.py`、`.git` | `collector/server.py` |
+| D4 | 补齐 `.github/workflows/update-data.yml`；采集主题清单外置为 `topics.yml`，不再写死在 workflow 里 | `.github/workflows/`、`topics.yml` |
+| D5 | 本地 `launchd`/cron 作为兜底调度，与 Actions 互为备份（应对 Actions 出口 IP 风控） | 本机任务，不入仓库 |
+| D6 | `collections/<id>.js` 为**唯一真源**，`assets/data/index.js` 为派生物；`count`/`latest`/`updated` 只从数据文件算 | `collector/generate.py` |
+| D7 | 所有数据写入改为「临时文件 + `os.replace`」；覆盖 `index.js` 前自动留快照 | `generate.py`、`backup_data.py` |
+| D8 | `load_index` 区分「文件不存在 / 文件损坏」，损坏时 `/api/health` 返回 `index_ok:false` | `generate.py`、`server.py` |
+| D9 | 单元 id 与显示标题解耦：id 用规范化链接集合/关键词的稳定哈希，或显式 `--id`；停止用 `title == title` 判定命中 | `generate.py` |
+| D10 | 五个页面统一 `esc()`，公共实现放 `assets/data-loader.js`；所有 `innerHTML` 拼接先转义 | `assets/`、5 个页面 |
+| D11 | 个人层只做最薄一层：条目级收藏 + 最小快照 + 导出/导入 + `?view=mine` 视图；不做双站、不做同步 | 页面 + 新增 `assets/personal.js` |
+| D12 | 个人层前置依赖 D10；导入前自动导出一份、默认合并（按 key 去重保留较新）、替换需二次确认；收藏 800 条软上限；个人视图 `noindex` | 同上 |
+| D13 | 新增 `generate.py --verify`：索引与文件一一对应、`count == len(videos)`、`key` 唯一、日期格式、`enabled` 两处一致；接入 CI 与定时任务 | `generate.py`、CI |
+| D14 | 解析器 fixtures + 离线回归（百度 `c-result`、360 `res-list`、小红书 `__INITIAL_STATE__`）+ CLI 冒烟，进 CI | `tests/fixtures/`、CI |
+| D15 | 采集函数收敛：抽出 `_finalize_unit()`，消除「id 解析 → merge → unchanged → intake → save → 日志」的四份重复，统一 `type` 判定 | `generate.py` |
+| D16 | 清理 legacy：删 `topics/*.html`（9）与 `assets/data/*.js`（9 个根数据文件）；删死参数 `min_match`/`match_all`、死变量 `LEGACY_DIR` | 仓库 |
+| D17 | 缓存分层：仅 `*.html` 与 `assets/data/**` 发 `no-store`；`style.css`、封面图短缓存 | `server.py` |
+| D18 | 文档口径统一为「5 个页面」（index / series / list / single / collect）；`DEPLOY.md` 改为「静态站 + 任务」两段式并新增安全章节 | README、DEPLOY、WORKLOG |
+| D19 | README 写明合规边界：仅调用公开搜索/详情接口、不登录、不下载、不绕过付费、不做第三方客户端式宣传 | `README.md` |
+| D20 | 每完成一项在 `docs/project/TODO.md` 打勾；`REVIEW-20261126.md` 作为决策记录不再修改 | `docs/project/TODO.md` |
+| D21 | 新增 `assets/render.js`：卡片/列表项/详情三组渲染函数收拢到一处，页面只保留容器、路由与数据加载；与 D10 合并执行（转义随渲染函数一次性统一） | `assets/render.js`、5 个页面 |
+| D22 | 设计 token 化：`assets/style.css` 的 `:root` 成为颜色/圆角/阴影/字号/间距的唯一来源；页面内联 `<style>` 只允许写布局，禁止硬编码颜色；`PLAT_COLORS` 改为 `--plat-bilibili/--plat-wechat/--plat-xhs/--plat-multi` | `style.css`、各页 `<style>` |
+| D23 | 主题机制：主题 = `assets/themes/<name>.css`，页面用 `<link id="theme-css">` 单一入口；`?theme=` 仅作预览、不写索引；选择记忆在 `localStorage`；`prefers-color-scheme: dark` 自动映射到 dark 主题；首屏前置脚本读主题防闪烁 | `assets/themes/`、5 个页面 |
+| D24 | 数据侧解耦：`collection.page` 不再由采集端写入（前端按 `type` 推导路由）；`source.platform` 改存稳定 key（`bilibili`/`wechat`/`xhs`/`multi`），中文展示名由前端映射；单元可选 `theme` 字段，仅作模板提示 | `generate.py`、`assets/render.js` |
+| D25 | 主题契约：主题只能覆盖 token 与「可选一份页面级局部样式」，不得改 JS/HTML；新增主题 = 新增 1 个 CSS + 1 行注册；内置「默认」「暗色」两套作为契约验证 | `assets/themes/` |
+| D26 | 不引入模板引擎与构建步骤，保持零构建、`file://` 可直接打开；若将来确需（对外主题市场、结构差异过大），另立方案评估 | — |
+| D27 | `topics.yml` 入公开仓库，但**只放已公开发布的单元主题**；未发布/私人主题放本机 `topics.local.yml`（加 `.gitignore`），由本地调度使用 | `.github/workflows/`、`.gitignore` |
+| D28 | 首页顶部「公开 / 我的」双段开关**常驻但按需显示**：收藏数 > 0 时显示并带计数，收藏为空时只在页脚留入口 | `index.html`、`assets/personal.js` |
+| D29 | `collector/collect.html` 长期定位为**本机采集台**，保留表单、回填、下线开关；不改造成 dispatch 页，公网不暴露 | `collector/collect.html`、`docs/ops/DEPLOY.md` |
+| D30 | 个人收藏本轮**只收藏站内已有条目**，不包含自己录入的站外链接；真要做另立数据层方案 | `assets/personal.js` |
+| D31 | 内置主题固定 **2 套（default / dark）**，默认跟随系统 `prefers-color-scheme`；主题总数上限 3，第 3 套待真实需求再议 | `assets/themes/` |
+| D32 | 单元级 `theme` 字段**预留但不启用渲染分支**：M5 只做字段校验与透传，`--verify` 校验取值必须在主题注册表内 | `generate.py`、`assets/render.js` |
+| D33 | 主题切换入口统一放**页脚**，三态：跟随系统 / 浅色 / 深色；选择存 `localStorage`，不占首页视觉 | 5 个页面页脚、`assets/personal.js` |
+| D34 | **改动即落档**：任何代码、数据、分析结论或决策变更，必须在同一个提交内更新对应文档（PLAN/TODO/WORKLOG/README）；禁止"先改代码、文档以后补" | 全仓库 |
+| D35 | **决策只增不改**：PLAN 的 `D<编号>` 只追加，不删行、不重排、不复用编号；废止的决策加注「已废止（由 Dxx 替代）」，保留原文 | `docs/PLAN-*.md` |
+| D36 | **追加式写法**：TODO 只勾选 + 末尾追加处理记录；WORKLOG 只往文件末尾追加阶段记录；任何文档不做全文重排/统一格式化 | `docs/project/TODO.md`、`docs/project/WORKLOG.md` |
+| D37 | **采集单点执行**：同一时间只允许一个端执行采集与写数据（Actions 用 `concurrency`，本地采集前先 `git status`/检查 `collections/` 是否有他端未提交改动）；同一 id 以"先提交者为准、后写者重采" | `collector/generate.py`、`.github/workflows/` |
+| D38 | 新增 `docs-check` 校验脚本（可放 `collector/` 或 CI）：检查文档中引用的路径/文件/命令是否存在，杜绝"文档声称已内置但实际缺失"（`.github/workflows` 缺失即先例） | `docs/`、CI |
+| D39 | 提交粒度与信息：一个提交 = 一个决策条目或一个里程碑子项；前缀 `docs:` / `feat:` / `fix:` / `data:`；文档与数据分提交，便于回滚 | `git` 使用约定 |
+
+## 三、里程碑与验收
+
+| 里程碑 | 内容（对应决策） | 工期 | 验收标准 |
+|---|---|---|---|
+| **M0 止血** | 提交收口（数据改动 + 评审文档 + `.gitignore` 加 `.playwright-cli/`）、D10 转义、D7 原子写、D8 损坏识别 | 0.5–1 人日 | `kill -9` 采集进程后 `index.js` 仍可解析；含 `<img onerror>` 的标题不执行；损坏索引时 health 返回 `index_ok:false` |
+| **M1 安全** | D1、D2、D3 | 0.5 人日 | 默认启动后 `/.git/config`、`/backups/`、`/collector/generate.py` 返回 403/404；`--public` 无 token 拒绝写接口 |
+| **M2 任务化** | D4、D5、D27、D18 | 1–2 人日 | 连续 7 天定时采集有提交；无常驻进程也能完成一次完整更新；`topics.local.yml` 不进 Pages 构建、内容不出现在公开仓库；DEPLOY 按新文档能独立部署成功 |
+| **M3 个人层** | D11、D12、D28、D30（依赖 D10） | 1.5–2 人日 | 换浏览器导出→导入完整恢复（含笔记）；收藏为 0 时顶部不出现「我的」入口；下线单元仍可读（快照兜底）；导入非法文件被整体拒绝 |
+| **M4 质量** | D13、D14、D15、D16、D17、D32 的校验部分、D38 | 2–3 人日 | `--verify` 全绿（含 `theme` 取值在注册表内）；解析 fixtures 离线通过；CI 三件套 + `docs-check` 通过；仓库只剩在用文件 |
+| **M5 主题化** | D21、D22、D23、D24、D25、D31、D33（D21 依赖 M0 的 D10，推荐与 M0 一起做） | 2–3 人日 | 内置 default/dark 两套；新增第 3 个主题只增/改 CSS，不改任何 JS 与 HTML；页脚三态切换且选择持久化；切换无闪烁、无样式错位；`?theme=` 预览不写入索引；主题 CSS 内不含业务逻辑 |
+| **M6 可选** | Gist 私有同步 / 采集页改 dispatch | 按需 | 仅在 M3 连续使用一个月后再启动 |
+
+## 四、明确不做
+
+1. 删除 `server.py`（它在本地仍有表单、回填、下线开关的价值，只降级为不对外）。
+2. 真正的双站部署、账号体系、把 PAT 放进页面。
+3. 把收藏写进公开仓库，或让个人数据目录进入 Pages 构建范围。
+4. 继续维护 `topics/*.html` 旧模板。
+5. 在个人层做全文检索、标签体系、笔记编辑器（属 linkding / wallabag / Karakeep 赛道）。
+6. 依赖登录态抓取收藏夹、下载视频、或任何"免登录/去广告"式能力。
+7. 引入模板引擎 / SSG 构建步骤（Hugo、Eleventy、Nunjucks 等）：会打破「零构建 + `file://` 可开 + 单页单样式」的现状，收益仅为"结构差异极大"的场景，本阶段不需要。
+8. 为每个主题复制一套 `index/series/list/single.html`：页面数量 × 主题数，维护成本指数上升，且必然产生版本漂移。
+9. M5 阶段做第 3 套主题或主题市场：2 套已足够验证契约，第 3 套等真实需求再议（见 D31）。
+
+## 五、风险与回退
+
+| 风险 | 处置 |
+|---|---|
+| 原子写引入新 bug | 覆盖前快照保留最近 N 份，可直接 `backup_data.py restore` 回滚 |
+| Actions 被 B站风控 | 本地 launchd 兜底；连续失败时改手动采集，不追加重试风暴 |
+| 个人收藏被浏览器清理 | 导出提醒（14 天未导出提示）+ 软上限 + 导入前自动快照 |
+| 解析器失效（对方改版） | fixtures 回归能在 CI 里当天发现，先降级为「手工补录」 |
+| 私有数据误提交 | 个人层只存浏览器；导出文件名 `个人收藏-YYYYMMDD.json` 并加入 `.gitignore` |
+
+## 六、待定事项处理结论（2026-11-26）
+
+七项已逐项定稿，结论并入决策清单（D27–D33）。
+
+| 编号 | 原问题 | 结论 | 依据 | 落点 / 影响 |
+|---|---|---|---|---|
+| Q1 | `topics.yml` 是否入公开仓库 | **入仓库**，但只列已发布的单元主题；未发布主题放 `topics.local.yml`（.gitignore）由本地调度用（D27） | 11 个单元数据文件里 `keyword` 本身已公开（`daily-website.js` = "每天挖掘一个神奇网站"），已发布主题再列一次不新增泄露；未发布主题才是真正的隐私面 | M2；`topics.local.yml` 不进 Pages 构建 |
+| Q2 | 个人视图默认入口 | 顶部「公开 / 我的」常驻但**按需显示**：收藏 > 0 才出现（D28） | 零收藏时给空入口只会制造"点了没东西"的挫败；空态由页脚兜底 | M3；首页头部件 |
+| Q3 | `collect.html` 长期定位 | 保留为**本机采集台**，不改成 dispatch 页（D29） | 表单、回填、下线开关是本机价值最高的部分；PAT 方案反而引入浏览器持 token 的风险 | M1 已定公网不暴露；DEPLOY 加"仅本机"说明 |
+| Q4 | 收藏是否含自己录入的站外链接 | **不含**，只收藏站内条目（D30） | 站外录入需要额外的编辑/渲染/校验层，成本翻倍且与"主题集"定位无关 | M3 范围锁定 |
+| Q5 | 内置主题数量与默认策略 | **2 套（default / dark）**，默认跟随系统；上限 3（D31） | 契约验证只需 2 套即可证明"新增主题不改 JS"；多一套就多一份长期维护 | M5；`assets/themes/` |
+| Q6 | 是否允许按单元指定主题 | **预留字段但不启用渲染**：只校验取值、只透传（D32） | 一旦启用，数据就承载表现决策，与 D24"数据不含表现信息"冲突；等真实版式需求出现再开 | M4 的 `--verify` 加一条校验；M5 不做分支 |
+| Q7 | 主题切换入口位置 | **页脚**，三态：跟随系统 / 浅色 / 深色（D33） | 换肤是低频操作，放首页顶部会挤占主视觉；页脚全站统一、改一处生效 | M5；5 个页面页脚 |
+
+## 七、页面与数据分离 · 多主题模版（新增需求 2026-11-26）
+
+### 7.1 现状判定
+
+- **已分离**：数据层（`assets/data/index.js` + `assets/data/collections/*.js`）、页面层（5 个 html）、加载层（`assets/data-loader.js`）、采集层（`collector/`）四层清晰；采集端从不写页面，「页面与数据分离」这一原则基本成立。
+- **未彻底 4 处**：
+  1. 数据里带路由：`collection.page: "series.html?id=..."`，路由属表现层信息，却被采集端写进数据。
+  2. 数据里带展示名：`source.platform` 存的是中文名（"B站""多平台"），前端靠中文键查 `PLAT_COLORS`，主题无法覆盖配色。
+  3. 渲染逻辑重复：`cardHtml` 与详情模板在 4 个页面各写一份，且 `index.html` / `series.html` 未转义（见 D10）。
+  4. 样式双轨：`assets/style.css` 与各页内联 `<style>` 都写颜色，内联优先级更高，主题 CSS 会被就地挡住。
+- **结论**：页面与数据已分离，但**表现层没有抽象**。支持多主题的前提是先做第 3、4 项，并把第 1、2 项从数据里剥离（对应 D21–D24）。
+- **已有基础（比预期好）**：`assets/style.css` 的 `:root` 已定义 12 个 token（`--bg/--surface/--text/--brand/--shadow/--radius` 等），且已有 `@media (prefers-color-scheme: dark)` 分支；页面内硬编码颜色集中在渠道徽标与占位封面渐变（4 个页面合计约 50 处，`single.html` 最多，23 处），`PLAT_COLORS` 重复在 3 个文件里。这意味着「纯 CSS 换肤」几乎零改造即可成立，真正的工作量在「抽渲染函数 + 消灭硬编码」。
+
+### 7.2 分层目标（改造后结构）
+
+```
+assets/
+├── data/             数据层：采集产出的纯数据，不含路由、不含样式、不存中文展示名
+├── data-loader.js    加载层：读 ?id=、按需注入数据文件
+├── render.js         视图层：数据 → 卡片/列表项/详情的 DOM 片段（唯一实现）
+├── style.css         结构层：布局、网格、组件骨架、全局重置
+└── themes/
+    ├── default.css   设计 token：颜色 / 圆角 / 阴影 / 字号 / 间距 / 动效
+    └── dark.css
+```
+
+页面只保留：`<link id="theme-css">`、容器、路由、少量页面级布局；不再出现硬编码颜色。
+
+### 7.3 主题契约（硬约束）
+
+- 主题 CSS **只允许**定义 token 变量 + 最多一份页面级局部样式。
+- **禁止**在主题里写 JS、改 DOM、改页面结构；主题不承载任何业务逻辑。
+- 新增主题 = ①复制 `default.css` 改名 → ②改变量值 → ③在主题注册表加一行；**不新增 HTML**。
+- 加载方式：`<link id="theme-css" href="assets/themes/default.css">`，切换只改 `href`；选择存 `localStorage`；`?theme=` 仅作预览、不参与索引与分享；dark 主题与 `prefers-color-scheme` 联动。
+- 防闪烁：`<head>` 内前置一小段脚本，按 `localStorage` 决定首个 `href`，避免主题闪一下再切换。
+- 数据可选 `theme` 字段作为**单元级模板提示**（如将来"杂志版"单元），缺省用全局主题；该字段只影响渲染选择，不影响采集与校验。
+
+### 7.4 与既有约束的关系
+
+- 修订原「本页样式内联、只动该页」约定 → **「内联只写布局，颜色/圆角/阴影一律走 token；改布局仍只动该页」**。
+- 与 D10 合并：抽 `render.js` 时一次性统一 `esc()`，一个改动同时解决 XSS 与视图层重复。
+- 与 D18 合并：README / DEPLOY 同步补充 `assets/themes/` 目录与主题契约。
+- 纯静态性质、Pages / Nginx 部署方式、采集端行为均不受影响。
+
+### 7.5 收益、成本与风险
+
+- **可分级推进**：
+  - **A 级（纯 CSS 换肤）**：现有 `:root` token + dark 媒体查询已就绪，新增一套主题≈复制变量块；约 **0.5 人日**，不触碰任何 JS。
+  - **B 级（表现层抽象）**：抽 `assets/render.js`、清掉页面内散落的硬编码颜色与 `PLAT_COLORS`、补主题注册与切换，约 **2–3 人日**，也是"新增主题不改 JS"这条契约真正成立的前提。
+- **收益**：新增一套主题 ≤0.5 人日（只写 CSS）；卡片/详情改一次全站生效；为"按单元换版式"预留入口；顺带消灭 5 页里散落的颜色字面量。
+- **成本**：B 级 2–3 人日（含 4 处渲染函数与内联样式迁移）；主题数量与维护成本线性相关，建议内置 ≤3 套。
+- **风险**：迁移期间 5 页可能出现短暂样式不一致 → 以默认/暗色两套截图对比作为验收；主题覆盖不全会出现"半套主题" → 靠契约（token 必须全量）兜住。
+
+## 八、多端并发协作约定（新增需求 2026-11-26）
+
+### 8.1 现状与风险
+
+- **并发已真实发生**：本轮评审期间（10:01–10:26）`collector/generate.py`、`platforms.py`、`server.py`、`collect.html` 被另一侧连续修改，评审中的 P0「`channels` 形参遮蔽」在过程中即被修复，部分结论需重新复核。
+- **三类风险**：
+  1. 同一文件双端编辑 → 冲突、覆盖、甚至丢失他人改动。
+  2. 文档滞后于代码 → 决策失效（`.github/workflows` 在文档里"已内置"但实际不存在，就是先例）。
+  3. 数据双端同时采集 → 同一单元 id 相互覆盖、索引与数据文件错位。
+
+### 8.2 文档职责矩阵
+
+| 文档 | 谁维护 | 写法约束 | 更新触发点 |
+|---|---|---|---|
+| `docs/PLAN-*.md` | 提出/批准决策的一端 | **只增不改**（D35）：新增决策编号、里程碑调整原地改数值 | 决策新增/废止、里程碑口径变化 |
+| `docs/project/TODO.md` | 实际执行的一端 | 只勾选 + 末尾追加处理记录（D36） | 每项完成、每次验收 |
+| `docs/project/WORKLOG.md` | 任一端 | 仅向文件末尾追加新阶段，不重排旧内容 | 每个阶段或会话结束 |
+| `docs/REVIEW-YYYYMMDD.md` | 一次性 | **冻结不改**；新一轮评审另开新文件 | 专项评审 |
+| `README.md` / `docs/ops/DEPLOY.md` / `docs/ops/GITHUB-PAGES.md` | 架构/部署变更方 | 随代码同一提交更新，口径与 PLAN 对齐 | 目录、部署方式、页面数量变化 |
+
+### 8.3 开工前 30 秒检查（防覆盖）
+
+1. `git status` + `git log --oneline -3`，确认工作区没有他端未提交的改动。
+2. 看目标文件 `mtime`（如 `stat -f "%Sm" collector/generate.py`），最近 10 分钟内被改过就先确认归属。
+3. 发现他端在改同一文件 → 只读不写，或等其提交后再动手；**不允许**"我先存一份再覆盖"。
+
+### 8.4 采集单点执行（D37）
+
+- Actions 用 `concurrency: group: update-data`（文档里的 YAML 已有）。
+- 本地采集前：`git status` 干净 + `assets/data/collections/` 无未提交改动，否则先处理再采。
+- 两端同时采同一 id 时，**先提交者为准**，后写者以现有数据重采（`merge_videos` 会保留旧条目，不会清空）。
+
+### 8.5 文档与代码的同步校验（D38）
+
+- `docs-check` 至少校验：PLAN/DEPLOY/README 里提到的路径是否存在、`docs/` 里引用的命令是否有对应脚本、`update-data.yml` 是否与文档描述一致。
+- 进 CI 与里程碑末检查，专门防"文档声称已做、实际没做"这类漂移。
+
+## 九、执行约定
+
+- 按里程碑顺序推进，M0 未完成不进入 M1 之后的任何一项。
+- 每项完成后：`docs/project/TODO.md` 勾选并补一行处理记录（含验收结果），本方案文档只改决策、不追加过程记录。
+- 页面样式约定按 7.4 修订：**内联只写布局，颜色/圆角/阴影走 token 或主题；改布局仍只动该页文件**。
+- 新增主题必须走 7.3 的三步，禁止复制页面 HTML 另起一套。
+- **改动即落档（D34）**：代码与文档同一提交；只改代码不更文档视为该项未完成。
+- **决策只增不改（D35）**：本文件新增决策一律追加编号（当前至 D39），不重排表格。
+- **开工前先执行 8.3 的三步检查**；发现并发冲突按 8.4 处理，不强行覆盖。
+
+## 十、主题扩展：科技 / 学院 / 古典（D40，2026-11-26 追加）
+
+### 10.1 背景与决策
+
+- 背景：第七章按当时需求定为「内置 2 套、建议上限 3 套」；用户 2026-11-26 要求补充**科技风、学院风、古典风**，故主题数量上调。
+- **D40**：内置 5 套主题——`default`(浅色) / `dark`(深色) / `tech`(科技) / `campus`(学院) / `classical`(古典)，外加「跟随系统」；页脚切换为 6 项，`?theme=` 支持全部 key，`localStorage` 存所选 key。原「上限 3」由本条取代，7.3 其余契约不变。
+- **D41**（随 D40 补充）：token 契约新增 `--font-sans`（正文字体）与 `--font-display`（标题字体）。`style.css` 里 `body` 用 `var(--font-sans)`、`h1/h2/h3` 用 `var(--font-display)`；学院/古典风因此可用衬线标题，科技风可用等宽拉丁字形，而无需在主题里改 DOM。
+- 数据侧不受影响：单元级 `theme` 仍只做校验与提示，不启用渲染分支（与 D32 一致）。
+
+### 10.2 验收与约束
+
+- `assets/themes/*.css` 每一套的 token 必须与 `default.css` **完全一致**（多一个、少一个都算不合格），且文件名必须出现在 `assets/theme.js` 的 `THEMES` 注册表里；两条均由 `scripts/docs_check.py` 与 `tests/test_pages.py` 拦截。
+- 新增主题仍走 7.3 三步：复制 CSS → 只改变量值 → 注册一行；不新增 HTML/JS 分支。
+- `collector/generate.py` 的 `THEME_NAMES` 必须同步（单元级 theme 校验用）。
+- 回归基线：5 套主题分别截图对比（首页、深色/浅色阅读页、页脚切换器），`docs_check` + unittest 全通过才算完成。
+
+### 10.3 明确不做
+
+- 不做主题编辑器 / 自定义 CSS 上传 / 主题市场；
+- 不做「按单元启用主题」的渲染分支（`theme` 字段继续只作提示）；
+- 不引入 CSS 预处理器或构建步骤。
+
+### 10.4 风险
+
+- 主题维护成本随套数线性增长（当前 29 个 token × 5 套）；token 漂移由自检兜住，视觉漂移靠截图验收。
+- 衬线/等宽字体依赖系统字体，跨平台（macOS / Windows / Android）字形会有差异，属可接受范围；不内嵌 Web Font，避免首屏阻塞与体积增长。
+
+### 10.5 追加：科技风重做与二次元主题（D42，2026-11-26）
+
+- **反馈**：首版 `tech` 与 `dark` 观感过于接近，主题辨识度不足。
+- **D42**：重做 `tech`——深空靛蓝底 + 青(#00e5ff)/品红(#ff4ecd)双霓虹、细网格底纹、4px 近直角、卡片带霓虹描边与发光 hover；新增 `anime`（二次元）——樱花粉 + 天蓝渐变、18px 大圆角、柔和彩影、圆体标题。内置主题增至 **6 套**（default / dark / tech / campus / classical / anime），页脚 7 项切换。
+- 验收：`tech` 与 `dark` 同屏截图对比须一眼可辨（底色、圆角、描边、hover 均有差异）；`anime` 与 `campus/classical` 同屏对比须色调区分明显；token 全量对齐与注册表检查继续由 `docs_check.py` 拦截。
+
+## 十一、布局 token 化清单（D43，2026-11-26 追加）
+
+> 结论先行：主题目前只能换色/字体/圆角，因为主题文件只有 `:root` 变量，布局值仍写死在 `style.css` 与四页内联样式里；且同名组件在两处重复定义、页面内联总是覆盖公共样式，直接加 token 不会生效。以下为完整清单与顺序，**本轮只落档，不改代码**。
+
+### 11.1 前置：先合并重复声明
+
+同一组件在 `style.css` 与页面内联各写一份且值不同，必须先定口径（约 10 处）：
+
+| 组件 | `style.css` | 页面内联 | 冲突 |
+|---|---|---|---|
+| `.topic-grid` | minmax(290px,1fr) | index 260px | 列宽 |
+| `.topic-body` padding | 20/20/22 | index 16/18/18 | 卡片留白 |
+| `.topic-cover` | height:160px | index aspect-ratio 16/9 | 高度 vs 比例 |
+| `.video-grid` | minmax(272px,1fr) | series 256px | 列宽 |
+| `.video-info` padding | 14/16/16 | series 12/14/14 | 内边距 |
+| `.facts` | gap 32 / margin-top 26 | 首页 40/24、合集 36/14、列表 32/16 | 四套值 |
+| `.toolbar` input | padding 10/14 | series 10/12、max-width 420 | 内边距/宽度 |
+| `.topic-cover .badge` | top:14px | index bottom:10px | 位置相反 |
+| `.video-thumb .play` | hover 才显示 | series 常显 | 行为差异 |
+| `.site-footer` padding | 30/0/44 | 无覆盖 | 可 token 化 |
+
+### 11.2 布局 token 建议值
+
+**全局节奏**：`--layout-wrap`(1080px)、`--layout-gutter`(24px，移动 16)、`--layout-header-h`(60px，移动 54)、`--layout-section-gap`(56px)、`--layout-hero-pad`(68/0/34)、`--layout-hero-sub-pad`(8 / 4/0/18)、`--layout-facts-gap`(32px)。
+
+**卡片与网格**：`--layout-topic-min`(290px，首页 260)、`--layout-video-min`(272px，合集 256)、`--layout-fav-min`(240px)、`--layout-card-pad`(18–20px)、`--layout-cover-ratio`(16/9，首页封面/视频缩略/播放器/公众号封面共用)、`--layout-desc-lines`(2)、`--layout-tag-lines`(2)、`--layout-badge-offset`(10–14px)。卡间距继续复用已有的 `--gap-card`(18px)。
+
+**筛选与列表**：`--layout-filter-gap`(10px)、`--layout-filter-pad`(14/16)、`--layout-toolbar-max`(420px)、`--layout-pager-gap`(8px)、`--layout-empty-pad`(40–60px)。
+
+**详情页（结构级，风险最高）**：`--layout-detail-cols`(`minmax(0,1.4fr) minmax(260px,1fr)`)、`--layout-detail-gap`(28px)、`--layout-article-max`(780px)、`--layout-xhs-cols`(`330px minmax(0,1fr)`)、`--layout-xhs-ratio`(3/4)、`--layout-ep-max-h`(400px)、`--layout-ep-nav-gap`(12px)。
+
+**页脚与收藏面板**：`--layout-footer-pad`(30/0/44)、`--layout-fav-body-pad`(12/14/14)、`--layout-mine-tool-gap`(8px)。
+
+### 11.3 哪些进主题、哪些必须独立布局维度
+
+- **可进主题（低风险）**：网格密度、卡片内边距、卡间距、封面比例、摘要行数、hero 高度、区块间距、页脚高度。示例：科技风 `topic-min:240px` + `card-pad:12px`（高密度），古典风 `topic-min:320px` + `card-pad:24px`（疏朗），二次元 `cover-ratio:4/3`。
+- **不可进主题（结构级）**：详情页双栏比例、小红书图文并排、公众号栏宽、剧集侧栏高度 → 应做独立 `data-layout`（standard / dense / magazine）+ `assets/layouts/*.css`，主题切色、布局切形，互不绑定。
+- **不建议**：每套主题复制一份页面 CSS/HTML。6 套主题会变 6 份维护负担，违背页面/数据/主题分离。
+
+### 11.4 实施顺序与验收
+
+1. 合并 11.1 的重复声明，统一口径；
+2. `style.css` 的 `:root` 增加布局 token 默认值（颜色/字体 token 不动）；
+3. 替换 `style.css` 43 处布局声明 + 四页内联剩余布局值；媒体查询断点保留字面量（CSS 变量不能进 `@media`）；
+4. `docs_check.py` 口径拆分为「颜色/字体 token 全量对齐」+「布局 token 白名单子集」，否则主题覆盖布局会误报；
+5. 先给 2 套主题配布局值（tech dense、classical magazine），其余沿用默认；
+6. 验收矩阵：default+standard、tech+dense、classical+magazine 三组截图 + 移动端一组；`test_pages.py`/`test_render.js` 的 class 断言不得改动。
+
+**成本/风险**：合并+定义+替换约 1–1.5 人日；只做主题级覆盖约 0.5 人日。主要风险是页面内联优先级、主题 token 自检口径、主题×布局组合破版。
+
+## 十二、我的页：仅收藏 + 自定义标题（D44，2026-11-26 追加）
+
+- **D44**：`index.html?view=mine` 只渲染本机收藏（`localStorage` 键 `jiye.mine.v1`），不混入任何公开主题/条目；页面标题支持自定义，键 `jiye.mine.title.v1`，去首尾空格、上限 20 字、留空恢复默认「我的收藏」，同时更新 `document.title`。只存本机，不上传、不同步、不进导出 JSON。
+- **修掉的隐藏缺陷**：`.topic-grid { display:grid }` 等组件样式会盖掉 UA 的 `[hidden]`，导致「我的」视图隐藏公开网格实际无效；已在 `style.css` 增加 `[hidden] { display: none !important; }` 兜底。
+- **交互**：标题旁 ✎ → 行内输入框，Enter/失焦保存、Esc 取消（Esc 后抑制一次 blur，避免把取消值写回）；空标题回落默认。
+- **验收**：`?view=mine` 下公开网格/筛选/hero 全部不显示，仅收藏卡或空状态；自定义标题刷新后保留；导出/导入逻辑不变。
+
+### 10.6 追加：科技风改为拉勾风格（D45，2026-11-26）
+
+- **反馈**：赛博霓虹版科技风虽与深色区隔，但观感偏夜间/游戏,不是用户想要的「科技」。
+- **D45**：`tech` 改为参考拉勾网（Lagou）的视觉语言——浅灰底 `#f5f7f8` + 纯白卡片 + 拉勾绿主色 `#00b389` + `#e5e6eb` 细分隔线 + 8px 小圆角 + 轻阴影；卡间距/内边距略收紧（16px），hover 用淡绿投影。字体回归系统无衬线，不再用等宽标题。
+- 与 `default` 的差异：主色蓝→绿、圆角 14→8、间距 18→16、阴影更轻；与 `dark` 不再同属深色系。
+- 验收：同屏对比 `tech` / `default` / `dark`，三种底色与主色一眼可分；token 全量对齐、注册表检查继续由 `docs_check.py` 拦截。
+
+### 12.1 追加：我的页「设置」（D46，2026-11-26）
+
+- **入口**：`?view=mine` 头部右侧「导出备份 / 导入 / 设置」三个按钮，设置展开为页内面板，不弹窗、不新开页。
+- **D46 我的主题独立**：新增 `jiye.mine.theme.v1` 与 `JiyeTheme.mineChoice()/setMineChoice()`；`resolve()` 中**仅在 `?view=mine`** 时优先读我的主题，其他页面完全不受影响，公开主题仍用 `jiye.theme` 与页脚切换。
+  - 取值：`inherit`（默认，跟随公开主题）/ `auto`（跟随系统）/ 6 套内置主题之一；选 `inherit` 即删除该键。
+  - `?theme=` 预览仍最高优先，便于临时比对不污染存储。
+- **名称**：设置面板复用 `setMineTitle()`（`jiye.mine.title.v1`，20 字上限，留空恢复「我的收藏」），保留原标题旁 ✎ 快捷入口；保存时同步 `<h2>` 与 `document.title`。
+- **交互**：保存/取消/Esc 关闭；面板展开前回填当前值；主题下拉由 `JiyeTheme.THEMES` 动态生成，新增主题无需改 HTML。
+- **验收**：公开页设为浅色、我的页设为古典时，两个页面同屏底色/字体不同，页脚高亮仍是公开主题的「浅色」；`[hidden]` 兜底保证面板默认不占位。
+
+### 12.2 追加：我的页 hero（标题 + 副标题，D47，2026-11-26）
+
+- **结构**：`?view=mine` 顶部新增 `.mine-hero`，与公开首页 hero 同构——左侧大标题（`clamp(26px,3.2vw,36px)`，`--font-display`）+ 副标题（16px、`--text-sub`、最宽 640px）+ 收藏数统计；右侧仍是「导出备份 / 导入 / 设置」，窄屏（≤720px）上下堆叠。下方一条 `--border` 分隔线，再进入导入模式单选与收藏卡片。
+- **D47 标题/副标题本机化**：标题复用 `jiye.mine.title.v1`（20 字上限，留空回「我的收藏」，同步 `<title>`）；副标题新增 `jiye.mine.subtitle.v1`（60 字上限，默认「只保存在这台设备的收藏,不上传、不同步。」，留空即恢复默认）。两者都只存 localStorage，不随导出包外泄。
+- **设置面板**：在「收藏页名称」下新增「页面副标题」一行（输入 `maxlength=60` + 「恢复默认」），保存时与标题、我的主题一并写入并即时刷新 hero；Esc / 取消不落盘。
+- **边界**：公开首页 hero 与 mine hero 互不复用 ID，公开页隐藏只认 `?view=mine`；原 `.mine-head` 样式保留无引用，不做跨页改动。
+- **验收**：自定义标题与副标题后刷新仍在；副标题留空保存回到默认；窄屏 hero 与按钮不重叠。
+
+### 12.3 追加：我的页标题/副标题支持换行（D48，2026-11-26）
+
+- **D48 多行编辑**：设置面板与标题旁 ✎ 的编辑控件由 `<input>` 改为 `<textarea>`（标题 `rows=2`、副标题 `rows=3`），标题上限 40 字、副标题 120 字（含换行符），均可 `resize: vertical`。
+- **渲染**：`#mine-title`、`#mine-sub` 加 `white-space: pre-line`，只折叠首尾空白、保留内部换行；空行仍由编辑时主动输入产生。标题不再 flex 居中，改块级 + 右上角绝对定位 ✎，多行时图标不落到底部。
+- **交互**：标题行内编辑时 Enter 换行、⌘/Ctrl+Enter 保存、Esc 取消、失焦保存；设置面板保存/取消/Esc 行为不变。
+- **边界**：`document.title` 不支持换行，统一 `docTitle()` 把连续空白压成单行；存储键与导出包不变（导出仍只含收藏条目，不含标题/副标题）。
+- **验收**：两行标题、两行副标题在 hero 正确换行且不撑破布局；刷新后仍在；窄屏 hero 与按钮不重叠。
+
+### 12.4 追加：我的页 hero 与公开首页对齐（D49，2026-11-26）
+
+- **问题**：我的页标题/副标题间隙过大。根因不是 margin，而是 `white-space: pre-line` 加在了 `h2` 上，把 HTML 缩进/换行也保留成了空行，标题块被撑高。
+- **D49 对齐公开首页**：`#mine-title` 改用 `font-size: var(--fs-hero)`、`line-height: 1.22`、`letter-spacing: -.8px`（与 `.hero h1` 完全一致）；副标题 `margin-top: 14px`、`16px / 1.65`（与 `.hero .sub` 一致）。`white-space: pre-line` 只作用于 `#mine-title` 文本节点，不再挂到 `h2`。
+- **效果**：两行标题 + 两行副标题的视觉节奏与公开首页一致；✎ 仍在标题右上绝对定位，不受换行影响。
+- **验收**：1280 宽下我的页与公开首页 hero 并排对比，标题字号、行高、标题到副标题间距一致；单行/两行标题均正常。
+
+### 12.5 追加：「我的」入口名称可自定义（D50，2026-11-26）
+
+- **D50 入口文案**：顶部「公开 / 我的」开关中「我的」按钮改为**只显示名称**，不再拼收藏数；名称存 `jiye.mine.switch.v1`，默认「我的」，上限 12 字（空白折叠为单空格，留空即恢复默认）。
+- **设置项**：设置面板新增「「我的」入口名称」一行（单行 `input maxlength=12` + 恢复默认 + 说明），保存时与标题/副标题/主题一起生效，并立即刷新顶部开关（`updateSwitchCount()` 重写按钮文本）。
+- **边界**：入口的显隐规则不变（收藏数为 0 时不出现开关，D28）；收藏数仍只在 hero 的 `#mine-stat` 展示，信息不丢。
+- **验收**：名称设为「待看」后顶部显示「待看」，后面不带数字；留空保存回「我的」；刷新后保持。
+
+### 12.6 追加：「公开」入口名称同样可配置（D51，2026-11-26）
+
+- **D51 对称配置**：顶部开关两个按钮都可改名——「公开」存 `jiye.mine.public.v1`（默认「公开」），「我的」存 `jiye.mine.switch.v1`（默认「我的」），同一 12 字上限与空白折叠规则，留空各自恢复默认。
+- **设置项**：面板新增「「公开」入口名称」一行，位于「「我的」入口名称」之前；两个输入框都带恢复默认。保存时与标题/副标题/主题一起写入，`updateSwitchCount()` 同时刷新两个按钮文本。
+- **边界**：开关显隐仍只看收藏数（0 则不出现）；公开页本身不受影响，名称只作用于这个切换控件。
+- **验收**：公开设「全部」、我的设「待看」后，顶部显示「全部 | 待看」，均不带数字；各自留空保存分别回「公开」「我的」。
+
+### 12.7 追加：我的页恢复筛选（D52，2026-11-26）
+
+- **D52 同构筛选**：我的页在 hero 与导入模式之间复用公开首页的 `.filter-bar` / `.chip` 样式与布局，三组控件——
+  - 类型：全部 / 系列合集 / 单条精选（按收藏 `unit` 在 `COLLECTION_INDEX` 中的 `type` 判定，索引缺失按 `series` 兜底）；
+  - 标签：从收藏所属单元的 `tags` 汇总计数，取前 8 个生成 chips，含「全部标签」；取消收藏后若当前标签消失自动回落到全部；
+  - 搜索：匹配收藏标题、所属主题名、作者与备注。
+- **实现**：筛选项走内存态（`mineFilter/mineTag/mineKeyword`），不写 localStorage；`filterMine()` 只作用于渲染，不改收藏数据；导出/导入不受影响。
+- **统计**：hero 的 `#mine-stat` 在未筛选时显示「共 M 条收藏」，筛选后显示「筛选出 N / M 条收藏」；空结果提示「没有匹配的收藏」。
+- **边界**：公开页的 `#filter-bar` 与 `#topic-grid` 仍在 `?view=mine` 下隐藏，新增的是页内独立 bar（`#mine-filter-bar`），两套状态互不串联。
+- **验收**：3 条收藏（2 条 series + 1 条 single）下点「系列合集」显示 2 条且统计变为 2/3；标签 chip 计数与单元标签一致；搜索清空后恢复全部。
+
+### 13.1 追加：合集收藏（D53，2026-11-26）
+
+- **确认**：此前只有条目级收藏（合集页/全部内容页/详情页的条目 ☆），首页主题卡片没有收藏入口，合集本身确实无法收藏。
+- **D53 整卡收藏**：`Render.topicCard` 新增可选 `opts.starHtml`，首页渲染时传入 `Personal.seriesButton(t)`；星标放在封面右下角，避开右上角「合集 / 单条」标记。
+  - 快照：`unit=主题 id`、`key='__series'`（固定保留字，与条目 key 天然不冲突）、`kind='series'`、`unitTitle/title=主题标题`、`url=来源主页`、`cover/latest/count` 一并写入，`note='合集 · N 条内容'`。
+  - 「我的」渲染：`kind=series` 时标题链接指向 `series.html?id=<unit>`（单元下线且存有原链接才回退外链），meta 前加「合集」小胶囊；条目级收藏仍走 `single.html?id&k`。
+- **互不影响**：同一合集可同时收藏整卡和其中若干条目；取消其中一个不影响另一个。导出/导入沿用现有 JSON 结构（`kind` 字段区分），旧备份无需迁移。
+- **验收**：首页点卡片右下角 ☆ 变 ★ 且写入 `jiye.mine.v1`；「我的」出现一张「合集」胶囊卡片、点击进合集页；再点一次 ☆ 取消且入口计数为 0 时开关按 D28 规则隐藏。
+
+### 13.2 追加：B站分P / 合集目录（D54，2026-11-26）
+
+- **可行性结论**：可以。B站官方 `GET https://api.bilibili.com/x/web-interface/view?bvid=` 的返回体里同时带
+  - `pages[]`：多分P视频的分P目录（`page / part / duration / cid`），例如 `BV1v5gz6aEaF` 有 12 P；
+  - `ugc_season`：UP 主合集/播单（`title` + `sections[].episodes[].{bvid,title,arc.duration}`），无合集时为 null。
+  这两个字段只有服务端（采集程序）能取：浏览器直连会被 CORS 与风控拦，因此按既有「采集时落数据、页面只读静态数据」的路线实现。
+- **采集端**：新增 `bili_parts()` / `bili_season()`，`fetch_video_by_bvid()` 返回 `parts`/`season`，`normalize()` 非空才写入视频对象；这套只在单链接采集与补全命令里调用，搜索采集不额外逐条请求，避免触发风控。
+- **补全命令**：`python3 collector/generate.py --enrich-bili [--id <unit>]`，逐单元逐视频调用 view 接口（0.35s 节流，单条失败跳过），只补 `parts/season`，不动标题/日期/收藏等字段。
+- **详情页**：`Render.parts(v, {unitId, videos})` 在「全集列表」下方追加两块：
+  - 「所属合集 · <名称>」：合集内已收录的集走 `single.html?id&k=bilibili:<bvid>`，未收录的走 B站原片外链（新窗口）；
+  - 「分P 目录」：仅 `parts.length > 1` 时出现，P 序号 + 分P名 + 时长，链接 `…/video/<bv>/?p=N`。
+- **时长格式**：`fmtDur()` 输出 `mm:ss`，超过 1 小时为 `h:mm:ss`。
+- **边界**：无 `pages`/`ugc_season` 的普通单P视频不渲染任何新块；`--verify` 不校验这两个可选字段，老数据完全兼容。
+- **验收**：`guwen-animation` 的 10 条视频已补齐（12/8/6/15/5/6/8/10/8/15 P），详情页显示「分P 目录」共 12 P；合集分支由 node 用例用合成数据覆盖。
+
+### 13.3 追加：存量数据补全合集（D54 执行记录，2026-11-26）
+
+- 对全部 9 个 B站 单元执行 `--enrich-bili`：共检查 46 条视频，补全 6 个单元；其中 2 条视频命中 `ugc_season`——
+  - `topic-4e6ee53f` / `BV1wbyfzeEuH` →「鬼畜热点」53 集；
+  - `topic-e5b5c763` / `BV1kF4m1c7MU` →「词汇学习系列」35 集。
+- 其余视频仅有分P（`pages`）或无扩展字段，页面按 D54 规则只渲染对应块。
+- 注意：合集列表沿用了「全集列表」的滚动容器样式，一次可见约 10 条，可在框内滚动查看全部集数。
+
+### 14.1 追加：重新采集支持「追加 / 覆盖」（D55，2026-11-26）
+
+- **D55 采集方式**：重新采集时可选 `append`（默认，沿用 `merge_videos`：同 key 刷新字段、旧有未采到的条目保留）或 `replace`（只保留本次结果，同 key 去重后按 `ts` 倒序，旧条目全部丢弃）。
+- **数据层**：新增 `merge_for_mode(existing, incoming, replace)` 统一收口四处合并点（按主题 / 单链接 / 批量 / B站单条）；`replace` 报告额外带 `removed`（被丢弃旧条数），日志文案变为「覆盖采集」。
+- **CLI**：`--replace` 与三种采集模式同时生效；不加仍是追加。
+- **HTTP**：`/api/collect` 新增 `merge_mode=append|replace`（非法值 400）；**只有带 `unit_id` 的重新采集才允许覆盖**，新建时即使传 replace 也按 append 处理。
+- **采集页**：`#field-merge-mode` 仅在「重新采集」状态显示（退出重采/新建时隐藏并重置为追加）；选覆盖且非预览模式时弹二次确认。
+- **边界**：覆盖只影响该单元 `videos`，不动标题/标签/来源/开关；`--dry-run` 不写库，自然也不会删旧数据。
+- **验收**：`merge_for_mode` 单测覆盖 append 3 条 / replace 2 条且 `removed=2`；36 个 Python 用例、docs-check 通过。
+
+
+### 14.2 追加：详情页分集目录移到播放区下方（D56，2026-11-26）
+
+- **目标**：有全集/合集/分P 的详情页，把分集目录从页底「全集列表」挪到**播放区正下方**，可左右滑动、可「展开全部」，点分集在本页内嵌播放器直接切播。
+- **渲染层**：`Render.parts()` 重写为 `<section class="parts-strip">`：`parts-head`（标题「所属合集 · 名称」/「分P 目录」+ 集数说明 + 正在播放文案 + 「展开全部」）与 `parts-scroll` 内一串 `button.part-chip`（序号 `pc-no`、标题 `pc-t`、时长 `pc-d`，带 `data-play-bvid` / `data-play-page`）；合集序号两位数字，分P 用 `P01`。
+- **挂载点**：`renderBilibili()` 在播放器兜底提示后加 `<div class="parts-slot">`，`single.html` 把目录写进该 slot；有目录时不再重复渲染页底的「全集列表」，避免同一份目录出现两次。单条无目录的详情页仍保留原全集列表与上/下一集导航。
+- **切播**：`mountPartsPlayer()` 监听 chip 点击，改写 iframe src（`bvid + page + autoplay=1`），同步更新「前往 B站 观看」兜底链接与「正在播放 · 标题」，当前 chip 高亮；`history.replaceState` 记 `pen=<bvid>-p<N>` 便于回看。
+- **展开**：`parts-toggle` 在 strip 上切 `expanded`，`parts-scroll` 由横向 flex 变为 `auto-fill` 网格（每列 ≥210px），按钮文案在「展开全部 / 收起」间切换。
+- **样式**：`single.html` 内联新增 `.parts-strip / parts-head / parts-scroll / part-chip(.active) / expanded` 规则，全部走主题 token；横向滚动条细，chip 标题超出省略。
+- **文案**：单元 slogan 改为「共收录 N 期,点击分集在当前页播放」，单条精选改为「点击进入详情页」；`generate.py` 生成口径同步。
+- **验收**：`guwen-animation` 12 P 页展开后 2 列网格、点第 3 P 播放区切换且文案「正在播放 · 3.(百姓，上)」；「鬼畜热点」53 集默认横向滑动、仅露出前 3 条，展开后铺满 2 列。node 12 例（parts 断言改为 chip/data-play-*）、Python 36 例、`--verify` 12 单元 0 问题、docs-check 通过。
+
+### 14.3 追加：索引按采集时间排序 + 单条采集自动展开合集（D57，2026-11-26）
+
+- **排序**：新增 `unit_sort_key()`，以 `last_at`（形如 `2026-11-26 16:50`）为主键、`created` 为次序键；`write_index()` 写入前统一降序排序。所有采集/开关/改名路径都走该函数，因此新采集单元自然排在最前，不需前端再排。缺 `last_at` 的老单元退回 `updated` 日期（补 `00:00`），排在当天有精确时间的单元之后。
+- **单条采集展开合集**：`fetch_video_by_bvid()` 额外透传原始 `ugc_season`（不落库）；新增 `bili_season_records()` 用 episodes[].arc 直接构造视频条目（标题、BV、封面、发布时间、播放数、作者、简介，多P 还带 parts），**不额外发请求**，避免逐集抓取触发风控。
+- **入库规则**：`_collect_bilibili_single()` 检测到合集时，将主视频 + 合集内其余各集去重合并；视频数 >1 时单元类型自动变为 `series`，默认标题取合集名，默认文案「共收录 N 集 · 点击分集在当前页播放」，返回页为 `series.html?id=`。
+- **单元级合集**：合集目录只在单元根 `season` 存一份（索引元信息明确排除该字段，避免索引膨胀）；`Render.parts(v,{season})` 在视频自身没有 `season` 时回退到单元级合集，保证合集内每一集的详情页都能看到目录。
+- **存量修正**：为新采集单元 `bv1uks66oeeh` 补了 21 个分P 并统一旧文案。
+- **验收**：`BV1wbyfzeEuH` 单条采集实测 53 条记录、`type=series`、标题「鬼畜热点」、数据根含 53 集 season 而索引不含；首页最新单元排第一；38 个 Python 用例、12 个 node 用例、`--verify` 12 单元 0 问题、docs-check 通过。
+
+### 14.4 追加：采集页「已有采集单元」分页（D58，2026-11-26）
+
+- **问题**：单元数增加后，采集页右侧「已有采集单元」一次性铺开，页面被拉得很长。
+- **分页**：前端 `UNIT_PAGE_SIZE = 10` 固定每页 10 条；`loadTopics()` 只负责拉 `/api/topics` 并缓存，`renderUnitPage()` 按 `unitPage` 切片渲染，底部显示「第 X / Y 页 · 共 N 个单元」与「上一页 / 下一页」，首末页按钮自动禁用；翻页时列表滚回顶部。
+- **状态保持**：开启/关闭显示、重新采集后仍走 `loadTopics()`，当前页码会夹在有效范围内保留，不会跳回第一页；事件绑定改为每次渲染后重新挂载。
+- **顺带修复**：`server.py` 的 `/api/topics` 与 `/api/unit` 调用了未定义的 `unit_page()`（D24 去掉 page 字段后遗留），导致接口 500、采集页列表加载失败；补充 `unit_page(t)` 按 `type` 推导 `single.html?id=` / `series.html?id=`。
+- **验收**：本机 12 个单元显示为「第 1 / 2 页 · 共 12 个单元」，第一页 10 条、第二页 2 条；开启/关闭与重新采集仍可用；39 个 Python 用例通过。
+
+### 14.5 追加：详情页移动端自适应 + 筛选区分组（D59，2026-11-26）
+
+- **移动端播放区根因**：`.single-layout` 的网格子项默认 `min-width:auto`，播放器下方「所属合集」的横向滚动条（53 个 chip 的 min-content）把列宽撑到上千像素，`aspect-ratio:16/9` 再按这个宽度算出超高播放器，表现为播放器/图片横向溢出、移动端看不全。
+- **修复**：`.single-layout > * { min-width:0 }` 阻止网格 blowout；窄屏断点改为 `grid-template-columns:minmax(0,1fr)`，播放器/公众号卡片/小红书卡片/封面临界宽度 100%；`.parts-strip`、`.parts-scroll` 补 `min-width/max-width` 约束。600px 以下压缩目录内边距与 chip 宽度，「正在播放」独占一行。
+- **筛选分组**：首页与「我的」的筛选条改为卡片式纵向分组——类型 / 平台 / 标签各占一行，行间用虚线分隔，左侧固定小标签；搜索单独一行、右对齐（移动端占满整行）。
+- **搜索框**：胶囊形、内置放大镜图标（内联 SVG），聚焦时品牌色描边 + 3px 柔光环；宽度 320px，600px 以下 100%。
+- **顺手修正**：类型 chip 点击时原逻辑会清掉全站所有 `.chip` 的 active（把标签/平台筛选也清空），现限定在 `#filter-bar .chip[data-filter]` 内；平台/标签分组在无数据时隐藏，有数据时自动出现。
+- **验收**：500px 宽下详情页播放器 468×263（16:9）、目录紧跟播放器并可横滑，无横向溢出；首页筛选四行分组与胶囊搜索框、我的页分组均截图通过；node 12 例、Python 39 例、verify/docs-check 通过。
+
+## 十五、进度盘点与遗留问题（D60，2026-11-26）
+
+### 15.1 当前完成度（以工作区实测为准）
+
+- **数据层**：12 个采集单元；索引按采集时间倒序；单元独立文件 + 原子写入 + 覆盖前快照；`--verify` 12 单元 0 问题；`--normalize` 幂等。
+- **采集层**：按主题（多渠道）/ 单链接 / 批量链接三种入口；重新采集支持追加与覆盖；B站单链接命中所属合集时一次 view 响应展开全集合集记录；B站分P/合集存量可用 `--enrich-bili` 补全。
+- **展示层**：5 个固定页 + `assets/render.js` 单一渲染实现；B站详情页支持所属合集/分P 目录横向滑动、展开全部、页内切播；详情页移动端播放器/图文区宽度自适应。
+- **个人层**：条目级 + 整卡合集收藏、导出/导入、我的页独立主题/标题/副标题/入口名、类型/标签筛选。
+- **视觉层**：6 套主题（default/dark/tech/campus/classical/anime），29 个 token 对齐；首页与「我的」筛选改为分区布局 + 胶囊搜索框。
+- **工程化**：39 个 Python 用例、12 个 node 用例、`docs_check.py`、GitHub Actions CI/定时采集；采集服务默认仅本机、公网口令、静态白名单、分层缓存。
+- **待推送**：`origin/main` 落后本地 5 个功能提交（`ec01e31`、`23811b9`、`d9c54ae`、`efed67d`、`cd2ece8`）+ 本次文档提交。
+
+### 15.2 遗留问题（按优先级）
+
+| 优先级 | 问题 | 现状 / 影响 | 建议 |
+|---|---|---|---|
+| P1 | 采集服务单线程 | `ReusableTCPServer` 无 `ThreadingMixIn`，一次长采集期间页面与其它请求全部阻塞 | 改 `ThreadingMixIn`，采集任务串行锁保护数据写入 |
+| P1 | 单元身份仍靠标题相等匹配 | 新建采集时若标题与已有单元相同会复用旧 id；重名/改名可能串数据或产生重复单元 | 以显式 `unit_id` 优先，标题匹配仅作为兼容回退并提示 |
+| P2 | 索引与单元文件双写 `count/enabled/updated` | 两处不一致只能靠 `--verify` 事后发现 | 索引只留展示摘要，写入后统一由单元文件重算 |
+| P2 | 9 个存量单元 slogan 仍是旧文案 | 数据文件里仍是「点击卡片跳转 B站观看」，与当前详情页交互不符 | 批量替换为「点击分集在当前页播放」/「点击进入详情页」 |
+| P2 | `/api/intake` 的 `id` 未做白名单 | `load_collection_data(id)` 直接拼路径，构造 id 可探测数据目录内的 `.js`（低危、仅本机/口令模式） | 统一 `[a-zA-Z0-9_-]` 白名单，非法直接 400 |
+| P3 | `intake.input` 截断 8000 字符 | 超长批量链接回填不完整 | 超长时保留最近 N 条链接并提示 |
+| P3 | 移动端仅无头 500px 验证 | Chrome headless 最小视口 500px，未在 390px 真机/模拟器复验 | 用真机或 DevTools 设备模式回归首页、详情页、我的页 |
+| P3 | 本机 launchd 兜底处于暂停 | 按用户要求已 `bootout + disable`，仅保留 GitHub Actions 定时 | 需要本机采集时按 DEPLOY 第十章恢复 |
+
+### 15.3 收尾顺序建议
+
+1. 先推送当前 5 个提交，确认线上 Pages 与数据一致；
+2. 批量修正存量 slogan（只动数据文本，不改结构）；
+3. 服务端改多线程 + 写入串行锁（P1，收益最大）；
+4. 单元身份改为显式 id 优先（P1，防串数据）；
+5. 双写字段收敛与 `/api/intake` 白名单（P2，可与上一步同批）；
+6. 真机 390px 回归后关闭移动端遗留项。
+
+### 15.4 追加：遗留问题顺序清理（D61，2026-11-26）
+
+按 15.3 顺序逐项处理，结果如下（原 15.2 表保留为盘点时的历史快照）。
+
+1. **推送**：直接 `git push` 仍报 `Error in the HTTP2 framing layer`；改用 `git -c http.version=HTTP/1.1 push origin main`，6 个提交（`ec01e31`…`7acc971`）已推送，`main...origin/main` 干净。
+2. **存量 slogan**：`grep` 命中的 9 个单元数据文件按类型替换——series 为「共收录 N 期,点击分集在当前页播放」，single 为「单条视频精选 · 点击进入详情页」；只改文本，不动 JSON 结构与索引口径。
+3. **采集服务多线程**：`ReusableTCPServer` 改为继承 `ThreadingMixIn`（`daemon_threads=True`），长采集不再阻塞页面与健康检查；采集任务仍串行——`generate.py` 新增 `COLLECT_LOCK`（`serialized_collect` 装饰 `collect_topic` / `collect_by_url` / `collect_batch`），并新增 `WRITE_LOCK`（`locked_write` 装饰索引写入、单元写入、保存、开关、改名、仅记录 intake），落盘入口共用一把可重入锁，避免交叉覆盖。
+4. **单元身份**：显式 `--id` 永远优先；B站单条默认用 BV 号；公众号/小红书单条用链接派生的稳定 id；批量采集用链接集合派生稳定 id（重跑同一批链接更新同一单元）；按主题仍保留同名标题复用作为兼容回退，但会打印提示，提醒显式指定 id。标题不再作为单条/批量 id 的依据。
+5. **索引双写收敛**：新增 `rebuild_index()`，以 `collections/<id>.js` 为唯一事实源重建整份索引；`save_collection` 先把 `created/enabled` 写进单元文件再重建，`set_enabled`、`update_title`、`record_intake_only` 均改为「先写单元文件，再重建索引」。老单元文件缺 `created/enabled` 时沿用原索引值，避免历史丢失；单元文件损坏时保留原索引条目，不把单元从列表里抹掉。
+6. **id 白名单**：新增 `valid_unit_id()`（`[A-Za-z0-9_-]{1,80}`），`load_collection_data` 入口与 `/api/intake`、开关、改名接口统一校验，非法 id 返回 400 或空结果，路径拼接不再可达。
+7. **超长输入**：`intake.input` 超过 8000 字时保留**最近 8000 字**并加前缀「…(更早内容已截断,以下保留最近 8000 字)」，回填不再静默丢链接。
+8. **390px 移动端**：用 Playwright（`playwright-core` + 本机 Chrome，viewport 390×844、isMobile、DSR 2）复验：详情页 `innerWidth=390`、`scrollWidth=390`（无横向溢出），播放器 358×201（16:9），分集目录在其下方、宽 358 可横滑；首页筛选分组宽 358、搜索框 290×34，无溢出。截图见 `/tmp/jiye-shot/mobile390-single.png`、`mobile390-home.png`。
+9. **launchd**：仍按用户此前决定保持暂停（`bootout + disable`），本机兜底不恢复；定时采集继续走 GitHub Actions 每日北京 07:00。
+
+**验收**：Python 44 例（新增索引重建、id 白名单、超长截断、服务多线程断言）、node 12 例、`generate.py --verify` 12 单元 0 问题、`docs_check.py` 通过；已提交 `9b718cf` 并推送至 `origin/main`。
+
+### 15.5 追加：对外创作过程记录（D62，2026-11-26）
+
+- **需求**：通读项目的需求分析、排期评审与进度记录，新增一份可供小红书自媒体发布的创作过程文档，同时生成浏览器可直接打开的 HTML 版。
+- **Markdown**：`docs/project/CREATION-STORY-20261126.md`，包含①约 600 字可直接发布的小红书文案（标题备选 / 正文 / 话题）；②9 张配图分镜；③从 2026-11-25 01:12 到 11-26 14:10 的完整创作时间线；④M0–M6 排期方法与理由；⑤做对的 5 件事与 7 个踩坑；⑥下一步；⑦资料依据（PLAN / REVIEW / TODO / WORKLOG）。
+- **HTML**：`docs/project/CREATION-STORY-20261126.html`，单文件、零外部依赖，含阅读进度条、吸顶目录、统计卡、一键复制发布文案、时间线与里程碑表、发布备注；桌面 1280px 与移动 390px 均无横向溢出，复制按钮实测可用。
+- **口径**：只使用可公开的项目事实（37 小时、12 个单元 = 8 合集 + 4 单条、6 套主题、61 条决策、18 个评审问题、44 Python + 12 node 用例）；不写平台账号、私有数据与本机路径；截图发布前需检查账号名与二维码。
+- **验收**：HTML 标签平衡检查通过；Playwright 1280×1000 / 390×844 截图 `scrollWidth == innerWidth`；文案复制按钮点击后提示「已复制 ✓」；`docs_check.py` 通过。
+
+
+### 15.6 追加：设置页与板块体系开发启动（D63，2026-11-27）
+
+- **口径拍板**：`pages` 默认 3；`humanities` 默认 `enabled: false`；Actions 保持单一 `0 23 * * *`（北京 07:00）。
+- **数据层**：新增 `sections.yml`（7 板块，0–36 / 36–72 / 72–216 连续），`topics.yml` 升 v2（`section` + `must_keywords` + `any_keywords` + `enabled`），12 个存量单元补 `section` 并重建索引。
+- **采集层**：`keyword_match()` / `pick_series_multi()` 落地混合匹配；`run_topics()` 返回 `ok / partial / failed`，至少一个成功退出 0，workflow 继续校验与提交；默认 `pages=3`。
+- **设置页**：新增 `collector/settings.html` 与 `/api/settings`、保存、cron 导出、run-now、任务查询、Git 预览/推送；CSRF 与 Origin 校验；本机调度在 Actions schedule 生效时返回 409。
+- **Git 同步**：`collector/git_sync.py` 固定 `origin/main`，只提交 `assets/data/index.js` 与 `collections/*.js`，fetch 后 fast-forward，不 force/reset/clean；白名单外改动保留工作区、不阻止数据推送。
+- **Pages**：新增 `pages.yml` artifact 工作流，排除 `collector/**`、`docs/**`、`topics.yml`、`sections.yml`；`docs/ops/GITHUB-PAGES.md` 改为 GitHub Actions 发布。
+- **验收**：Python 54 例、node 12 例、`generate.py --verify` 12 单元 0 问题、`docs_check.py` 通过；设置页本机 HTTP 冒烟通过。

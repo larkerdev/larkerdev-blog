@@ -1,0 +1,956 @@
+{
+ "owner": "larkerdev",
+ "generatedAt": "2026-12-17 22:57",
+ "projects": {
+  "xiaozhao2027": {
+   "repo": "larkerdev/xiaozhao2027",
+   "url": "https://github.com/larkerdev/xiaozhao2027",
+   "files": 421,
+   "commits": 28,
+   "first": "2026-12-04",
+   "last": "2026-12-17",
+   "recent": [
+    {
+     "date": "2026-12-17",
+     "subject": "站点同步 2026-12-17 14:00"
+    },
+    {
+     "date": "2026-12-17",
+     "subject": "站点同步 2026-12-17 02:07"
+    },
+    {
+     "date": "2026-12-16",
+     "subject": "站点同步 2026-12-16 14:05"
+    },
+    {
+     "date": "2026-12-16",
+     "subject": "站点同步 2026-12-16 02:03"
+    },
+    {
+     "date": "2026-12-15",
+     "subject": "站点同步 2026-12-15 14:11"
+    },
+    {
+     "date": "2026-12-15",
+     "subject": "站点同步 2026-12-15 02:14"
+    },
+    {
+     "date": "2026-12-14",
+     "subject": "站点同步 2026-12-14 14:11"
+    },
+    {
+     "date": "2026-12-14",
+     "subject": "站点同步 2026-12-14 02:13"
+    }
+   ],
+   "hasDocsDir": false,
+   "docs": [],
+   "docCount": 0,
+   "site": "https://xiaozhao.ximyan.com",
+   "hasReadme": false
+  },
+  "gongwuyuan2027": {
+   "repo": "larkerdev/gongwuyuan2027",
+   "url": "https://github.com/larkerdev/gongwuyuan2027",
+   "files": 14,
+   "commits": 3,
+   "first": "2026-12-04",
+   "last": "2026-12-04",
+   "recent": [
+    {
+     "date": "2026-12-04",
+     "subject": "Create CNAME"
+    },
+    {
+     "date": "2026-12-04",
+     "subject": "同步公务员招考网站前端产物（2026-12-04，340条招考数据）"
+    },
+    {
+     "date": "2026-12-04",
+     "subject": "Initial commit"
+    }
+   ],
+   "hasDocsDir": false,
+   "docs": [],
+   "docCount": 0,
+   "site": "https://gwy2027.ximyan.com",
+   "hasReadme": false
+  },
+  "K12Ace": {
+   "repo": "larkerdev/K12Ace",
+   "url": "https://github.com/larkerdev/K12Ace",
+   "files": 78,
+   "commits": 5,
+   "first": "2026-12-04",
+   "last": "2026-12-04",
+   "recent": [
+    {
+     "date": "2026-12-04",
+     "subject": "chore: 同步竞赛数据与前端产物（2026-12-04 20:09）"
+    },
+    {
+     "date": "2026-12-04",
+     "subject": "chore: 同步竞赛数据与前端产物（2026-12-04 20:06）"
+    },
+    {
+     "date": "2026-12-04",
+     "subject": "chore: 同步竞赛数据与前端产物（76 个文件）"
+    },
+    {
+     "date": "2026-12-04",
+     "subject": "Create CNAME"
+    },
+    {
+     "date": "2026-12-04",
+     "subject": "Initial commit"
+    }
+   ],
+   "hasDocsDir": false,
+   "docs": [
+    {
+     "path": "README.md",
+     "size": 3253
+    }
+   ],
+   "docCount": 1,
+   "site": "https://k12ace.ximyan.com",
+   "hasReadme": true
+  },
+  "k12-family-study-nav": {
+   "repo": "larkerdev/k12-family-study-nav",
+   "url": "https://github.com/larkerdev/k12-family-study-nav",
+   "files": 66,
+   "commits": 4,
+   "first": "2026-11-24",
+   "last": "2026-11-24",
+   "recent": [
+    {
+     "date": "2026-11-24",
+     "subject": "Create CNAME"
+    },
+    {
+     "date": "2026-11-24",
+     "subject": "add docs/创作过程记录t"
+    },
+    {
+     "date": "2026-11-24",
+     "subject": "init first"
+    },
+    {
+     "date": "2026-11-24",
+     "subject": "Initial commit"
+    }
+   ],
+   "hasDocsDir": true,
+   "docs": [
+    {
+     "path": "README.md",
+     "size": 20177
+    },
+    {
+     "path": "docs/创作过程记录.html",
+     "size": 2576404
+    },
+    {
+     "path": "docs/小红书-创作记录.md",
+     "size": 15709
+    }
+   ],
+   "docCount": 3,
+   "site": "https://k12-study-nav.ximyan.com",
+   "hasReadme": true
+  },
+  "diandian-games": {
+   "repo": "larkerdev/diandian-games",
+   "url": "https://github.com/larkerdev/diandian-games",
+   "files": 112,
+   "commits": 9,
+   "first": "2026-12-16",
+   "last": "2026-12-17",
+   "recent": [
+    {
+     "date": "2026-12-17",
+     "subject": "feat(lottery): 09抽奖屋v1.1.0 开奖动画与转盘排版优化，记录新增玩法标签"
+    },
+    {
+     "date": "2026-12-17",
+     "subject": "feat: 新增09幸运抽奖屋并重构门户为页面/数据分离架构"
+    },
+    {
+     "date": "2026-12-16",
+     "subject": "fix: 汇总门户移动端适配优化（修复窄屏横向溢出与卡片标签重叠，导航折叠，触控/安全区/弹窗优化）"
+    },
+    {
+     "date": "2026-12-16",
+     "subject": "chore: publish.sh 推送前 rebase 远程；部署指南按实测更新令牌/凭证/CNAME 自动提交说明"
+    },
+    {
+     "date": "2026-12-16",
+     "subject": "Create CNAME"
+    },
+    {
+     "date": "2026-12-16",
+     "subject": "Delete CNAME"
+    },
+    {
+     "date": "2026-12-16",
+     "subject": "chore: 新增 GitHub Pages 一键部署脚本（建仓/推送/Pages/域名/证书/HTTPS/验收，幂等）"
+    },
+    {
+     "date": "2026-12-16",
+     "subject": "docs: 新增 GitHub Pages + games.ximyan.com 部署上线指南"
+    }
+   ],
+   "hasDocsDir": true,
+   "docs": [
+    {
+     "path": "README.md",
+     "size": 8547
+    },
+    {
+     "path": "docs/CHANGELOG.md",
+     "size": 6973
+    },
+    {
+     "path": "docs/子项目功能与合规评审报告.md",
+     "size": 23221
+    },
+    {
+     "path": "docs/架构与更新规范.md",
+     "size": 9907
+    },
+    {
+     "path": "docs/部署上线指南.md",
+     "size": 11198
+    },
+    {
+     "path": "games/01-math-mixed/docs/CHANGELOG.md",
+     "size": 555
+    },
+    {
+     "path": "games/01-math-mixed/docs/合规与隐私说明.md",
+     "size": 1800
+    },
+    {
+     "path": "games/01-math-mixed/docs/项目说明.md",
+     "size": 2685
+    },
+    {
+     "path": "games/02-cat-house/docs/CHANGELOG.md",
+     "size": 543
+    },
+    {
+     "path": "games/02-cat-house/docs/合规与隐私说明.md",
+     "size": 1864
+    },
+    {
+     "path": "games/02-cat-house/docs/项目说明.md",
+     "size": 2967
+    },
+    {
+     "path": "games/03-poetry/docs/CHANGELOG.md",
+     "size": 684
+    },
+    {
+     "path": "games/03-poetry/docs/合规与隐私说明.md",
+     "size": 1997
+    },
+    {
+     "path": "games/03-poetry/docs/项目说明.md",
+     "size": 2506
+    },
+    {
+     "path": "games/04-pinyin/docs/CHANGELOG.md",
+     "size": 695
+    },
+    {
+     "path": "games/04-pinyin/docs/合规与隐私说明.md",
+     "size": 2343
+    },
+    {
+     "path": "games/04-pinyin/docs/项目说明.md",
+     "size": 2994
+    },
+    {
+     "path": "games/05-words/docs/CHANGELOG.md",
+     "size": 531
+    },
+    {
+     "path": "games/05-words/docs/合规与隐私说明.md",
+     "size": 2173
+    },
+    {
+     "path": "games/05-words/docs/项目说明.md",
+     "size": 2850
+    },
+    {
+     "path": "games/06-aoshu/docs/CHANGELOG.md",
+     "size": 1426
+    },
+    {
+     "path": "games/06-aoshu/docs/合规与隐私说明.md",
+     "size": 2216
+    },
+    {
+     "path": "games/06-aoshu/docs/项目说明.md",
+     "size": 3303
+    },
+    {
+     "path": "games/07-eye/docs/CHANGELOG.md",
+     "size": 3219
+    },
+    {
+     "path": "games/07-eye/docs/合规与隐私说明.md",
+     "size": 5403
+    },
+    {
+     "path": "games/07-eye/docs/项目说明.md",
+     "size": 6332
+    },
+    {
+     "path": "games/08-self-portrait/docs/CHANGELOG.md",
+     "size": 643
+    },
+    {
+     "path": "games/08-self-portrait/docs/合规与隐私说明.md",
+     "size": 2607
+    },
+    {
+     "path": "games/08-self-portrait/docs/项目说明.md",
+     "size": 2776
+    },
+    {
+     "path": "games/09-lottery/docs/CHANGELOG.md",
+     "size": 2642
+    },
+    {
+     "path": "games/09-lottery/docs/合规与隐私说明.md",
+     "size": 4483
+    },
+    {
+     "path": "games/09-lottery/docs/项目说明.md",
+     "size": 6126
+    }
+   ],
+   "docCount": 32,
+   "site": "https://games.ximyan.com",
+   "hasReadme": true
+  },
+  "baby-food-calendar": {
+   "repo": "larkerdev/baby-food-calendar",
+   "url": "https://github.com/larkerdev/baby-food-calendar",
+   "files": 10,
+   "commits": 12,
+   "first": "2026-12-16",
+   "last": "2026-12-16",
+   "recent": [
+    {
+     "date": "2026-12-16",
+     "subject": "docs: 新增上线配置文档（提交、Pages、域名、HTTPS 全流程）"
+    },
+    {
+     "date": "2026-12-16",
+     "subject": "docs: 新增变更记录（开发过程与上线后调整）"
+    },
+    {
+     "date": "2026-12-16",
+     "subject": "deploy: 2026-12-16 16:00"
+    },
+    {
+     "date": "2026-12-16",
+     "subject": "Create CNAME"
+    },
+    {
+     "date": "2026-12-16",
+     "subject": "Delete CNAME"
+    },
+    {
+     "date": "2026-12-16",
+     "subject": "Update CNAME"
+    },
+    {
+     "date": "2026-12-16",
+     "subject": "Create CNAME"
+    },
+    {
+     "date": "2026-12-16",
+     "subject": "Delete CNAME"
+    }
+   ],
+   "hasDocsDir": true,
+   "docs": [
+    {
+     "path": "README.md",
+     "size": 3254
+    },
+    {
+     "path": "docs/上线配置文档.md",
+     "size": 11087
+    },
+    {
+     "path": "docs/变更记录.md",
+     "size": 7205
+    },
+    {
+     "path": "docs/辅食日历创作过程.md",
+     "size": 13433
+    }
+   ],
+   "docCount": 4,
+   "site": "https://food-baby.ximyan.com",
+   "hasReadme": true
+  },
+  "art-class-wall": {
+   "repo": "larkerdev/art-class-wall",
+   "url": "https://github.com/larkerdev/art-class-wall",
+   "files": 72,
+   "commits": 3,
+   "first": "2026-11-19",
+   "last": "2026-11-19",
+   "recent": [
+    {
+     "date": "2026-11-19",
+     "subject": "Create CNAME"
+    },
+    {
+     "date": "2026-11-19",
+     "subject": "init first"
+    },
+    {
+     "date": "2026-11-19",
+     "subject": "Initial commit"
+    }
+   ],
+   "hasDocsDir": false,
+   "docs": [],
+   "docCount": 0,
+   "site": "https://art-wall.design.ximyan.com",
+   "hasReadme": false
+  },
+  "tools-banpei": {
+   "repo": "larkerdev/tools-banpei",
+   "url": "https://github.com/larkerdev/tools-banpei",
+   "files": 4,
+   "commits": 16,
+   "first": "2026-12-10",
+   "last": "2026-12-10",
+   "recent": [
+    {
+     "date": "2026-12-10",
+     "subject": "M0.16：拼音与标语支持留空"
+    },
+    {
+     "date": "2026-12-10",
+     "subject": "M0.15：去掉铅笔款，末尾改成自定义字标识位"
+    },
+    {
+     "date": "2026-12-10",
+     "subject": "M0.14：站点名称/拼音/标语/印章用字可自定义"
+    },
+    {
+     "date": "2026-12-10",
+     "subject": "M0.13：建班导入框补备份来源指引"
+    },
+    {
+     "date": "2026-12-10",
+     "subject": "M0.12：建班页支持从备份文件/文本直接导入建班"
+    },
+    {
+     "date": "2026-12-10",
+     "subject": "M0.11：设置面板扩充（8 款标识 / 3 种字体 / 9 套主题色）"
+    },
+    {
+     "date": "2026-12-10",
+     "subject": "M0.10：默认座位阵列 logo + 设置面板可选四种品牌标识"
+    },
+    {
+     "date": "2026-12-10",
+     "subject": "M0.9：logo 位加标语 + 页头吸顶常驻"
+    }
+   ],
+   "hasDocsDir": false,
+   "docs": [
+    {
+     "path": "README.md",
+     "size": 349
+    }
+   ],
+   "docCount": 1,
+   "site": "https://banpei.ximyan.com",
+   "hasReadme": true
+  },
+  "tools-class-star": {
+   "repo": "larkerdev/tools-class-star",
+   "url": "https://github.com/larkerdev/tools-class-star",
+   "files": 9,
+   "commits": 8,
+   "first": "2026-11-23",
+   "last": "2026-11-23",
+   "recent": [
+    {
+     "date": "2026-11-23",
+     "subject": "feat: 面板折叠、清空拆分与人物单独收起"
+    },
+    {
+     "date": "2026-11-23",
+     "subject": "feat: 微信内使用引导与数据迁移"
+    },
+    {
+     "date": "2026-11-23",
+     "subject": "fix: 安全校验、打印修正与性能优化"
+    },
+    {
+     "date": "2026-11-23",
+     "subject": "Create CNAME"
+    },
+    {
+     "date": "2026-11-23",
+     "subject": "Delete docs/.DS_Store"
+    },
+    {
+     "date": "2026-11-23",
+     "subject": "remove DS_Store"
+    },
+    {
+     "date": "2026-11-23",
+     "subject": "init first"
+    },
+    {
+     "date": "2026-11-23",
+     "subject": "Initial commit"
+    }
+   ],
+   "hasDocsDir": true,
+   "docs": [
+    {
+     "path": "README.md",
+     "size": 8392
+    },
+    {
+     "path": "docs/班级之星-模版.docx",
+     "size": 266119
+    },
+    {
+     "path": "docs/班级之星小工具创作记录.html",
+     "size": 15379
+    }
+   ],
+   "docCount": 3,
+   "site": "https://class-star.ximyan.com",
+   "hasReadme": true
+  },
+  "tools-clock": {
+   "repo": "larkerdev/tools-clock",
+   "url": "https://github.com/larkerdev/tools-clock",
+   "files": 12,
+   "commits": 5,
+   "first": "2026-12-17",
+   "last": "2026-12-17",
+   "recent": [
+    {
+     "date": "2026-12-17",
+     "subject": "Create CNAME"
+    },
+    {
+     "date": "2026-12-17",
+     "subject": "修复横屏下城市与设置不显示；四角控件统一显隐"
+    },
+    {
+     "date": "2026-12-17",
+     "subject": "新增强调色设置：秒数字默认改为绿色，可切换绿/红/蓝/金"
+    },
+    {
+     "date": "2026-12-17",
+     "subject": "新增全屏显示开关：默认开启，首次触摸进入，Esc 退出后不再自动抢回"
+    },
+    {
+     "date": "2026-12-17",
+     "subject": "初始提交：全屏时钟（五款款式 / 农历节气 / 可选天气 / 声音与旋转）"
+    }
+   ],
+   "hasDocsDir": true,
+   "docs": [
+    {
+     "path": "CHANGELOG.md",
+     "size": 1599
+    },
+    {
+     "path": "README.md",
+     "size": 3795
+    },
+    {
+     "path": "docs/时钟使用说明.docx",
+     "size": 40140
+    },
+    {
+     "path": "docs/时钟创作过程记录（自媒体素材）.docx",
+     "size": 39979
+    },
+    {
+     "path": "docs/时钟变更历史（开发维护用）.docx",
+     "size": 39741
+    },
+    {
+     "path": "docs/时钟技术点与核心实现（开发维护用）.docx",
+     "size": 44624
+    }
+   ],
+   "docCount": 6,
+   "site": "https://clock.ximyan.com",
+   "hasReadme": true
+  },
+  "tools-resource-collect": {
+   "repo": "larkerdev/tools-resource-collect",
+   "url": "https://github.com/larkerdev/tools-resource-collect",
+   "files": 186,
+   "commits": 130,
+   "first": "2026-11-25",
+   "last": "2026-12-17",
+   "recent": [
+    {
+     "date": "2026-12-17",
+     "subject": "data: 定时采集 2026-12-17 10:58"
+    },
+    {
+     "date": "2026-12-16",
+     "subject": "data: 定时采集 2026-12-16 18:04"
+    },
+    {
+     "date": "2026-12-16",
+     "subject": "data: 定时采集 2026-12-16 00:22"
+    },
+    {
+     "date": "2026-12-14",
+     "subject": "data: 定时采集 2026-12-14 18:25"
+    },
+    {
+     "date": "2026-12-13",
+     "subject": "data: 定时采集 2026-12-13 17:53"
+    },
+    {
+     "date": "2026-12-12",
+     "subject": "data: 定时采集 2026-12-12 20:06"
+    },
+    {
+     "date": "2026-12-11",
+     "subject": "data: 定时采集 2026-12-11 19:53"
+    },
+    {
+     "date": "2026-12-10",
+     "subject": "data: 定时采集 2026-12-10 19:00"
+    }
+   ],
+   "hasDocsDir": true,
+   "docs": [
+    {
+     "path": "README.md",
+     "size": 28341
+    },
+    {
+     "path": "docs/README.md",
+     "size": 11249
+    },
+    {
+     "path": "docs/ops/DEPLOY.md",
+     "size": 24929
+    },
+    {
+     "path": "docs/ops/GITHUB-PAGES.md",
+     "size": 14947
+    },
+    {
+     "path": "docs/ops/NAS-DEPLOY.md",
+     "size": 10018
+    },
+    {
+     "path": "docs/phase1/ACCEPTANCE-TEMPLATES-P1-20261127.md",
+     "size": 17803
+    },
+    {
+     "path": "docs/phase1/DESIGN-TEMPLATES-P1-20261127.md",
+     "size": 37058
+    },
+    {
+     "path": "docs/phase1/SCHEDULE-TEMPLATES-P1-20261127.md",
+     "size": 7792
+    },
+    {
+     "path": "docs/phase2/DESIGN-TEMPLATES-P2-20261127.md",
+     "size": 51571
+    },
+    {
+     "path": "docs/phase2/GUIDE-TEMPLATES-P2-20261127.md",
+     "size": 22679
+    },
+    {
+     "path": "docs/phase2/REVIEW-TEMPLATES-P2-20261127.md",
+     "size": 11787
+    },
+    {
+     "path": "docs/phase2/SCHEDULE-TEMPLATES-P2-20261127.md",
+     "size": 11429
+    },
+    {
+     "path": "docs/project/CREATION-STORY-20261126.md",
+     "size": 12760
+    },
+    {
+     "path": "docs/project/PLAN-20261126.md",
+     "size": 60893
+    },
+    {
+     "path": "docs/project/PLAN-TEMPLATES-20261127.md",
+     "size": 29339
+    },
+    {
+     "path": "docs/project/REQUIREMENTS-SECTIONS-SCHEDULE-20261126.md",
+     "size": 32584
+    },
+    {
+     "path": "docs/project/REQUIREMENTS-SETTINGS-PAGE-20261126.md",
+     "size": 14619
+    },
+    {
+     "path": "docs/project/REVIEW-20261126.md",
+     "size": 14844
+    },
+    {
+     "path": "docs/project/REVIEW-SETTINGS-PAGE-20261126.md",
+     "size": 8983
+    },
+    {
+     "path": "docs/project/TODO.md",
+     "size": 37140
+    },
+    {
+     "path": "docs/project/WORKLOG.md",
+     "size": 98820
+    },
+    {
+     "path": "docs/research/REPORT-CHANNELS-PLATFORM-20261127.md",
+     "size": 18945
+    }
+   ],
+   "docCount": 22,
+   "site": "https://resource-collect.ximyan.com",
+   "hasReadme": true
+  },
+  "poetry-of-china": {
+   "repo": "larkerdev/poetry-of-china",
+   "url": "https://github.com/larkerdev/poetry-of-china",
+   "files": 8658,
+   "commits": 14,
+   "first": "2026-11-20",
+   "last": "2026-12-05",
+   "recent": [
+    {
+     "date": "2026-12-05",
+     "subject": "build(textbook): 同步教材产物 2026-12-05 03:25"
+    },
+    {
+     "date": "2026-12-05",
+     "subject": "build(textbook): 同步教材产物 2026-12-05 03:24"
+    },
+    {
+     "date": "2026-12-05",
+     "subject": "build(textbook): 同步教材产物 2026-12-05 02:53"
+    },
+    {
+     "date": "2026-12-05",
+     "subject": "build: 同步静态产物 2026-12-05 01:30"
+    },
+    {
+     "date": "2026-12-05",
+     "subject": "build: 同步静态产物 2026-12-05 01:16"
+    },
+    {
+     "date": "2026-12-05",
+     "subject": "build: 同步静态产物 2026-12-05 00:53"
+    },
+    {
+     "date": "2026-12-05",
+     "subject": "build: 同步静态产物 2026-12-05 00:43"
+    },
+    {
+     "date": "2026-11-22",
+     "subject": "add textbook"
+    }
+   ],
+   "hasDocsDir": false,
+   "docs": [],
+   "docCount": 0,
+   "site": "https://poetry.ximyan.com",
+   "hasReadme": false
+  },
+  "poetry-of-china-preview": {
+   "repo": "larkerdev/poetry-of-china-preview",
+   "url": "https://github.com/larkerdev/poetry-of-china-preview",
+   "files": 8660,
+   "commits": 4,
+   "first": "2026-12-05",
+   "last": "2026-12-05",
+   "recent": [
+    {
+     "date": "2026-12-05",
+     "subject": "build(preview): 草稿预览产物 2026-12-05 04:12（源 b490139）"
+    },
+    {
+     "date": "2026-12-05",
+     "subject": "build(preview): 草稿预览产物 2026-12-05 03:54（源 841f31f）"
+    },
+    {
+     "date": "2026-12-05",
+     "subject": "Create CNAME"
+    },
+    {
+     "date": "2026-12-05",
+     "subject": "Initial commit"
+    }
+   ],
+   "hasDocsDir": false,
+   "docs": [],
+   "docCount": 0,
+   "site": "https://poetry-pre.ximyan.com",
+   "hasReadme": false
+  },
+  "design.ai-web": {
+   "repo": "larkerdev/design.ai-web",
+   "url": "https://github.com/larkerdev/design.ai-web",
+   "files": 22,
+   "commits": 4,
+   "first": "2026-11-20",
+   "last": "2026-11-20",
+   "recent": [
+    {
+     "date": "2026-11-20",
+     "subject": "Create CNAME"
+    },
+    {
+     "date": "2026-11-20",
+     "subject": "docs/index.html"
+    },
+    {
+     "date": "2026-11-20",
+     "subject": "init first"
+    },
+    {
+     "date": "2026-11-20",
+     "subject": "Initial commit"
+    }
+   ],
+   "hasDocsDir": true,
+   "docs": [
+    {
+     "path": "docs/trae.md",
+     "size": 1217
+    },
+    {
+     "path": "docs/设计文档/前端设计系统详细设计文档.md",
+     "size": 9553
+    }
+   ],
+   "docCount": 2,
+   "site": "",
+   "hasReadme": false
+  },
+  "design.qifuyizhan": {
+   "repo": "larkerdev/design.qifuyizhan",
+   "url": "https://github.com/larkerdev/design.qifuyizhan",
+   "files": 55,
+   "commits": 3,
+   "first": "2026-11-20",
+   "last": "2026-11-20",
+   "recent": [
+    {
+     "date": "2026-11-20",
+     "subject": "Create CNAME"
+    },
+    {
+     "date": "2026-11-20",
+     "subject": "init  FIRST"
+    },
+    {
+     "date": "2026-11-20",
+     "subject": "Initial commit"
+    }
+   ],
+   "hasDocsDir": false,
+   "docs": [
+    {
+     "path": "README.md",
+     "size": 6071
+    }
+   ],
+   "docCount": 1,
+   "site": "https://qifuyizhan.ximyan.com",
+   "hasReadme": true
+  },
+  "demo_sjz2025": {
+   "repo": "larkerdev/demo_sjz2025",
+   "url": "https://github.com/larkerdev/demo_sjz2025",
+   "files": 65,
+   "commits": 3,
+   "first": "2026-11-19",
+   "last": "2026-11-19",
+   "recent": [
+    {
+     "date": "2026-11-19",
+     "subject": "Update CNAME"
+    },
+    {
+     "date": "2026-11-19",
+     "subject": "Create CNAME"
+    },
+    {
+     "date": "2026-11-19",
+     "subject": "first commit"
+    }
+   ],
+   "hasDocsDir": false,
+   "docs": [
+    {
+     "path": "README.md",
+     "size": 5693
+    }
+   ],
+   "docCount": 1,
+   "site": "https://sjz2025.demo.ximyan.com",
+   "hasReadme": true
+  },
+  "larkerdev.github.io": {
+   "repo": "larkerdev/larkerdev.github.io",
+   "url": "https://github.com/larkerdev/larkerdev.github.io",
+   "files": 65,
+   "commits": 5,
+   "first": "2024-09-08",
+   "last": "2024-09-18",
+   "recent": [
+    {
+     "date": "2024-09-18",
+     "subject": "smes:登录页嵌入处理usercenter代理模式"
+    },
+    {
+     "date": "2024-09-18",
+     "subject": "smes:登录页嵌入处理"
+    },
+    {
+     "date": "2024-09-18",
+     "subject": "smes:CNAME-BAK"
+    },
+    {
+     "date": "2024-09-18",
+     "subject": "smes:静态页面 init"
+    },
+    {
+     "date": "2024-09-08",
+     "subject": "Create CNAME"
+    }
+   ],
+   "hasDocsDir": false,
+   "docs": [],
+   "docCount": 0,
+   "site": "",
+   "hasReadme": true
+  }
+ }
+}

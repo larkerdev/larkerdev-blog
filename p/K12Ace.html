@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>K12Ace 中小学赛事 · larkerdev 创作志</title>
+<meta name="description" content="小程序手感的竞赛信息站，数据与样式彻底分开">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+
+</head>
+<body><header class="site-head">
+  <a class="brand" href="../index.html">
+    <span class="brand-mark">记</span>
+    <span class="brand-text"><strong>larkerdev</strong><em>创作志</em></span>
+  </a>
+  <nav class="site-nav">
+    <a href="../index.html">项目</a>
+    <a href="../about.html">关于</a>
+    <a href="https://github.com/larkerdev" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<main class="wrap article">
+  <p class="crumb"><a href="../index.html">项目</a> / 教育成长</p>
+  <header class="article-head">
+    <h1>K12Ace 中小学赛事</h1>
+    <p class="lead">小程序手感的竞赛信息站，数据与样式彻底分开</p>
+    <div class="head-row">
+      <span class="badge badge-partial" title="有 README 或设计文档，缺创作过程">有文档</span>
+      <span class="repo">larkerdev/K12Ace</span>
+    </div>
+  </header>
+
+  <div class="article-body">
+    <div class="prose">
+      <h2>缘起</h2>
+<p>中小学竞赛信息最麻烦的不是「有没有」，而是「这个赛事还在不在白名单、几年级能报、什么时候截止」。做成小程序风格的单页应用，滑起来像小程序，信息密度比表格页高。</p>
+<h2>过程</h2>
+<p><strong>2026-12-04 建站。</strong> 结构与「信息采集」模块完全拆开：采集端只负责产出 <code>data/contests.json</code>，本站只负责展示，两边通过发布脚本单向同步。</p>
+<p><strong>同一天连续三次同步产物。</strong> 提交记录是「chore: 同步竞赛数据与前端产物」×3，说明数据管线先跑通，页面再跟着数据走。</p>
+<h2>结构上的三个决定</h2>
+<ul><li><strong>数据与样式分离</strong>：<code>css/app.css</code> 只放样式，改版不碰数据；<code>data/contests.json</code> 是唯一数据源，<code>contests.inline.js</code> 是 <code>file://</code> 直接打开时的兜底副本。</li><li><strong>hash 路由单页</strong>：<code>index.html</code> 一个文件承载列表、详情、收藏，切换不刷新。</li><li><strong>品牌先行</strong>：<code>assets/logo.svg</code> 与 1024×1024 的 <code>logo.png</code> 一开始就备好，站内图标、favicon、外部投放共用一套。</li></ul>
+<h2>资料现状</h2>
+<p><strong>只有 README，没有创作记录。</strong> README 说清了目录结构与两种运行方式，但「为什么用单页」「赛事字段怎么定的」「白名单数据从哪儿来」都没有留档，属于<strong>缺创作过程记录</strong>。</p>
+    </div>
+    <aside class="side">
+      <div class="side-box">
+        <h4>项目档案</h4>
+        <dl class="facts"><div><dt>分类</dt><dd>教育成长</dd></div><div><dt>首次提交</dt><dd>2026-12-04</dd></div><div><dt>最近更新</dt><dd>2026-12-04</dd></div><div><dt>提交次数</dt><dd>5 次</dd></div><div><dt>文件数</dt><dd>78 个</dd></div><div><dt>docs 文档</dt><dd>1 份</dd></div></dl><div class="fact-links"><a class="btn" href="https://github.com/larkerdev/K12Ace" target="_blank" rel="noopener">仓库</a><a class="btn btn-ghost" href="https://k12ace.ximyan.com" target="_blank" rel="noopener">访问站点</a></div>
+      </div>
+      <div class="side-box">
+        <h4>资料状态 · 有文档</h4>
+        <p class="muted">有 README（目录结构与运行方式），但没有创作过程记录</p>
+        <ul class="doclist"><li><code>README.md</code><span>3 KB</span></li></ul>
+      </div>
+    </aside>
+  </div>
+
+  <section class="sect">
+    <h2>提交轨迹</h2>
+    <p class="muted">最近 5 次提交，来自 <code>git log</code>。</p>
+    <ol class="commits"><li><time>2026-12-04</time><span>chore: 同步竞赛数据与前端产物（2026-12-04 20:09）</span></li><li><time>2026-12-04</time><span>chore: 同步竞赛数据与前端产物（2026-12-04 20:06）</span></li><li><time>2026-12-04</time><span>chore: 同步竞赛数据与前端产物（76 个文件）</span></li><li><time>2026-12-04</time><span>Create CNAME</span></li><li><time>2026-12-04</time><span>Initial commit</span></li></ol>
+  </section>
+  <nav class="pager"><a href="poetry-of-china-preview.html"><small>上一个</small><strong>古诗站 · 草稿预览</strong></a><a class="next" href="gongwuyuan2027.html"><small>下一个</small><strong>公务员招考信息</strong></a></nav>
+</main>
+<footer class="site-foot">
+  <p>收录 17 个项目 · 资料与原文归档在仓库 <code>docs/</code> 目录</p>
+  <p class="muted">数据来自 GitHub  自动同步，创作过程整理自各项目 docs。</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>辅食日历 · larkerdev 创作志</title>
+<meta name="description" content="输入生日，按天告诉你今天吃什么、什么时候睡">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+
+</head>
+<body><header class="site-head">
+  <a class="brand" href="../index.html">
+    <span class="brand-mark">记</span>
+    <span class="brand-text"><strong>larkerdev</strong><em>创作志</em></span>
+  </a>
+  <nav class="site-nav">
+    <a href="../index.html">项目</a>
+    <a href="../about.html">关于</a>
+    <a href="https://github.com/larkerdev" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<main class="wrap article">
+  <p class="crumb"><a href="../index.html">项目</a> / 家庭生活</p>
+  <header class="article-head">
+    <h1>辅食日历</h1>
+    <p class="lead">输入生日，按天告诉你今天吃什么、什么时候睡</p>
+    <div class="head-row">
+      <span class="badge badge-full" title="有创作过程记录">记录完整</span>
+      <span class="repo">larkerdev/baby-food-calendar</span>
+    </div>
+  </header>
+
+  <div class="article-body">
+    <div class="prose">
+      <h2>缘起</h2>
+<p>宝宝是早产儿，纠正后刚过辅食最密集的阶段。真正焦虑的不是「辅食知识有多少」，而是每天那几个很具体的问题：今天这顿吃什么、质地到什么程度、这个月龄能不能吃蛋黄、昨天有点积食要不要换清淡。信息不缺，缺的是需要那一秒能立刻看到、且只看到这一个答案。</p>
+<h2>过程</h2>
+<p><strong>第一阶段：先做一张按月龄排的推荐表。</strong> 做表的过程本身是一次梳理，随即发现两个错误：起点从 7 个月开始，漏掉了最关键的「第一口」；终点停在 1 岁半，但 2 岁前仍是向家庭餐过渡的收尾期。范围改成<strong>满 6 月龄到 24 月龄，共 19 个月</strong>——这一步把整份内容的骨架定死了。</p>
+<p><strong>第二阶段：表格改成网页。</strong> 四条硬约束：单文件 HTML、零外部依赖、数据只存本机、移动端优先。因为单文件，样式与逻辑必须内联；因为是手机，信息要一屏看完、单行排布。</p>
+<p><strong>第三阶段：拆页。</strong> 从「一个长页面装下所有内容」连拆三轮：月历独立成页、今日与本周分开、菜谱独立并带自己的搜索框。导航最后收成五项：首页 / 食谱 / 菜谱 / 养护 / 设置，只有「食谱」带二级 tab（今日 / 本周 / 本月 / 逐月）。</p>
+<p><strong>2026-12-16 上线并补文档。</strong> 当天 12 次提交，把上线配置、变更记录、创作过程三份文档一起补齐。</p>
+<h2>取舍</h2>
+<ul><li><strong>不联网</strong>：不引 CDN、不引在线字体，字体走系统字体栈，避免国内网络加载失败。</li><li><strong>不上传</strong>：生日、昵称、是否早产只写 localStorage，服务器上没有任何数据。</li><li><strong>不做账号</strong>：没有登录就没有同步，换设备要重填——这是为「断网也能用」付的代价。</li></ul>
+<h2>资料现状</h2>
+<p><strong>创作记录完整。</strong> <code>docs/辅食日历创作过程.md</code> 按缘起、三个阶段、取舍逐段记录；另有 <code>变更记录.md</code> 与 <code>上线配置文档.md</code>（提交、Pages、域名、HTTPS 全流程）。</p>
+    </div>
+    <aside class="side">
+      <div class="side-box">
+        <h4>项目档案</h4>
+        <dl class="facts"><div><dt>分类</dt><dd>家庭生活</dd></div><div><dt>首次提交</dt><dd>2026-12-16</dd></div><div><dt>最近更新</dt><dd>2026-12-16</dd></div><div><dt>提交次数</dt><dd>12 次</dd></div><div><dt>文件数</dt><dd>10 个</dd></div><div><dt>docs 文档</dt><dd>4 份</dd></div></dl><div class="fact-links"><a class="btn" href="https://github.com/larkerdev/baby-food-calendar" target="_blank" rel="noopener">仓库</a><a class="btn btn-ghost" href="https://food-baby.ximyan.com" target="_blank" rel="noopener">访问站点</a></div>
+      </div>
+      <div class="side-box">
+        <h4>资料状态 · 记录完整</h4>
+        <p class="muted">docs/ 有辅食日历创作过程、变更记录、上线配置文档三份</p>
+        <ul class="doclist"><li><code>README.md</code><span>3 KB</span></li><li><code>docs/上线配置文档.md</code><span>10 KB</span></li><li><code>docs/变更记录.md</code><span>7 KB</span></li><li><code>docs/辅食日历创作过程.md</code><span>13 KB</span></li></ul>
+      </div>
+    </aside>
+  </div>
+
+  <section class="sect">
+    <h2>提交轨迹</h2>
+    <p class="muted">最近 8 次提交，来自 <code>git log</code>。</p>
+    <ol class="commits"><li><time>2026-12-16</time><span>docs: 新增上线配置文档（提交、Pages、域名、HTTPS 全流程）</span></li><li><time>2026-12-16</time><span>docs: 新增变更记录（开发过程与上线后调整）</span></li><li><time>2026-12-16</time><span>deploy: 2026-12-16 16:00</span></li><li><time>2026-12-16</time><span>Create CNAME</span></li><li><time>2026-12-16</time><span>Delete CNAME</span></li><li><time>2026-12-16</time><span>Update CNAME</span></li><li><time>2026-12-16</time><span>Create CNAME</span></li><li><time>2026-12-16</time><span>Delete CNAME</span></li></ol>
+  </section>
+  <nav class="pager"><a href="tools-clock.html"><small>上一个</small><strong>全屏时钟</strong></a><a class="next" href="tools-banpei.html"><small>下一个</small><strong>班配</strong></a></nav>
+</main>
+<footer class="site-foot">
+  <p>收录 17 个项目 · 资料与原文归档在仓库 <code>docs/</code> 目录</p>
+  <p class="muted">数据来自 GitHub  自动同步，创作过程整理自各项目 docs。</p>
+</footer>
+</body>
+</html>

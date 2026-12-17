@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>点点的游戏和学习 · larkerdev 创作志</title>
+<meta name="description" content="9 个打开即用的网页小项目，一个稳定的总入口">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+
+</head>
+<body><header class="site-head">
+  <a class="brand" href="../index.html">
+    <span class="brand-mark">记</span>
+    <span class="brand-text"><strong>larkerdev</strong><em>创作志</em></span>
+  </a>
+  <nav class="site-nav">
+    <a href="../index.html">项目</a>
+    <a href="../about.html">关于</a>
+    <a href="https://github.com/larkerdev" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<main class="wrap article">
+  <p class="crumb"><a href="../index.html">项目</a> / 教育成长</p>
+  <header class="article-head">
+    <h1>点点的游戏和学习</h1>
+    <p class="lead">9 个打开即用的网页小项目，一个稳定的总入口</p>
+    <div class="head-row">
+      <span class="badge badge-full" title="有创作过程记录">记录完整</span>
+      <span class="repo">larkerdev/diandian-games</span>
+    </div>
+  </header>
+
+  <div class="article-body">
+    <div class="prose">
+      <h2>缘起</h2>
+<p>给孩子做的东西，第一版往往是散的：每个小游戏一个 HTML，发在会话里，过两周就找不到了。这个项目要解决的是「收得住」——根目录是稳定的总入口门户，<code>games/</code> 下每个游戏都是独立、自包含的子目录（自带 <code>index.html</code>、<code>README.md</code>、<code>docs/</code>）。</p>
+<h2>过程</h2>
+<p><strong>2026-12-12 ～ 12-16 子项目陆续创建。</strong> 从 01 混合运算闯关起步，依次做出 02 猫猫过家家、03 古诗词学堂、04 拼音、05 单词、06 奥数、07 观察力、08 自我认知测评。</p>
+<p><strong>2026-12-16 集合架构重构 + 功能与合规评审。</strong> 同一天补了三份文档：架构与更新规范、子项目功能与合规评审报告、部署上线指南。评审报告逐个过版权与隐私口径，直接引出 07 的双图库整改。</p>
+<p><strong>2026-12-17 增补 09 幸运抽奖屋，门户改为页面/数据分离。</strong> <code>site.data.js</code> 存导航与汇总数据，<code>build.py</code> 只在新增子项目时跑一次，更新单个游戏只改它自己的目录。</p>
+<p><strong>2026-12-17 版权整改与体验优化。</strong> 07 观察力改成「点点自制图库 + 原版图库」双分类；09 抽奖屋 v1.1.0 重做开奖动画与转盘排版。</p>
+<h2>架构上的关键约定</h2>
+<ul><li><strong>增量维护</strong>：改一个子项目不碰其它目录，只有新增子项目才重建汇总入口。</li><li><strong>每个子项目自带文档</strong>：<code>docs/CHANGELOG.md</code> 记版本，<code>docs/合规与隐私说明.md</code> 记数据边界，<code>docs/项目说明.md</code> 记玩法与实现。</li><li><strong>纯前端零依赖</strong>：无后端、无数据库，<code>build.py</code> 只生成汇总清单，缺了也能手工改。</li></ul>
+<h2>资料现状</h2>
+<p><strong>创作资料最齐全的一个。</strong> 集合层有规范、评审、部署三份长文，子项目层 9 份 CHANGELOG 加各自的合规说明与项目说明，可以直接作为「一个项目该怎么留档」的样板。</p>
+    </div>
+    <aside class="side">
+      <div class="side-box">
+        <h4>项目档案</h4>
+        <dl class="facts"><div><dt>分类</dt><dd>教育成长</dd></div><div><dt>首次提交</dt><dd>2026-12-16</dd></div><div><dt>最近更新</dt><dd>2026-12-17</dd></div><div><dt>提交次数</dt><dd>9 次</dd></div><div><dt>文件数</dt><dd>112 个</dd></div><div><dt>docs 文档</dt><dd>32 份</dd></div></dl><div class="fact-links"><a class="btn" href="https://github.com/larkerdev/diandian-games" target="_blank" rel="noopener">仓库</a><a class="btn btn-ghost" href="https://games.ximyan.com" target="_blank" rel="noopener">访问站点</a></div>
+      </div>
+      <div class="side-box">
+        <h4>资料状态 · 记录完整</h4>
+        <p class="muted">docs/ 有架构与更新规范、功能与合规评审报告、部署上线指南，9 个子项目各有 CHANGELOG</p>
+        <ul class="doclist"><li><code>README.md</code><span>8 KB</span></li><li><code>docs/CHANGELOG.md</code><span>6 KB</span></li><li><code>docs/子项目功能与合规评审报告.md</code><span>22 KB</span></li><li><code>docs/架构与更新规范.md</code><span>9 KB</span></li><li><code>docs/部署上线指南.md</code><span>10 KB</span></li><li><code>games/01-math-mixed/docs/CHANGELOG.md</code><span>1 KB</span></li><li><code>games/01-math-mixed/docs/合规与隐私说明.md</code><span>1 KB</span></li><li><code>games/01-math-mixed/docs/项目说明.md</code><span>2 KB</span></li><li><code>games/02-cat-house/docs/CHANGELOG.md</code><span>1 KB</span></li><li><code>games/02-cat-house/docs/合规与隐私说明.md</code><span>1 KB</span></li><li><code>games/02-cat-house/docs/项目说明.md</code><span>2 KB</span></li><li><code>games/03-poetry/docs/CHANGELOG.md</code><span>1 KB</span></li><li><code>games/03-poetry/docs/合规与隐私说明.md</code><span>1 KB</span></li><li><code>games/03-poetry/docs/项目说明.md</code><span>2 KB</span></li></ul><p class="muted">另有 18 份文档，见仓库 docs/ 目录。</p>
+      </div>
+    </aside>
+  </div>
+
+  <section class="sect">
+    <h2>提交轨迹</h2>
+    <p class="muted">最近 8 次提交，来自 <code>git log</code>。</p>
+    <ol class="commits"><li><time>2026-12-17</time><span>feat(lottery): 09抽奖屋v1.1.0 开奖动画与转盘排版优化，记录新增玩法标签</span></li><li><time>2026-12-17</time><span>feat: 新增09幸运抽奖屋并重构门户为页面/数据分离架构</span></li><li><time>2026-12-16</time><span>fix: 汇总门户移动端适配优化（修复窄屏横向溢出与卡片标签重叠，导航折叠，触控/安全区/弹窗优化）</span></li><li><time>2026-12-16</time><span>chore: publish.sh 推送前 rebase 远程；部署指南按实测更新令牌/凭证/CNAME 自动提交说明</span></li><li><time>2026-12-16</time><span>Create CNAME</span></li><li><time>2026-12-16</time><span>Delete CNAME</span></li><li><time>2026-12-16</time><span>chore: 新增 GitHub Pages 一键部署脚本（建仓/推送/Pages/域名/证书/HTTPS/验收，幂等）</span></li><li><time>2026-12-16</time><span>docs: 新增 GitHub Pages + games.ximyan.com 部署上线指南</span></li></ol>
+  </section>
+  <nav class="pager"><a href="xiaozhao2027.html"><small>上一个</small><strong>2027 届校招信息站</strong></a><a class="next" href="tools-clock.html"><small>下一个</small><strong>全屏时钟</strong></a></nav>
+</main>
+<footer class="site-foot">
+  <p>收录 17 个项目 · 资料与原文归档在仓库 <code>docs/</code> 目录</p>
+  <p class="muted">数据来自 GitHub  自动同步，创作过程整理自各项目 docs。</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>全屏时钟 · larkerdev 创作志</title>
+<meta name="description" content="手机平板放桌上，一屏只看时间">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+
+</head>
+<body><header class="site-head">
+  <a class="brand" href="../index.html">
+    <span class="brand-mark">记</span>
+    <span class="brand-text"><strong>larkerdev</strong><em>创作志</em></span>
+  </a>
+  <nav class="site-nav">
+    <a href="../index.html">项目</a>
+    <a href="../about.html">关于</a>
+    <a href="https://github.com/larkerdev" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+<main class="wrap article">
+  <p class="crumb"><a href="../index.html">项目</a> / 效率工具</p>
+  <header class="article-head">
+    <h1>全屏时钟</h1>
+    <p class="lead">手机平板放桌上，一屏只看时间</p>
+    <div class="head-row">
+      <span class="badge badge-full" title="有创作过程记录">记录完整</span>
+      <span class="repo">larkerdev/tools-clock</span>
+    </div>
+  </header>
+
+  <div class="article-body">
+    <div class="prose">
+      <h2>缘起</h2>
+<p>最初的念头很简单：手机和平板放桌上，打开就能当钟看，要显示时间、农历、阳历，最好再带天气。第一版是极简表盘——暖白盘面、细刻度、红色秒针，下面一行大字数字时间和日期。</p>
+<p>做完发现一个真问题：字体和农历数据最初通过外网加载，断网就变白板。全部改成内联之后，飞行模式下照样走，农历与节气也是自己算出来的，这是后面所有设计的地基。</p>
+<h2>一张照片改掉整条视觉主线</h2>
+<p>中途看到一张实拍：平板横挂、黑底绿字，巨大时间占满屏幕，上面一行年月日星期，下面一行农历，没有表盘也没有天气卡。那张图说明一个很朴素的判断——<strong>屏幕离人三米远时，能看清的只有时间本身。</strong></p>
+<p>于是外观拆成两个维度：<strong>模式</strong>负责浅色与深色（可自动可手动），<strong>款式</strong>负责版式，共五种：经典表盘、数字大钟、翻页卡片、圆环进度、极简纯时间。五款都显示到秒，区别只在时间与信息的占比。</p>
+<h2>八轮沟通里的四个转折</h2>
+<ul><li><strong>从「好看」转向「看得清」</strong>：字号改了三次，数字几乎顶到屏幕上下边缘；平板上日期的分隔点被挤到第二行，最后在宽屏下去掉这个点并收窄信息区，而不是继续缩字号。</li><li><strong>横屏成为主战场</strong>：经典款从「表盘与时间上下堆在左半边」改成「表盘在左、时间在右」，表盘缩到四成屏高。</li><li><strong>一切都能滑动</strong>：左右一划切换款式，再补「设为首页」把常用款固定。</li><li><strong>能被听见的时钟</strong>：滴答用两种频率短噪声交替，整点是一组泛音钟声加系统语音播报；左下角小喇叭点一下报当前时间。</li></ul>
+<h2>三个坑</h2>
+<ol><li><strong>农历</strong>：最初用外部库，第一天校验就差一天——月份列表混进了相邻年份的月份，按年份过滤后重算，1901–2099 年七万两千多天与参考结果完全一致。</li><li><strong>排版</strong>：日期换行、秒数贴边、天气卡挤掉底部标签，全靠一个个画幅截图量出来。</li><li><strong>声音</strong>：浏览器要求先有用户操作才能发声，挂了一次性解锁逻辑，第一次点屏幕时唤醒音频上下文。</li></ol>
+<h2>资料现状</h2>
+<p><strong>创作记录完整且分层。</strong> <code>时钟创作过程记录（自媒体素材）.docx</code> 是过程叙事，<code>时钟技术点与核心实现（开发维护用）.docx</code> 讲实现，<code>时钟变更历史（开发维护用）.docx</code> 记回归点，<code>时钟使用说明.docx</code> 面向使用者。</p>
+    </div>
+    <aside class="side">
+      <div class="side-box">
+        <h4>项目档案</h4>
+        <dl class="facts"><div><dt>分类</dt><dd>效率工具</dd></div><div><dt>首次提交</dt><dd>2026-12-17</dd></div><div><dt>最近更新</dt><dd>2026-12-17</dd></div><div><dt>提交次数</dt><dd>5 次</dd></div><div><dt>文件数</dt><dd>12 个</dd></div><div><dt>docs 文档</dt><dd>6 份</dd></div></dl><div class="fact-links"><a class="btn" href="https://github.com/larkerdev/tools-clock" target="_blank" rel="noopener">仓库</a><a class="btn btn-ghost" href="https://clock.ximyan.com" target="_blank" rel="noopener">访问站点</a></div>
+      </div>
+      <div class="side-box">
+        <h4>资料状态 · 记录完整</h4>
+        <p class="muted">docs/ 有创作过程记录（自媒体素材）、技术点与核心实现、变更历史、使用说明四份</p>
+        <ul class="doclist"><li><code>CHANGELOG.md</code><span>1 KB</span></li><li><code>README.md</code><span>3 KB</span></li><li><code>docs/时钟使用说明.docx</code><span>39 KB</span></li><li><code>docs/时钟创作过程记录（自媒体素材）.docx</code><span>39 KB</span></li><li><code>docs/时钟变更历史（开发维护用）.docx</code><span>38 KB</span></li><li><code>docs/时钟技术点与核心实现（开发维护用）.docx</code><span>43 KB</span></li></ul>
+      </div>
+    </aside>
+  </div>
+
+  <section class="sect">
+    <h2>提交轨迹</h2>
+    <p class="muted">最近 5 次提交，来自 <code>git log</code>。</p>
+    <ol class="commits"><li><time>2026-12-17</time><span>Create CNAME</span></li><li><time>2026-12-17</time><span>修复横屏下城市与设置不显示；四角控件统一显隐</span></li><li><time>2026-12-17</time><span>新增强调色设置：秒数字默认改为绿色，可切换绿/红/蓝/金</span></li><li><time>2026-12-17</time><span>新增全屏显示开关：默认开启，首次触摸进入，Esc 退出后不再自动抢回</span></li><li><time>2026-12-17</time><span>初始提交：全屏时钟（五款款式 / 农历节气 / 可选天气 / 声音与旋转）</span></li></ol>
+  </section>
+  <nav class="pager"><a href="diandian-games.html"><small>上一个</small><strong>点点的游戏和学习</strong></a><a class="next" href="baby-food-calendar.html"><small>下一个</small><strong>辅食日历</strong></a></nav>
+</main>
+<footer class="site-foot">
+  <p>收录 17 个项目 · 资料与原文归档在仓库 <code>docs/</code> 目录</p>
+  <p class="muted">数据来自 GitHub  自动同步，创作过程整理自各项目 docs。</p>
+</footer>
+</body>
+</html>

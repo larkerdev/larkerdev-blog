@@ -8,16 +8,27 @@
 
 站点是纯静态产物：无后端、无数据库、无框架，直接托管在 GitHub Pages 或任意静态空间。
 
+同一份数据有两种渲染方式：
+
+| 版本 | 页面 | 数据在哪 | 适合 |
+| --- | --- | --- | --- |
+| 静态版本（默认） | `index.html` | 构建时写进 HTML | 双击打开、弱网、SEO |
+| 运行时版本 | `index-spa.html` | 浏览器读 `data/projects.json` | 改 JSON 刷新即生效、演示数据分离 |
+
+两个页面共用 `data/projects.json`，卡片、统计、筛选逻辑一致；详情页仍走静态的 `p/<id>.html`。
+
 ## 目录
 
 ```
 .
-├── index.html              首页：项目卡片、分类筛选、搜索（构建产物）
+├── index.html              首页：项目卡片、分类筛选、搜索（构建产物，静态渲染）
+├── index-spa.html          首页的运行时版本：只含骨架，由浏览器读 JSON 渲染
 ├── about.html              关于：数据来源、完整度口径、更新方式（构建产物）
 ├── p/<id>.html             项目详情：创作过程、项目档案、资料清单、提交轨迹（构建产物）
 ├── assets/
 │   ├── css/style.css       全站样式（暖纸编辑风，含深色模式与移动端适配）
-│   ├── js/site.js          首页筛选与搜索（原生 JS）
+│   ├── js/site.js          静态首页的筛选与搜索（原生 JS）
+│   ├── js/spa.js           运行时版本的渲染脚本（读取 data/projects.json）
 │   └── img/favicon.svg
 ├── data/
 │   ├── github.json         各仓库事实数据（同步脚本产出）
@@ -45,7 +56,8 @@ python3 scripts/build_site.py
 
 # 3. 预览
 python3 -m http.server 8899
-# 打开 http://127.0.0.1:8899/
+# 打开 http://127.0.0.1:8899/           静态版本
+# 打开 http://127.0.0.1:8899/index-spa.html  运行时版本
 ```
 
 依赖：Python 3.9+、git。无第三方包（docx 解析用标准库 zipfile）。

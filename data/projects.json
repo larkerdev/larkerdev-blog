@@ -1,6 +1,24 @@
 {
  "generatedAt": "2026-12-17 22:57",
  "count": 17,
+ "stats": {
+  "projects": 17,
+  "full": 6,
+  "partial": 6,
+  "missing": 5,
+  "commits": 256
+ },
+ "categories": [
+  "全部",
+  "信息聚合",
+  "教育成长",
+  "家庭生活",
+  "班级工具",
+  "效率工具",
+  "内容站点",
+  "设计与实验",
+  "站点与归档"
+ ],
  "projects": [
   {
    "id": "tools-resource-collect",
@@ -16,7 +34,8 @@
    "last": "2026-12-17",
    "docStatus": "full",
    "docNote": "docs/ 最完整：创作过程、改造方案、需求、评审、排期、验收、部署、使用说明共 20+ 份",
-   "docCount": 22
+   "docCount": 22,
+   "href": "p/tools-resource-collect.html"
   },
   {
    "id": "xiaozhao2027",
@@ -32,7 +51,8 @@
    "last": "2026-12-17",
    "docStatus": "missing",
    "docNote": "仓库里没有 docs/，也没有 README，创作过程只能从提交历史还原",
-   "docCount": 0
+   "docCount": 0,
+   "href": "p/xiaozhao2027.html"
   },
   {
    "id": "diandian-games",
@@ -48,7 +68,8 @@
    "last": "2026-12-17",
    "docStatus": "full",
    "docNote": "docs/ 有架构与更新规范、功能与合规评审报告、部署上线指南，9 个子项目各有 CHANGELOG",
-   "docCount": 32
+   "docCount": 32,
+   "href": "p/diandian-games.html"
   },
   {
    "id": "tools-clock",
@@ -64,7 +85,8 @@
    "last": "2026-12-17",
    "docStatus": "full",
    "docNote": "docs/ 有创作过程记录（自媒体素材）、技术点与核心实现、变更历史、使用说明四份",
-   "docCount": 6
+   "docCount": 6,
+   "href": "p/tools-clock.html"
   },
   {
    "id": "baby-food-calendar",
@@ -80,7 +102,8 @@
    "last": "2026-12-16",
    "docStatus": "full",
    "docNote": "docs/ 有辅食日历创作过程、变更记录、上线配置文档三份",
-   "docCount": 4
+   "docCount": 4,
+   "href": "p/baby-food-calendar.html"
   },
   {
    "id": "tools-banpei",
@@ -96,7 +119,8 @@
    "last": "2026-12-10",
    "docStatus": "partial",
    "docNote": "仅有 README（说明这是 Pages 部署副本，主仓库在 Gitee），无创作过程",
-   "docCount": 1
+   "docCount": 1,
+   "href": "p/tools-banpei.html"
   },
   {
    "id": "poetry-of-china",
@@ -112,7 +136,8 @@
    "last": "2026-12-05",
    "docStatus": "partial",
    "docNote": "无 README、无 docs/，只有一份「使用说明.html」；创作记录缺失",
-   "docCount": 0
+   "docCount": 0,
+   "href": "p/poetry-of-china.html"
   },
   {
    "id": "poetry-of-china-preview",
@@ -128,7 +153,8 @@
    "last": "2026-12-05",
    "docStatus": "missing",
    "docNote": "纯产物仓库，无 README、无 docs/，仅 4 次提交",
-   "docCount": 0
+   "docCount": 0,
+   "href": "p/poetry-of-china-preview.html"
   },
   {
    "id": "K12Ace",
@@ -144,7 +170,8 @@
    "last": "2026-12-04",
    "docStatus": "partial",
    "docNote": "有 README（目录结构与运行方式），但没有创作过程记录",
-   "docCount": 1
+   "docCount": 1,
+   "href": "p/K12Ace.html"
   },
   {
    "id": "gongwuyuan2027",
@@ -160,7 +187,8 @@
    "last": "2026-12-04",
    "docStatus": "missing",
    "docNote": "仓库无 docs/ 与 README，仅有 3 次提交，过程信息极少",
-   "docCount": 0
+   "docCount": 0,
+   "href": "p/gongwuyuan2027.html"
   },
   {
    "id": "k12-family-study-nav",
@@ -176,7 +204,8 @@
    "last": "2026-11-24",
    "docStatus": "full",
    "docNote": "docs/ 有整站创作过程记录（HTML 长文）与小红书版创作记录，约 2.6 MB 素材",
-   "docCount": 3
+   "docCount": 3,
+   "href": "p/k12-family-study-nav.html"
   },
   {
    "id": "tools-class-star",
@@ -192,7 +221,8 @@
    "last": "2026-11-23",
    "docStatus": "full",
    "docNote": "docs/ 有创作记录（V1–V6 迭代全过程与六个坑）、A4 打印工具说明、模版对照",
-   "docCount": 3
+   "docCount": 3,
+   "href": "p/tools-class-star.html"
   },
   {
    "id": "design.ai-web",
@@ -208,7 +238,8 @@
    "last": "2026-11-20",
    "docStatus": "partial",
    "docNote": "docs/ 有需求提示词（trae.md）与前端设计系统详细设计文档，无创作过程记录",
-   "docCount": 2
+   "docCount": 2,
+   "href": "p/design.ai-web.html"
   },
   {
    "id": "design.qifuyizhan",
@@ -224,7 +255,8 @@
    "last": "2026-11-20",
    "docStatus": "partial",
    "docNote": "有 README（运行方式、目录结构、部署），无创作过程记录",
-   "docCount": 1
+   "docCount": 1,
+   "href": "p/design.qifuyizhan.html"
   },
   {
    "id": "art-class-wall",
@@ -240,7 +272,8 @@
    "last": "2026-11-19",
    "docStatus": "missing",
    "docNote": "仓库无 docs/、无 README，只有 3 次提交，过程无从还原",
-   "docCount": 0
+   "docCount": 0,
+   "href": "p/art-class-wall.html"
   },
   {
    "id": "demo_sjz2025",
@@ -256,7 +289,8 @@
    "last": "2026-11-19",
    "docStatus": "partial",
    "docNote": "有 README（站点结构与页面清单），无创作过程记录",
-   "docCount": 1
+   "docCount": 1,
+   "href": "p/demo_sjz2025.html"
   },
   {
    "id": "larkerdev.github.io",
@@ -272,7 +306,8 @@
    "last": "2024-09-18",
    "docStatus": "missing",
    "docNote": "无 README、无 docs/，只有 README.pdf 与 5 次提交，创作记录缺失",
-   "docCount": 0
+   "docCount": 0,
+   "href": "p/larkerdev.github.io.html"
   }
  ]
 }

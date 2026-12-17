@@ -369,3 +369,14 @@ pre.code {
 .filter-note a { color: var(--accent); border-bottom: 1px solid currentColor; }
 
 [hidden] { display: none !important; }
+
+/* 运行时版本的状态提示 */
+.spa-state { color: var(--ink-faint); font-size: .9rem; padding: 2.4rem 0; text-align: center; }
+.spa-error {
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  background: var(--accent-soft); border-radius: var(--radius);
+  padding: 1.1rem 1.2rem; margin: 0 0 1.4rem; font-size: .9rem;
+}
+.spa-error strong { display: block; margin-bottom: .4rem; color: var(--accent); }
+.spa-error p { margin: .4rem 0; color: var(--ink-soft); }
+.spa-error pre.code { background: var(--paper-2); margin: .6rem 0; }

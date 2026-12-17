@@ -162,10 +162,12 @@ def header(prefix=""):
 </header>"""
 
 
-def footer(total, archive):
+def footer(total, archive, switch=""):
+    line = f'<p class="muted">{switch}</p>' if switch else ""
     return f"""<footer class="site-foot">
   <p>收录 {total} 个项目 · 资料与原文归档在仓库 <code>docs/</code> 目录</p>
   <p class="muted">数据来自 GitHub {archive} 自动同步，创作过程整理自各项目 docs。</p>
+  {line}
 </footer>
 </body>
 </html>"""
@@ -273,7 +275,7 @@ def build_index(projects, archive):
   <p class="empty" id="empty" hidden>没有匹配的项目，换个关键词试试。</p>
 </main>
 <script src="assets/js/site.js"></script>
-""" + footer(len(projects), archive)
+""" + footer(len(projects), archive, '这是构建时渲染的静态版本，页面数据已写进 HTML · <a href="index-spa.html">看运行时版本</a>')
 
 
 def build_detail(p, prev_p, next_p, total):
@@ -323,7 +325,7 @@ def build_detail(p, prev_p, next_p, total):
   </section>
   {nav}
 </main>
-""" + footer(total, "")
+""" + footer(total, "", '返回 <a href="../index.html">静态列表</a> 或 <a href="../index-spa.html">运行时列表</a>')
 
 
 def build_about(projects, archive):
@@ -379,6 +381,42 @@ python3 scripts/build_site.py    # 重新生成页面</pre>
 """ + footer(len(projects), archive)
 
 
+def build_spa(projects, archive):
+    """运行时版本：页面只有骨架，卡片与统计由浏览器读取 data/projects.json 渲染。"""
+    return head("larkerdev 创作志 · 运行时版本", "同一份数据的运行时渲染版本：浏览器读取 data/projects.json 生成列表。") + header() + f"""
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">运行时版本 · 数据与页面分离</p>
+    <h1>同一份数据，<br>换一种渲染方式。</h1>
+    <p class="lead">这个页面不含任何项目 HTML：打开后由浏览器读取 <code>data/projects.json</code>，再生成卡片、统计与筛选。
+      静态版本 <a href="index.html">index.html</a> 则是构建时把同样的数据写进页面。两者共用一份数据源。</p>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="toolbar">
+    <div class="chips" id="chips"></div>
+    <label class="search">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><path d="M13.5 13.5 18 18"></path></svg>
+      <input id="q" type="search" placeholder="搜索项目、技术栈" autocomplete="off">
+    </label>
+  </section>
+
+  <p class="filter-note" id="filterNote" hidden></p>
+  <p class="spa-state" id="loading">正在读取 data/projects.json…</p>
+  <div id="error" class="spa-error" hidden>
+    <strong>数据没读出来。</strong>
+    <p>浏览器在 <code>file://</code> 下不允许读取本地 JSON（同源策略）。用本地服务器打开即可：</p>
+    <pre class="code">python3 -m http.server 8899
+# 打开 http://127.0.0.1:8899/index-spa.html</pre>
+    <p>或者直接看已经渲染好的 <a href="index.html">静态版本</a>。</p>
+  </div>
+  <section class="grid" id="grid"></section>
+  <p class="empty" id="empty" hidden>没有匹配的项目，换个关键词试试。</p>
+</main>
+<script src="assets/js/spa.js"></script>
+""" + footer(len(projects), archive, '这是运行时版本，数据不在 HTML 里 · <a href="index.html">看静态版本</a>')
+
+
 def build_status_doc(projects, archive):
     lines = ["# 资料完整度清单", "",
              f"> 自动生成于 {archive}，请勿手改；改 `docs/projects/*.md` 的 `docStatus` 后重新构建。", "",
@@ -423,18 +461,29 @@ def main():
         next_p = projects[i + 1] if i + 1 < len(projects) else None
         open(os.path.join(ROOT, "p", p["id"] + ".html"), "w").write(build_detail(p, prev_p, next_p, len(projects)))
     open(os.path.join(ROOT, "about.html"), "w").write(build_about(projects, archive))
+    open(os.path.join(ROOT, "index-spa.html"), "w").write(build_spa(projects, archive))
 
     payload = [{
         "id": p["id"], "name": p.get("name"), "tagline": p.get("tagline"), "category": p["category"],
         "repo": p["repoUrl"], "site": p.get("site", ""), "stack": p.get("stack", ""),
         "commits": p["commits"], "files": p["files"], "first": p["first"], "last": p["last"],
         "docStatus": p["docStatus"], "docNote": p.get("docNote", ""), "docCount": p["docCount"],
+        "href": f"p/{p['id']}.html",
     } for p in projects]
-    json.dump({"generatedAt": archive, "count": len(projects), "projects": payload},
+    stats = {
+        "projects": len(projects),
+        "full": sum(1 for p in projects if p["docStatus"] == "full"),
+        "partial": sum(1 for p in projects if p["docStatus"] == "partial"),
+        "missing": sum(1 for p in projects if p["docStatus"] == "missing"),
+        "commits": sum(p["commits"] for p in projects),
+    }
+    cats = ["全部"] + [c for c in CATEGORY_ORDER if any(p["category"] == c for p in projects)]
+    json.dump({"generatedAt": archive, "count": len(projects), "stats": stats,
+               "categories": cats, "projects": payload},
               open(os.path.join(ROOT, "data", "projects.json"), "w"), ensure_ascii=False, indent=1)
 
     build_status_doc(projects, archive)
-    print(f"built {len(projects)} projects → index.html, p/*.html, about.html")
+    print(f"built {len(projects)} projects → index.html, index-spa.html, p/*.html, about.html")
     print("缺记录：" + ", ".join(p["id"] for p in projects if p["docStatus"] == "missing"))
 
 

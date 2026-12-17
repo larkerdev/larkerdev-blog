@@ -22,6 +22,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from markdown_lite import parse_front_matter, to_html  # noqa: E402
+import siteconfig  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJ_DIR = os.path.join(ROOT, "docs", "projects")
@@ -156,7 +157,8 @@ def build(facts, projects):
     generated = facts.get("generatedAt", "")
 
     meta = {
-        "owner": facts.get("owner", "larkerdev"),
+        "owner": facts.get("owner", siteconfig.get("source.owner")),
+        "site": siteconfig.get("site"),
         "generatedAt": generated,
         "stats": stats,
         "categories": ["全部"] + used_cats,

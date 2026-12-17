@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""本地管理端：只监听 127.0.0.1，不上线、不做登录。
+
+启动：
+    python3 admin/server.py            # http://127.0.0.1:8800/admin/
+    python3 admin/server.py --port 8899
+
+能力：
+    读/写 site.config.json；试抓（只探测不 clone）；跑同步 / 生成数据 / 构建 / 镜像 / 发布；
+    实时回显命令输出；查看 git 与数据状态。
+"""
+import json
+import os
+import subprocess
+import sys
+import urllib.parse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UI = os.path.join(ROOT, "admin", "ui")
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+sys.path.insert(0, os.path.join(ROOT, "admin"))
+
+import siteconfig  # noqa: E402
+from jobs import MANAGER  # noqa: E402
+
+PUBLIC_PREFIXES = ("/assets/", "/data/", "/p/", "/live/", "/spa/")
+PUBLIC_FILES = ("/index.html", "/about.html")
+
+MIME = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".json": "application/json; charset=utf-8",
+}
+
+# 动作 → 命令。参数不从这里散出去，统一由 site.config.json 决定。
+ACTIONS = {
+    "sync": ["scripts/sync_github.py"],
+    "sync-fresh": ["scripts/sync_github.py", "--fresh"],
+    "probe": ["scripts/sync_github.py", "--probe"],
+    "data": ["scripts/build_data.py"],
+    "data-check": ["scripts/build_data.py", "--check"],
+    "static": ["scripts/build_static.py"],
+    "mirror": ["scripts/mirror_live.py"],
+    "publish-dry": ["scripts/publish.py", "--dry-run"],
+    "publish": ["scripts/publish.py", "--yes"],
+}
+
+
+def git(*args):
+    try:
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, timeout=20).stdout.strip()
+    except Exception:
+        return ""
+
+
+def state():
+    cfg = siteconfig.load()
+    branch = git("branch", "--show-current")
+    dirty = git("status", "--porcelain")
+    meta_path = os.path.join(ROOT, "data", "meta.json")
+    meta = {}
+    if os.path.exists(meta_path):
+        try:
+            meta = json.load(open(meta_path, encoding="utf-8"))
+        except ValueError:
+            meta = {}
+    probe_path = os.path.join(ROOT, ".cache", "probe.json")
+    probe = None
+    if os.path.exists(probe_path):
+        try:
+            probe = json.load(open(probe_path, encoding="utf-8"))
+        except ValueError:
+            probe = None
+    return {
+        "config": cfg,
+        "git": {
+            "branch": branch,
+            "dirty": len(dirty.splitlines()) if dirty else 0,
+            "last": git("log", "--oneline", "-1"),
+        },
+        "stats": meta.get("stats") or {},
+        "generatedAt": meta.get("generatedAt") or "",
+        "probe": probe,
+        "job": MANAGER.current.snapshot(0) if MANAGER.current else None,
+    }
+
+
+def run_action(action):
+    if action not in ACTIONS:
+        return None, f"未知动作 {action}"
+    cfg = siteconfig.load()
+    cmd = list(ACTIONS[action])
+    if action in ("sync", "sync-fresh", "probe"):
+        src = cfg["source"]
+        cmd += ["--owner", src["owner"], "--limit", str(src["limit"])]
+        if src.get("includeForks"):
+            cmd.append("--include-forks")
+        if src.get("mode") == "all":
+            cmd.append("--all")
+        if action == "sync" and src.get("archive"):
+            cmd.append("--archive")
+    if action == "publish" and not cfg["build"].get("autoPush", False):
+        cmd.append("--no-push")
+    return MANAGER.start(action, cmd)
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "blogadmin/1.0"
+
+    def log_message(self, fmt, *args):
+        pass
+
+    # ── 基础输出 ──────────────────────────────────────────
+    def send_json(self, obj, code=200):
+        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def send_file(self, path):
+        if not os.path.isfile(path):
+            self.send_error(404)
+            return
+        ext = os.path.splitext(path)[1]
+        body = open(path, "rb").read()
+        self.send_response(200)
+        self.send_header("Content-Type", MIME.get(ext, "application/octet-stream"))
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def read_body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        if not n:
+            return {}
+        try:
+            return json.loads(self.rfile.read(n).decode("utf-8"))
+        except ValueError:
+            return {}
+
+    # ── 路由 ─────────────────────────────────────────────
+    def do_GET(self):
+        u = urllib.parse.urlparse(self.path)
+        q = urllib.parse.parse_qs(u.query)
+        path = u.path
+
+        if path in ("/", "/admin", "/admin/"):
+            self.send_file(os.path.join(UI, "index.html"))
+            return
+        if path.startswith("/admin/"):
+            name = os.path.basename(path)          # 不允许 ../ 穿越
+            self.send_file(os.path.join(UI, name))
+            return
+        # 顺手把构建好的站点也挂出来，方便点开预览（只放公开产物）
+        if path in PUBLIC_FILES or path.startswith(PUBLIC_PREFIXES):
+            rel = path.lstrip("/")
+            target = os.path.normpath(os.path.join(ROOT, rel))
+            if target.startswith(ROOT) and os.path.isfile(target):
+                self.send_file(target)
+                return
+            self.send_error(404)
+            return
+        if path == "/api/state":
+            self.send_json(state())
+            return
+        if path == "/api/probe":
+            p = os.path.join(ROOT, ".cache", "probe.json")
+            if os.path.exists(p):
+                self.send_json(json.load(open(p, encoding="utf-8")))
+            else:
+                self.send_json({"owner": "", "repos": []})
+            return
+        if path == "/api/job":
+            job = MANAGER.get((q.get("id") or [""])[0])
+            if not job:
+                self.send_json({"error": "任务不存在"}, 404)
+                return
+            since = int((q.get("since") or ["0"])[0])
+            self.send_json(job.snapshot(since))
+            return
+        if path == "/api/diff":
+            self.send_json({"stat": git("diff", "--stat"), "cached": git("diff", "--cached", "--stat")})
+            return
+        self.send_error(404)
+
+    def do_POST(self):
+        u = urllib.parse.urlparse(self.path)
+        body = self.read_body()
+
+        if u.path == "/api/config":
+            cfg = siteconfig.load()
+            for section in ("site", "source", "build"):
+                if isinstance(body.get(section), dict):
+                    cfg[section].update(body[section])
+            mode = cfg["source"].get("mode")
+            if mode not in siteconfig.VALID_MODES:
+                self.send_json({"error": f"mode 只能是 {'/'.join(siteconfig.VALID_MODES)}"}, 400)
+                return
+            if isinstance(cfg["source"].get("repos"), str):
+                cfg["source"]["repos"] = [r.strip() for r in cfg["source"]["repos"].splitlines() if r.strip()]
+            siteconfig.save(cfg)
+            self.send_json({"ok": True, "config": cfg})
+            return
+
+        if u.path == "/api/run":
+            job, err = run_action((body.get("action") or "").strip())
+            if err:
+                self.send_json({"error": err}, 400)
+                return
+            self.send_json({"ok": True, "job": job.snapshot(0)})
+            return
+
+        if u.path == "/api/job/cancel":
+            if MANAGER.current and MANAGER.current.status == "running":
+                MANAGER.current.cancel()
+                self.send_json({"ok": True})
+            else:
+                self.send_json({"error": "没有在跑的任务"}, 400)
+            return
+
+        self.send_error(404)
+
+
+def main():
+    port = 8800
+    if "--port" in sys.argv:
+        port = int(sys.argv[sys.argv.index("--port") + 1])
+
+    if git("rev-parse", "--abbrev-ref", "HEAD") not in ("admin", ""):
+        print("提示：当前不在 admin 分支，管理端只改源码与数据，产物发布请用 publish.py")
+
+    srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    print(f"管理端：http://127.0.0.1:{port}/admin/")
+    print(f"仓库：{ROOT}")
+    print("只监听本机回环地址，Ctrl+C 结束。")
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        print("\n已停止")
+
+
+if __name__ == "__main__":
+    main()

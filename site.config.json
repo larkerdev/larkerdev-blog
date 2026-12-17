@@ -1,0 +1,38 @@
+{
+  "site": {
+    "title": "larkerdev 创作志",
+    "brand": "larkerdev",
+    "description": "larkerdev GitHub 账户下的项目索引，以及每个项目的创作过程记录。",
+    "repo": "https://github.com/larkerdev"
+  },
+  "source": {
+    "owner": "larkerdev",
+    "mode": "list",
+    "repos": [
+      "xiaozhao2027",
+      "gongwuyuan2027",
+      "K12Ace",
+      "k12-family-study-nav",
+      "diandian-games",
+      "baby-food-calendar",
+      "art-class-wall",
+      "tools-banpei",
+      "tools-class-star",
+      "tools-clock",
+      "tools-resource-collect",
+      "poetry-of-china",
+      "poetry-of-china-preview",
+      "design.ai-web",
+      "design.qifuyizhan",
+      "demo_sjz2025",
+      "larkerdev.github.io"
+    ],
+    "includeForks": false,
+    "limit": 50,
+    "archive": true
+  },
+  "build": {
+    "mirrorSpa": true,
+    "autoPush": false
+  }
+}

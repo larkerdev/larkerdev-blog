@@ -18,8 +18,12 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import siteconfig  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
+SITE = siteconfig.load()["site"]
 
 MANIFEST = os.path.join(ROOT, ".cache", "static-manifest.json")
 
@@ -53,7 +57,7 @@ def header(prefix="", home="index.html", about="about.html"):
     return f"""<header class="site-head">
   <a class="brand" href="{prefix}{home}">
     <span class="brand-mark">记</span>
-    <span class="brand-text"><strong>larkerdev</strong><em>创作志</em></span>
+    <span class="brand-text"><strong>{SITE['brand']}</strong><em>创作志</em></span>
   </a>
   <nav class="site-nav">
     <a href="{prefix}{home}">项目</a>
@@ -107,12 +111,12 @@ def build_index(meta, listing):
         for i, c in enumerate(meta["categories"])
     )
     cards = "\n".join(card(p, i + 1) for i, p in enumerate(listing["projects"]))
-    return head("larkerdev 创作志 · 项目与创作过程", "larkerdev GitHub 账户下的项目索引，以及每个项目的创作过程记录。") + header() + f"""
+    return head(f"{SITE['title']} · 项目与创作过程", SITE["description"]) + header() + f"""
 <main class="wrap">
   <section class="hero">
     <p class="eyebrow">2024 — 2026 · 项目手记</p>
     <h1>把做过的东西，<br>连同怎么做的，一起留下来。</h1>
-    <p class="lead">这里收录 GitHub 账户 <a href="https://github.com/larkerdev" target="_blank" rel="noopener">larkerdev</a> 下的项目。
+    <p class="lead">这里收录 GitHub 账户 <a href="{SITE['repo']}" target="_blank" rel="noopener">{SITE['brand']}</a> 下的项目。
       每个项目除了「是什么」，还整理了一份「怎么做」——来自项目自己的 <code>docs/</code>，没有文档的也如实标注。</p>
     <div class="stats">
       <div><strong>{s['projects']}</strong><span>个项目</span></div>
@@ -183,7 +187,7 @@ def build_detail(d):
             pager += f'<a class="next" href="{nextp["id"]}.html"><small>下一个</small><strong>{html.escape(nextp["name"])}</strong></a>'
         pager += "</nav>"
 
-    return head(f'{d["name"]} · larkerdev 创作志', d["tagline"], "../") + header("../", "../index.html", "../about.html") + f"""
+    return head(f'{d["name"]} · {SITE["title"]}', d["tagline"], "../") + header("../", "../index.html", "../about.html") + f"""
 <main class="wrap article">
   <p class="crumb"><a href="../index.html">项目</a> / {html.escape(d['category'])}</p>
   <header class="article-head">
@@ -233,7 +237,7 @@ def build_about(meta, listing):
         for p in sorted(listing["projects"], key=lambda x: (order[x["docStatus"]], x["id"]))
     )
     s = meta["stats"]
-    return head("关于 · larkerdev 创作志", "这个博客怎么来的、数据从哪儿取、怎么更新。") + header() + f"""
+    return head(f"关于 · {SITE['title']}", "这个博客怎么来的、数据从哪儿取、怎么更新。") + header() + f"""
 <main class="wrap article">
   <p class="crumb"><a href="index.html">项目</a> / 关于</p>
   <header class="article-head">

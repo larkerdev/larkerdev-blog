@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理端 · 创作志</title>
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-l">
+    <span class="mark">记</span>
+    <strong>创作志 · 管理端</strong>
+    <span class="tag" id="branch">—</span>
+    <span class="tag tag-quiet" id="dirty">—</span>
+  </div>
+  <div class="bar-r">
+    <span class="muted" id="lastCommit"></span>
+    <a class="link" id="siteLink" href="/index.html" target="_blank">看静态站</a>
+  </div>
+</header>
+
+<main>
+  <section class="cards" id="statCards"></section>
+
+  <section class="panel">
+    <h2>数据源 <span class="hint">抓谁的仓库、抓哪些</span></h2>
+    <div class="row">
+      <label>GitHub 账户
+        <input id="owner" placeholder="larkerdev" autocomplete="off">
+      </label>
+      <label>最多抓几个
+        <input id="limit" type="number" min="1" max="500" value="50">
+      </label>
+      <label class="check"><input id="includeForks" type="checkbox"> 包含 fork</label>
+    </div>
+
+    <div class="seg" id="modeSeg">
+      <button data-mode="all">全部仓库</button>
+      <button data-mode="list">指定清单</button>
+      <button data-mode="repo">单个仓库</button>
+    </div>
+
+    <div id="listBox" class="row row-col">
+      <label>仓库清单 <span class="hint">一行一个，留空表示不抓</span>
+        <textarea id="repos" rows="6" spellcheck="false"></textarea>
+      </label>
+    </div>
+
+    <div id="repoBox" class="row">
+      <label>仓库
+        <input id="repo" placeholder="owner/name" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="saveBtn">保存配置</button>
+      <button class="btn btn-ghost" id="probeBtn">试抓（只探测，不下载）</button>
+      <span class="muted" id="cfgNote"></span>
+    </div>
+
+    <div id="probeWrap" hidden>
+      <p class="hint" id="probeNote"></p>
+      <table class="table">
+        <thead><tr><th>仓库</th><th>docs/</th><th>README</th><th>最近提交</th><th>大小</th><th>说明</th></tr></thead>
+        <tbody id="probeRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>站点设置 <span class="hint">标题、品牌、页脚链接</span></h2>
+    <div class="row">
+      <label>站点标题
+        <input id="title" autocomplete="off">
+      </label>
+      <label>品牌名
+        <input id="brand" autocomplete="off">
+      </label>
+    </div>
+    <div class="row row-col">
+      <label>站点简介
+        <input id="description" autocomplete="off">
+      </label>
+      <label>GitHub 链接
+        <input id="repoUrl" autocomplete="off">
+      </label>
+    </div>
+    <div class="row">
+      <label class="check"><input id="archive" type="checkbox"> 同步时归档 docs 原文</label>
+      <label class="check"><input id="autoPush" type="checkbox"> 发布时自动 push</label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>运行 <span class="hint">按顺序点，日志实时回显</span></h2>
+    <div class="actions run-grid">
+      <button class="btn" data-act="sync">同步仓库</button>
+      <button class="btn" data-act="data">生成数据</button>
+      <button class="btn" data-act="static">构建静态版</button>
+      <button class="btn" data-act="mirror">镜像 spa</button>
+      <button class="btn btn-ghost" data-act="publish-dry">发布预演</button>
+      <button class="btn btn-warn" data-act="publish">发布到 main</button>
+    </div>
+    <div class="run-head">
+      <span id="jobState" class="state">空闲</span>
+      <button class="link" id="cancelBtn" hidden>取消任务</button>
+    </div>
+    <pre class="log" id="log">（等待运行）</pre>
+  </section>
+</main>
+
+<script src="/admin/app.js"></script>
+</body>
+</html>

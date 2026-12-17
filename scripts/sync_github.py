@@ -17,22 +17,21 @@ import re
 import shutil
 import subprocess
 import sys
+import urllib.error
+import urllib.request
 import zipfile
 import html as htmllib
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import siteconfig  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, ".cache", "repos")
 OUT = os.path.join(ROOT, "data", "github.json")
 RAW = os.path.join(ROOT, "docs", "raw")
-OWNER = "larkerdev"
-
-# 博客收录的项目（fork 仓库、空仓库不收录，说明见 docs/资料完整度清单.md）
-PROJECTS = [
-    "xiaozhao2027", "gongwuyuan2027", "K12Ace", "k12-family-study-nav", "diandian-games",
-    "baby-food-calendar", "art-class-wall", "tools-banpei", "tools-class-star", "tools-clock",
-    "tools-resource-collect", "poetry-of-china", "poetry-of-china-preview",
-    "design.ai-web", "design.qifuyizhan", "demo_sjz2025", "larkerdev.github.io",
-]
+def cache_dir(owner, name):
+    """缓存按 owner__name 分目录，避免不同账户的同名仓库互相覆盖。"""
+    return os.path.join(CACHE, f"{owner}__{name}")
 
 TEXT_EXT = (".md", ".txt", ".docx", ".html")
 
@@ -54,22 +53,27 @@ def html_text(path):
     return htmllib.unescape(re.sub(r"<[^>]+>", "\n", raw))
 
 
-def clone(name):
-    d = os.path.join(CACHE, name)
+def clone(owner, name):
+    d = cache_dir(owner, name)
+    if not os.path.isdir(d):
+        # 兼容旧缓存：把裸仓库名目录迁移成 owner__name
+        legacy = os.path.join(CACHE, name)
+        if os.path.isdir(legacy):
+            os.rename(legacy, d)
     if os.path.isdir(os.path.join(d, ".git")):
         sh(["git", "fetch", "-q", "--filter=blob:none", "origin"], d)
         sh(["git", "reset", "-q", "--hard", "origin/HEAD"], d)
         return d
     os.makedirs(CACHE, exist_ok=True)
     r = sh(["git", "clone", "--filter=blob:none", "-q",
-            f"https://github.com/{OWNER}/{name}.git", d])
+            f"https://github.com/{owner}/{name}.git", d])
     if r.returncode != 0:
         raise RuntimeError(r.stderr.strip()[:200])
     return d
 
 
-def collect(name):
-    d = clone(name)
+def collect(owner, name):
+    d = clone(owner, name)
     files = [f for f in sh(["git", "-c", "core.quotepath=false", "ls-tree", "-r", "HEAD", "--name-only"], d).stdout.splitlines() if f]
     log = sh(["git", "log", "--format=%ad|%s", "--date=short", "--no-merges"], d).stdout.strip().splitlines()
 
@@ -97,8 +101,8 @@ def collect(name):
         cname = open(cp, encoding="utf-8", errors="ignore").read().strip()
 
     return {
-        "repo": f"{OWNER}/{name}",
-        "url": f"https://github.com/{OWNER}/{name}",
+        "repo": f"{owner}/{name}",
+        "url": f"https://github.com/{owner}/{name}",
         "files": len(files),
         "commits": len(log),
         "first": log[-1].split("|")[0] if log else None,
@@ -145,28 +149,187 @@ def archive(name, d):
     return count
 
 
+def gh_token():
+    tok = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if tok:
+        return tok
+    path = os.path.expanduser("~/.git-credentials")
+    if os.path.exists(path):
+        m = re.search(r"https://[^:]+:([^@]+)@github\.com", open(path, encoding="utf-8").read())
+        if m:
+            return m.group(1)
+    return ""
+
+
+def gh(url):
+    req = urllib.request.Request(url, headers={
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "larkerdev-blog-sync",
+        **({"Authorization": f"Bearer {gh_token()}"} if gh_token() else {}),
+    })
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def probe(owner, include_forks=False, limit=50):
+    """只问 API，不 clone：列出仓库并判断有没有 docs/ 与 README。"""
+    rows, page = [], 1
+    while len(rows) < limit:
+        batch = gh(f"https://api.github.com/users/{owner}/repos?per_page=100&page={page}&sort=pushed&type=owner")
+        if not batch:
+            break
+        for r in batch:
+            if r.get("fork") and not include_forks:
+                continue
+            rows.append({
+                "name": r["name"],
+                "archived": bool(r.get("archived")),
+                "fork": bool(r.get("fork")),
+                "size": r.get("size", 0),
+                "pushed": (r.get("pushed_at") or "")[:10],
+                "lang": r.get("language") or "",
+                "desc": r.get("description") or "",
+                "stars": r.get("stargazers_count", 0),
+                "hasDocs": None,
+                "hasReadme": None,
+            })
+            if len(rows) >= limit:
+                break
+        if len(batch) < 100:
+            break
+        page += 1
+
+    from concurrent.futures import ThreadPoolExecutor
+
+    def check(row):
+        full = f"{owner}/{row['name']}"
+        try:
+            gh(f"https://api.github.com/repos/{full}/contents/docs")
+            row["hasDocs"] = True
+        except urllib.error.HTTPError as e:
+            row["hasDocs"] = False if e.code == 404 else None
+        except Exception:
+            row["hasDocs"] = None
+        try:
+            gh(f"https://api.github.com/repos/{full}/readme")
+            row["hasReadme"] = True
+        except urllib.error.HTTPError as e:
+            row["hasReadme"] = False if e.code == 404 else None
+        except Exception:
+            row["hasReadme"] = None
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        list(pool.map(check, rows))
+    return rows
+
+
+def parse_args(argv):
+    """极简参数解析：--owner、--repo、--all、--list、--limit、--probe…"""
+    cfg = siteconfig.load()
+    opts = {
+        "owner": cfg["source"]["owner"],
+        "mode": cfg["source"]["mode"],
+        "repos": list(cfg["source"]["repos"]),
+        "include_forks": cfg["source"]["includeForks"],
+        "limit": cfg["source"]["limit"],
+        "archive": bool(cfg["source"].get("archive")),
+        "fresh": False,
+        "probe": False,
+        "repo": "",
+    }
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--fresh":
+            opts["fresh"] = True
+        elif a == "--archive":
+            opts["archive"] = True
+        elif a == "--probe":
+            opts["probe"] = True
+        elif a == "--all":
+            opts["mode"] = "all"
+        elif a == "--list":
+            opts["mode"] = "list"
+        elif a == "--include-forks":
+            opts["include_forks"] = True
+        elif a in ("--owner", "--repo", "--limit"):
+            i += 1
+            if i >= len(argv):
+                sys.exit(f"{a} 需要参数")
+            if a == "--owner":
+                opts["owner"] = argv[i]
+            elif a == "--limit":
+                opts["limit"] = int(argv[i])
+            else:
+                opts["repo"] = argv[i]
+                opts["mode"] = "repo"
+        elif a.startswith("--"):
+            sys.exit(f"未知参数 {a}")
+        else:
+            opts["repos"].append(a)
+        i += 1
+    return opts
+
+
+def probe_main(opts):
+    rows = probe(opts["owner"], opts["include_forks"], opts["limit"])
+    print(f"{'仓库':<28}{'docs':<6}{'README':<8}{'提交日':<12}{'KB':>7}")
+    for r in rows:
+        docs = "有" if r["hasDocs"] else ("无" if r["hasDocs"] is False else "?")
+        readme = "有" if r["hasReadme"] else ("无" if r["hasReadme"] is False else "?")
+        print(f"{r['name']:<28}{docs:<6}{readme:<8}{r['pushed']:<12}{r['size']:>7}")
+    only_readme = [r["name"] for r in rows if r["hasDocs"] is False and r["hasReadme"]]
+    no_doc = [r["name"] for r in rows if r["hasDocs"] is False and not r["hasReadme"]]
+    print(f"\n共 {len(rows)} 个仓库；有 docs/ {sum(1 for r in rows if r['hasDocs'])} 个"
+          f"；只有 README {len(only_readme)} 个；都没有 {len(no_doc)} 个")
+    if only_readme:
+        print("只有 README：" + "、".join(only_readme))
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(os.path.join(ROOT, ".cache", "probe.json"), "w") as f:
+        json.dump({"owner": opts["owner"], "repos": rows}, f, ensure_ascii=False, indent=1)
+
+
 def main():
-    fresh = "--fresh" in sys.argv
-    do_archive = "--archive" in sys.argv
-    if fresh and os.path.isdir(CACHE):
+    opts = parse_args(sys.argv[1:])
+    if opts["probe"]:
+        probe_main(opts)
+        return
+
+    if opts["fresh"] and os.path.isdir(CACHE):
         shutil.rmtree(CACHE)
 
+    owner = opts["owner"]
+    if opts["mode"] == "repo":
+        if "/" not in opts["repo"]:
+            sys.exit("--repo 需要 owner/name 形式")
+        owner, name = opts["repo"].split("/", 1)
+        targets = [name]
+    elif opts["mode"] == "all":
+        targets = [r["name"] for r in probe(owner, opts["include_forks"], opts["limit"])
+                   if not r["archived"]]
+    else:
+        targets = opts["repos"]
+
+    if not targets:
+        sys.exit("没有要同步的仓库：检查 site.config.json 里的 source.mode / repos")
+
+    print(f"同步 {owner} 的 {len(targets)} 个仓库，模式 {opts['mode']}")
     data = {}
-    for name in PROJECTS:
+    for name in targets:
         try:
-            d = clone(name)
-            data[name] = collect(name)
-            if do_archive:
+            d = clone(owner, name)
+            data[name] = collect(owner, name)
+            if opts["archive"]:
                 n = archive(name, d)
                 print(f"  archive {name}: {n} files")
             s = data[name]
             print(f"{name:<24} commits={s['commits']:>4} docs={s['docCount']:>3} {s['first']} → {s['last']}")
         except Exception as e:
             print(f"!! {name}: {e}")
-            data[name] = {"repo": f"{OWNER}/{name}", "error": str(e)}
+            data[name] = {"repo": f"{owner}/{name}", "error": str(e)}
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    json.dump({"owner": OWNER, "generatedAt": subprocess.run(
+    json.dump({"owner": owner, "generatedAt": subprocess.run(
         ["date", "+%Y-%m-%d %H:%M"], capture_output=True, text=True).stdout.strip(),
         "projects": data}, open(OUT, "w"), ensure_ascii=False, indent=1)
     print(f"\n→ {os.path.relpath(OUT, ROOT)}")

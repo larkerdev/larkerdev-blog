@@ -113,6 +113,8 @@ python3 scripts/publish.py             # 提交并推送 main
 python3 admin/server.py            # http://127.0.0.1:8800/admin/
 ```
 
+管理端可以安装成独立窗口的网页应用：双击 `admin/管理端.command` 起服务，浏览器打开 `http://127.0.0.1:8800/admin/` 后点安装；生命周期用 `python3 scripts/appctl.py start|stop|status|open` 管。
+
 界面上四块：数据源（填 owner、选全部/清单/单个、试抓看清单并可一键填入）、站点设置（标题/品牌/简介）、整理稿（缺的项目一键起骨架）、运行（同步 → 生成数据 → 构建 → 镜像 → 发布，日志实时回显）。详见 `docs/管理端.md`。
 
 按钮背后就是 `scripts/` 里的命令，所以关掉界面直接敲命令，结果一致。配置只有一份：`site.config.json`。

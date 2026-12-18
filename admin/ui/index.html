@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>管理端 · 创作志</title>
-<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/admin/icon-192.png" type="image/png">
+<link rel="manifest" href="/admin/manifest.webmanifest">
+<meta name="theme-color" content="#8c2f27">
+<link rel="apple-touch-icon" href="/admin/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="管理端">
 <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
@@ -17,6 +22,7 @@
   </div>
   <div class="bar-r">
     <span class="muted" id="lastCommit"></span>
+    <button class="link" id="installBtn" hidden>安装</button>
     <a class="link" id="siteLink" href="/index.html" target="_blank">看静态站</a>
   </div>
 </header>
@@ -138,5 +144,23 @@
 </main>
 
 <script src="/admin/app.js"></script>
+  <script>
+    // 安装成独立窗口（可选）：浏览器支持时在头部露出「安装」
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/admin/sw.js', { scope: '/admin/' }).catch(function () {});
+    }
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); deferredPrompt = e;
+      const btn = document.getElementById('installBtn');
+      if (btn) { btn.hidden = false; }
+    });
+    document.addEventListener('click', function (e) {
+      if (e.target && e.target.id === 'installBtn' && deferredPrompt) {
+        deferredPrompt.prompt(); deferredPrompt = null;
+        e.target.hidden = true;
+      }
+    });
+  </script>
 </body>
 </html>

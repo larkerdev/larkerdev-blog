@@ -1,0 +1,17 @@
+{
+  "name": "创作志 · 管理端",
+  "short_name": "管理端",
+  "description": "本地生成 GitHub 项目创作志：抓取、写稿、构建、发布",
+  "lang": "zh-CN",
+  "start_url": "/admin/",
+  "scope": "/admin/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#faf6ee",
+  "theme_color": "#8c2f27",
+  "icons": [
+    { "src": "/admin/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/admin/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/admin/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

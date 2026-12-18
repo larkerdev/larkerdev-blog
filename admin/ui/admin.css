@@ -193,3 +193,11 @@ textarea { resize: vertical; font-family: ui-monospace, "SF Mono", Menlo, monosp
   .mods { grid-template-columns: 1fr 1fr; }
   .step { grid-template-columns: 26px 1fr; gap: 8px; padding: 10px 12px; }
 }
+
+/* 连不上本地服务时的敬告条：明确说明看到的是旧页面，避免误以为功能没更新 */
+.offline {
+  margin: 12px 16px 0; padding: 10px 14px; border-radius: 8px;
+  background: #fff4e5; border: 1px solid #f0c48a; color: #7a4a00;
+  font-size: 13px; line-height: 1.7;
+}
+.offline code { background: #fff; border: 1px solid #edd7b8; border-radius: 4px; padding: 1px 4px; }

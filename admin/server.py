@@ -10,10 +10,12 @@
     读/写 site.config.json；试抓（只探测不 clone）；跑同步 / 生成数据 / 构建 / 镜像 / 发布；
     实时回显命令输出；查看 git 与数据状态。
 """
+import hashlib
 import json
 import os
 import subprocess
 import sys
+import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -25,6 +27,23 @@ sys.path.insert(0, os.path.join(ROOT, "admin"))
 import siteconfig  # noqa: E402
 import scaffold  # noqa: E402
 from jobs import MANAGER  # noqa: E402
+
+PORT = 8800
+STARTED_AT = time.strftime("%Y-%m-%d %H:%M:%S")
+
+
+def ui_hash():
+    h = hashlib.sha1()
+    try:
+        for name in sorted(os.listdir(UI)):
+            fp = os.path.join(UI, name)
+            if os.path.isfile(fp):
+                st = os.stat(fp)
+                h.update(f"{name}:{st.st_size}:{int(st.st_mtime)}".encode())
+    except OSError:
+        return ""
+    return h.hexdigest()[:8]
+
 
 PUBLIC_PREFIXES = ("/assets/", "/data/", "/p/", "/live/", "/spa/")
 PUBLIC_FILES = ("/index.html", "/about.html")
@@ -91,6 +110,7 @@ def state():
         "scaffold": {i["id"]: {k: v for k, v in i.items() if not k.startswith("_")}
                      for i in scaffold.plan()} if os.path.exists(os.path.join(ROOT, "data", "github.json")) else {},
         "job": MANAGER.current.snapshot(0) if MANAGER.current else None,
+        "server": {"startedAt": STARTED_AT, "pid": os.getpid(), "uiHash": ui_hash(), "port": PORT},
     }
 
 
@@ -268,9 +288,11 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    port = 8800
+    global PORT
+    port = PORT
     if "--port" in sys.argv:
         port = int(sys.argv[sys.argv.index("--port") + 1])
+    PORT = port
 
     if git("rev-parse", "--abbrev-ref", "HEAD") not in ("admin", ""):
         print("提示：当前不在 admin 分支，管理端只改源码与数据，产物发布请用 publish.py")

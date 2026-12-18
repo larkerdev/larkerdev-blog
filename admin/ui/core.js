@@ -42,7 +42,8 @@
       '<div class="bar-l"><a class="mark" href="/admin/">记</a>' +
       '<strong>创作志 · 管理端</strong>' +
       '<span class="tag" id="branch">—</span>' +
-      '<span class="tag tag-quiet" id="dirty">—</span></div>' +
+      '<span class="tag tag-quiet" id="dirty">—</span>' +
+      '<span class="tag tag-quiet" id="served" title="本页由哪个进程、哪份前端代码提供">—</span></div>' +
       '<div class="bar-r"><span class="muted" id="lastCommit"></span>' +
       '<button class="link" id="installBtn" hidden>安装</button>' +
       '<a class="link" href="/index.html" target="_blank">看静态站</a></div>';
@@ -67,6 +68,46 @@
     }
     var l = document.getElementById('lastCommit');
     if (l) l.textContent = git.last || '';
+  }
+
+  // 服务指纹：改完 admin/ui 不重启，ui 哈希会变，用来判断「看到的是不是最新页面」
+  function renderServer(sv) {
+    var el = document.getElementById('served');
+    if (!el) return;
+    if (!sv || !sv.startedAt) { el.textContent = '—'; return; }
+    el.textContent = 'pid ' + sv.pid + ' · ' + sv.startedAt.slice(11, 16) + ' 起 · ui ' + (sv.uiHash || '—');
+    el.title = '服务启动于 ' + sv.startedAt + '，前端代码指纹 ' + (sv.uiHash || '?') +
+      '。指纹变了说明 admin/ui 有更新，需要 appctl restart。';
+  }
+
+  var offlineTimer = null;
+  function offline(on, msg) {
+    var bar = document.getElementById('offline');
+    if (!bar) {
+      if (!on) return;
+      bar = document.createElement('div');
+      bar.id = 'offline';
+      bar.className = 'offline';
+      bar.innerHTML = '<strong>连不上本地服务</strong>：页面上的操作不会生效。' +
+        '在项目目录跑 <code>python3 scripts/appctl.py start</code>，或双击「创作志管理端」。' +
+        ' <span class="muted" id="offlineWhy"></span>';
+      var top = document.getElementById('topbar');
+      if (top && top.parentNode) top.parentNode.insertBefore(bar, top.nextSibling);
+      else document.body.insertBefore(bar, document.body.firstChild);
+    }
+    bar.hidden = !on;
+    if (on) {
+      var why = document.getElementById('offlineWhy');
+      if (why) why.textContent = msg ? '（' + msg + '）' : '';
+    }
+    clearTimeout(offlineTimer);
+    offlineTimer = null;
+    if (on) {
+      offlineTimer = setTimeout(function () {
+        offlineTimer = null;
+        api('/api/state').then(function () { location.reload(); }).catch(function () { offline(true, msg); });
+      }, 3000);
+    }
   }
 
   var toastTimer = null;
@@ -97,6 +138,7 @@
     return api('/api/state').then(function (s) {
       cached = s;
       renderGit(s.git);
+      renderServer(s.server);
       markRunning(s.job);
       return s;
     });
@@ -111,7 +153,8 @@
 
   function bindInstall() {
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/admin/sw.js', { scope: '/admin/' }).catch(function () {});
+      navigator.serviceWorker.register('/admin/sw.js', { scope: '/admin/', updateViaCache: 'none' })
+        .then(function (r) { if (r) r.update(); }).catch(function () {});
     }
     var deferred = null;
     window.addEventListener('beforeinstallprompt', function (e) {
@@ -134,6 +177,7 @@
   window.Admin = {
     api: api,
     esc: esc,
+    offline: offline,
     toast: toast,
     loadState: loadState,
     saveConfig: saveConfig,
@@ -148,6 +192,7 @@
     loadState().catch(function (e) {
       var l = document.getElementById('lastCommit');
       if (l) l.textContent = '连接失败：' + e.message;
+      offline(true, e.message);
     });
   });
 })();

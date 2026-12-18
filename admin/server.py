@@ -143,8 +143,10 @@ def run_action(action):
             cmd += ["--owner", src["owner"]]
             if src.get("scope") == "all":
                 cmd.append("--all")
-        if action == "sync" and src.get("archive"):
-            cmd.append("--archive")
+        if action == "sync":
+            cmd += ["--merge", src.get("merge") or "replace"]
+            if src.get("archive"):
+                cmd.append("--archive")
     if action == "publish" and not cfg["build"].get("autoPush", False):
         cmd.append("--no-push")
     return MANAGER.start(action, cmd)

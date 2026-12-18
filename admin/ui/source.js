@@ -4,8 +4,14 @@
   var $ = function (id) { return document.getElementById(id); };
   var mode = 'account';     // account | url
   var scope = 'list';       // account 模式下的范围：all | list
+  var merge = 'replace';    // 写入方式：replace | update | append
   var probe = null;
   var accountRows = null;      // 「刷新清单」拉到的该账户仓库
+  var MERGE_HINT = {
+    replace: '只保留这次抓到的仓库：没抓到的会从站点消失，适合「这个站就这些项目」。',
+    update: '这次抓到的覆盖同名记录，没抓到的保持原样；日常增量用这个。',
+    append: '只补还没有的仓库，已收录的不再重新 clone，适合「又新开了几个仓库」。'
+  };
 
   function paint() {
     Array.prototype.forEach.call($('modeSeg').children, function (b) {
@@ -14,6 +20,10 @@
     Array.prototype.forEach.call($('scopeSeg').children, function (b) {
       b.classList.toggle('is-on', b.dataset.scope === scope);
     });
+    Array.prototype.forEach.call($('mergeSeg').children, function (b) {
+      b.classList.toggle('is-on', b.dataset.merge === merge);
+    });
+    $('mergeHint').textContent = MERGE_HINT[merge] || '';
     $('accountBox').hidden = mode !== 'account';
     $('urlBox').hidden = mode !== 'url';
     $('listBox').hidden = mode !== 'account';
@@ -52,6 +62,7 @@
     $('limit').value = src.limit || 50;
     $('includeForks').checked = !!src.includeForks;
     $('archive').checked = !!src.archive;
+    merge = ['replace', 'update', 'append'].indexOf(src.merge) >= 0 ? src.merge : 'replace';
     $('repos').value = (src.repos || []).join('\n');
     $('urls').value = (src.urls || []).join('\n');
     mode = src.mode === 'url' ? 'url' : 'account';
@@ -147,6 +158,7 @@
       limit: parseInt($('limit').value, 10) || 50,
       includeForks: $('includeForks').checked,
       archive: $('archive').checked,
+      merge: merge,
       repos: lines('repos'),
       urls: lines('urls')
     };
@@ -234,6 +246,13 @@
     scope = b.dataset.scope;
     paint();
     if (scope === 'all') ensureAccount();
+  });
+
+  $('mergeSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    merge = b.dataset.merge;
+    paint();
   });
 
   $('refreshList').addEventListener('click', refreshList);

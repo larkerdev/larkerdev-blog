@@ -12,6 +12,8 @@ __pycache__/
 /data/meta.json
 /data/projects.json
 /data/projects/
+/data/site.json
+/data/about.json
 
 # 管理端运行时文件
 .cache/admin.pid

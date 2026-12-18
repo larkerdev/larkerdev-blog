@@ -82,6 +82,16 @@ owner/name 这种写法也认"></textarea>
       <label class="check"><input id="archive" type="checkbox"> 同步时归档 docs 原文</label>
     </div>
 
+    <div class="row row-col">
+      <label>写入方式 <span class="hint">抓回来的结果怎么写进 data/github.json</span></label>
+      <div class="seg seg-sm" id="mergeSeg">
+        <button data-merge="replace">覆盖</button>
+        <button data-merge="update">更新</button>
+        <button data-merge="append">追加</button>
+      </div>
+      <p class="hint" id="mergeHint"></p>
+    </div>
+
     <div class="actions">
       <button class="btn" id="saveBtn">保存配置</button>
       <button class="btn btn-ghost" id="probeBtn">试抓（只探测，不下载）</button>

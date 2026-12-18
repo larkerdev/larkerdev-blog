@@ -35,11 +35,16 @@ DEFAULTS = {
         "includeForks": False,
         "limit": 50,
         "archive": True,
+        # 抓回来的结果怎么写进 data/github.json：
+        # replace=只保留这次抓到的；update=这次抓到的覆盖同名记录、其余保留；append=只补没有的仓库
+        "merge": "replace",
     },
     "build": {"mirrorSpa": True, "autoPush": False},
 }
 
 VALID_MODES = ("account", "url")
+VALID_MERGES = ("replace", "update", "append")
+MERGE_LABEL = {"replace": "覆盖", "update": "更新", "append": "追加"}
 LEGACY_MODES = {"all": ("account", "all"), "list": ("account", "list"), "repo": ("url", "list")}
 
 
@@ -56,6 +61,8 @@ def normalize(cfg):
     src.setdefault("urls", [])
     if not isinstance(src.get("urls"), list):
         src["urls"] = []
+    if src.get("merge") not in VALID_MERGES:
+        src["merge"] = "replace"
     cfg["source"] = src
     return cfg
 

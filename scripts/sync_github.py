@@ -350,6 +350,7 @@ def parse_args(argv):
         "limit": src["limit"],
         "archive": bool(src.get("archive")),
         "fresh": False,
+        "merge": src.get("merge") or "replace",   # replace | update | append
         "probe": False,
         "names": False,
         "repo": "",
@@ -363,6 +364,11 @@ def parse_args(argv):
             opts["archive"] = True
         elif a == "--probe":
             opts["probe"] = True
+        elif a == "--merge":
+            i += 1
+            if i >= len(argv):
+                sys.exit("--merge 需要参数：replace / update / append")
+            opts["merge"] = argv[i]
         elif a == "--names":
             opts["names"] = True
         elif a == "--all":
@@ -440,6 +446,27 @@ def names_main(opts):
     print(f"{opts['owner']}：{len(rows)} 个仓库（不含 fork 时已过滤）")
 
 
+def merge_projects(old, data, mode, now_sources):
+    """把这次抓到的结果并进旧数据。
+
+    replace：只留这次的；update：同名覆盖、其余保留；append：只补旧的里面没有的
+    （append 的过滤已在 main 里做，这里同样只做「不覆盖已有」）。
+    """
+    old = old or {}
+    if mode == "replace":
+        projects, sources = dict(data), list(now_sources)
+    else:
+        projects = dict(old.get("projects") or {})
+        if mode == "append":
+            for k, v in data.items():
+                projects.setdefault(k, v)
+        else:
+            projects.update(data)
+        sources = sorted(set(old.get("sources") or []) | set(now_sources))
+    owners = sorted({s.split("/")[0] for s in sources if "/" in s})
+    return {"owner": owners[0] if len(owners) == 1 else "", "sources": sources, "projects": projects}
+
+
 def main():
     opts = parse_args(sys.argv[1:])
     if opts["names"]:
@@ -477,11 +504,38 @@ def main():
         sys.exit("没有要同步的仓库：检查 site.config.json 里的 source.mode / repos / urls")
 
     owners = sorted({o for o, _ in targets})
-    print(f"同步 {len(targets)} 个仓库，模式 {opts['mode']}"
+    merge = opts["merge"] if opts["merge"] in siteconfig.VALID_MERGES else "replace"
+    old = {}
+    if os.path.exists(OUT):
+        try:
+            old = json.load(open(OUT, encoding="utf-8"))
+        except ValueError:
+            old = {}
+    old_projects = old.get("projects") or {}
+    old_sources = old.get("sources") or []
+
+    # 先按「完整清单」定 key，再做追加过滤——过滤会改变重名判断，顺序不能反
+    keys = {}
+    for o, name in targets:
+        keys[(o, name)] = name if sum(1 for _, n in targets if n == name) == 1 else f"{o}__{name}"
+
+    if merge == "append":
+        skipped = [t for t in targets if keys[t] in old_projects]
+        targets = [t for t in targets if keys[t] not in old_projects]
+        if skipped:
+            print(f"追加模式：跳过已收录的 {len(skipped)} 个仓库（"
+                  + "、".join(f"{o}/{n}" for o, n in skipped[:5])
+                  + ("…" if len(skipped) > 5 else "") + "）")
+        if not targets:
+            print("没有新仓库要追加，data/github.json 保持原样")
+            return
+
+    print(f"同步 {len(targets)} 个仓库，模式 {opts['mode']}，写入方式 "
+          f"{siteconfig.MERGE_LABEL.get(merge, merge)}"
           + (f"，账户 {'、'.join(owners)}" if len(owners) <= 3 else f"，{len(owners)} 个账户"))
     data = {}
     for o, name in targets:
-        key = name if sum(1 for _, n in targets if n == name) == 1 else f"{o}__{name}"
+        key = keys[(o, name)]
         try:
             d = clone(o, name)
             data[key] = collect(o, name)
@@ -495,11 +549,12 @@ def main():
             data[key] = {"repo": f"{o}/{name}", "error": str(e)}
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    shared = owners[0] if len(owners) == 1 else ""
-    json.dump({"owner": shared, "sources": ["%s/%s" % t for t in targets], "generatedAt": subprocess.run(
-        ["date", "+%Y-%m-%d %H:%M"], capture_output=True, text=True).stdout.strip(),
-        "projects": data}, open(OUT, "w"), ensure_ascii=False, indent=1)
-    print(f"\n→ {os.path.relpath(OUT, ROOT)}")
+    now_sources = ["%s/%s" % t for t in targets]
+    merged = merge_projects(old, data, merge, now_sources)
+    merged["generatedAt"] = subprocess.run(["date", "+%Y-%m-%d %H:%M"],
+                                           capture_output=True, text=True).stdout.strip()
+    json.dump(merged, open(OUT, "w"), ensure_ascii=False, indent=1)
+    print(f"\n→ {os.path.relpath(OUT, ROOT)}（共 {len(merged['projects'])} 个仓库）")
 
 
 if __name__ == "__main__":

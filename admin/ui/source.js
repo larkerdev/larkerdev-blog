@@ -10,6 +10,7 @@
   var probeCancelled = false;
   var probeTick = null;
   var accountRows = null;      // 「刷新清单」拉到的该账户仓库
+  var showTab = null;      // A.tabs 返回的切换函数
   var MERGE_HINT = {
     replace: '只保留这次抓到的仓库：没抓到的会从站点消失，适合「这个站就这些项目」。',
     update: '这次抓到的覆盖同名记录，没抓到的保持原样；日常增量用这个。',
@@ -223,20 +224,29 @@
 
   function renderProbe(p) {
     probe = p;
-    var panel = $('probePanel');
+    var table = $('probeTable');
+    var actions = $('fillActions');
+    var tabCount = $('probeTabCount');
     if (!p) {
-      panel.hidden = true;
-      if ($('probeRows')) $('probeRows').innerHTML = '';
-      if ($('probeNote')) $('probeNote').textContent = '';
+      table.hidden = true;
+      actions.hidden = true;
+      $('probeRows').innerHTML = '';
+      $('probeNote').textContent = '还没试抓过：回到「来源」点一次「试抓」，这里会列出每个仓库有没有 docs/、README。';
+      if (tabCount) tabCount.textContent = '';
       return;
     }
     if (!p.repos || !p.repos.length) {
-      panel.hidden = false;
+      table.hidden = true;
+      actions.hidden = true;
       $('probeRows').innerHTML = '';
       $('probeNote').textContent = '没探测到任何仓库：检查链接是否写对、仓库是否为私有，或者令牌被限流（看「运行」页日志）。';
+      if (tabCount) tabCount.textContent = '';
       return;
     }
-    panel.hidden = false;
+    table.hidden = false;
+    actions.hidden = false;
+    if (tabCount) tabCount.textContent = ' · ' + p.repos.length;
+    if (actions) actions.hidden = false;
     var docs = p.repos.filter(function (r) { return r.hasDocs; }).length;
     var onlyReadme = p.repos.filter(function (r) { return r.hasDocs === false && r.hasReadme; }).length;
     var none = p.repos.filter(function (r) { return r.hasDocs === false && !r.hasReadme; }).length;
@@ -344,6 +354,7 @@
   });
 
   $('saveBtn').addEventListener('click', function () { save(false); });
+  $('saveBtnWrite').addEventListener('click', function () { save(false); });
   function setProbeBusy(on) {
     $('probeBtn').disabled = on;
     $('probeBtn').textContent = on ? '试抓中…' : '试抓（只探测，不下载）';
@@ -355,7 +366,7 @@
     if (probeTick) clearInterval(probeTick);
     var paint = function () {
       var sec = Math.max(1, Math.round((Date.now() - since) / 1000));
-      $('cfgNote').textContent = '探测中…已跑 ' + sec + ' 秒（可点「取消试抓」停下）';
+      $('srcStatus').textContent = '探测中…已跑 ' + sec + ' 秒（可点「取消试抓」停下）';
     };
     paint();
     probeTick = setInterval(paint, 1000);
@@ -365,6 +376,7 @@
     if (probeId) return;               // 已经在跑，别重复起
     renderProbe(null);                 // 旧结果先清掉，等这次跑完再显示
     probeCancelled = false;
+    if (showTab) showTab('probe');
     save(true).then(function () {
       return A.api('/api/run', { action: 'probe' });
     }).then(function (d) {
@@ -373,14 +385,14 @@
       noteElapsed(Date.now());
       waitProbe(d.job.id);
     })
-      .catch(function (e) { setProbeBusy(false); $('cfgNote').textContent = '启动失败：' + e.message; });
+      .catch(function (e) { setProbeBusy(false); $('srcStatus').textContent = '启动失败：' + e.message; });
   });
 
   $('probeCancelBtn').addEventListener('click', function () {
     if (!probeId) return;
     probeCancelled = true;
     $('probeCancelBtn').disabled = true;
-    $('cfgNote').textContent = '正在停下…';
+    $('srcStatus').textContent = '正在停下…';
     A.api('/api/job/cancel', {}).catch(function () {}).then(function () { waitProbe(probeId); });
   });
 
@@ -392,19 +404,19 @@
       // 取消了就当没抓过：清掉半截结果，别让人误以为这就是这个账户的全部仓库
       renderProbe(null);
       $('probeNote').textContent = '';
-      $('cfgNote').textContent = '已取消试抓，结果已清空（可以再点一次「试抓」）';
+      $('srcStatus').textContent = '已取消试抓，结果已清空（可以再点一次「试抓」）';
       return;
     }
-    $('cfgNote').textContent = job.status === 'done' ? '' : '探测' + (job.status === 'failed' ? '失败' : '结束') + '，看「运行」页日志';
+    $('srcStatus').textContent = job.status === 'done' ? '' : '探测' + (job.status === 'failed' ? '失败' : '结束') + '，看「运行」页日志';
     A.api('/api/probe').then(function (p) {
       if (probeCancelled) return;
       if (p && p.sig && p.sig !== sigOf(collect().source)) {
         renderProbe(null);
-        $('cfgNote').textContent = '拿到了结果，但和当前配置不一致（可能刚改过），再点一次「试抓」';
+        $('srcStatus').textContent = '拿到了结果，但和当前配置不一致（可能刚改过），再点一次「试抓」';
         return;
       }
       renderProbe(p);
-      $('probePanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (showTab) showTab('probe');
     });
   }
 
@@ -414,7 +426,7 @@
     A.api('/api/job?id=' + id + '&since=0').then(function (j) {
       if (j.status === 'running') { setTimeout(function () { waitProbe(id); }, 800); return; }
       endProbe(j);
-    }).catch(function (e) { setProbeBusy(false); $('cfgNote').textContent = '读取结果失败：' + e.message; });
+    }).catch(function (e) { setProbeBusy(false); $('srcStatus').textContent = '读取结果失败：' + e.message; });
   }
 
   $('probeRows').addEventListener('click', function (e) {
@@ -431,6 +443,8 @@
   $('fillReadme').addEventListener('click', function () {
     fillFromProbe(function (r) { return r.hasDocs || r.hasReadme; });
   });
+
+  showTab = A.tabs('sourceTabs', { fallback: 'source' });
 
   A.loadState().then(function (s) {
     fill(s.config);

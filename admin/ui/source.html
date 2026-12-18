@@ -16,102 +16,119 @@
   <section class="panel">
     <h2>数据源 <span class="hint">按账户抓，或者直接给仓库链接</span></h2>
 
-    <div class="seg" id="modeSeg">
-      <button data-mode="account">按账户</button>
-      <button data-mode="url">按仓库链接</button>
+    <div class="seg tabs" id="sourceTabs">
+      <button data-tab="source" class="is-on">来源</button>
+      <button data-tab="write">写入方式</button>
+      <button data-tab="probe">试抓结果<span class="tab-count" id="probeTabCount"></span></button>
     </div>
+    <p class="tab-status" id="srcStatus"></p>
 
-    <!-- 账户模式 -->
-    <div id="accountBox">
-      <div class="row">
-        <label>GitHub 账户
-          <input id="owner" placeholder="GitHub 账户名" autocomplete="off">
-        </label>
-        <label>最多抓几个
-          <input id="limit" type="number" min="1" max="500" value="50">
-        </label>
-        <label class="check"><input id="includeForks" type="checkbox"> 包含 fork</label>
+    <div class="tab-pane" data-pane="source">
+      <div class="seg seg-sm" id="modeSeg">
+        <button data-mode="account">按账户</button>
+        <button data-mode="url">按仓库链接</button>
       </div>
 
-      <div class="seg seg-sm" id="scopeSeg">
-        <button data-scope="list">指定清单</button>
-        <button data-scope="all">该账户全部仓库</button>
-      </div>
-
-      <div id="listBox" class="row row-col">
-        <label>仓库清单 <span class="hint" id="listHint">勾选要抓的，留空表示不抓</span></label>
-        <div class="actions pick-bar">
-          <button class="btn btn-ghost btn-mini" id="refreshList">刷新清单</button>
-          <button class="link" id="pickAll">全选</button>
-          <button class="link" id="pickNone">清空</button>
-          <button class="link" id="toList" hidden>转为指定清单</button>
-          <label class="check check-inline"><input id="showMeta" type="checkbox"> 显示详情</label>
-          <span class="muted" id="pickNote">还没拉过清单，点「刷新清单」按账户取一次</span>
+      <!-- 账户模式 -->
+      <div id="accountBox">
+        <div class="row">
+          <label>GitHub 账户
+            <input id="owner" placeholder="GitHub 账户名" autocomplete="off">
+          </label>
+          <label>最多抓几个
+            <input id="limit" type="number" min="1" max="500" value="50">
+          </label>
+          <label class="check"><input id="includeForks" type="checkbox"> 包含 fork</label>
         </div>
-        <div class="pick" id="repoPick" hidden></div>
 
-        <div class="picked">
-          <div class="picked-head">
-            <strong>待抓取清单</strong>
-            <span class="muted" id="pickedNote">0 个</span>
+        <div class="seg seg-sm" id="scopeSeg">
+          <button data-scope="list">指定清单</button>
+          <button data-scope="all">该账户全部仓库</button>
+        </div>
+
+        <div id="listBox" class="row row-col">
+          <label>仓库清单 <span class="hint" id="listHint">勾选要抓的，留空表示不抓</span></label>
+          <div class="actions pick-bar">
+            <button class="btn btn-ghost btn-mini" id="refreshList">刷新清单</button>
+            <button class="link" id="pickAll">全选</button>
+            <button class="link" id="pickNone">清空</button>
+            <button class="link" id="toList" hidden>转为指定清单</button>
+            <label class="check check-inline"><input id="showMeta" type="checkbox"> 显示详情</label>
+            <span class="muted" id="pickNote">还没拉过清单，点「刷新清单」按账户取一次</span>
           </div>
-          <div class="picked-list" id="pickedList"></div>
+          <div class="pick-split">
+            <div class="pick" id="repoPick" hidden></div>
+            <div class="pick-side">
+              <div class="picked">
+                <div class="picked-head">
+                  <strong>待抓取清单</strong>
+                  <span class="muted" id="pickedNote">0 个</span>
+                </div>
+                <div class="picked-list" id="pickedList"></div>
+              </div>
+              <details class="manual">
+                <summary>手动编辑清单</summary>
+                <textarea id="repos" rows="6" spellcheck="false"
+                  placeholder="一行一个仓库名；与上面的勾选同步"></textarea>
+              </details>
+            </div>
+          </div>
         </div>
-        <details class="manual">
-          <summary>手动编辑清单</summary>
-          <textarea id="repos" rows="6" spellcheck="false"
-            placeholder="一行一个仓库名；与上面的勾选同步"></textarea>
-        </details>
       </div>
-    </div>
 
-    <!-- 链接模式 -->
-    <div id="urlBox" hidden>
-      <div class="row row-col">
-        <label>仓库链接 <span class="hint">一行一个，可跨账户批量</span>
-          <textarea id="urls" rows="8" spellcheck="false"
-            placeholder="https://github.com/larkerdev/tools-clock
+      <!-- 链接模式 -->
+      <div id="urlBox" hidden>
+        <div class="row row-col">
+          <label>仓库链接 <span class="hint">一行一个，可跨账户批量</span>
+            <textarea id="urls" rows="8" spellcheck="false"
+              placeholder="https://github.com/larkerdev/tools-clock
 https://github.com/larkerdev/diandian-games
 owner/name 这种写法也认"></textarea>
-        </label>
+          </label>
+        </div>
+        <p class="hint">支持网页地址、owner/name、git@github.com:owner/name.git；重复的自动去掉。</p>
       </div>
-      <p class="hint">支持网页地址、owner/name、git@github.com:owner/name.git；重复的自动去掉。</p>
-    </div>
 
-    <div class="row">
-      <label class="check"><input id="archive" type="checkbox"> 同步时归档 docs 原文</label>
-    </div>
-
-    <div class="row row-col">
-      <label>写入方式 <span class="hint">抓回来的结果怎么写进 data/github.json</span></label>
-      <div class="seg seg-sm" id="mergeSeg">
-        <button data-merge="replace">覆盖</button>
-        <button data-merge="update">更新</button>
-        <button data-merge="append">追加</button>
+      <div class="actions">
+        <button class="btn" id="saveBtn">保存配置</button>
+        <button class="btn btn-ghost" id="probeBtn">试抓（只探测，不下载）</button>
+        <button class="btn btn-ghost" id="probeCancelBtn" hidden>取消试抓</button>
       </div>
-      <p class="hint" id="mergeHint"></p>
     </div>
 
-    <div class="actions">
-      <button class="btn" id="saveBtn">保存配置</button>
-      <button class="btn btn-ghost" id="probeBtn">试抓（只探测，不下载）</button>
-      <button class="btn btn-ghost" id="probeCancelBtn" hidden>取消试抓</button>
-      <span class="muted" id="cfgNote"></span>
-    </div>
-  </section>
+    <div class="tab-pane" data-pane="write" hidden>
+      <div class="row">
+        <label class="check"><input id="archive" type="checkbox"> 同步时归档 docs 原文</label>
+      </div>
 
-  <section class="panel" id="probePanel" hidden>
-    <h2>试抓结果 <span class="hint">按资料情况决定抓谁</span></h2>
-    <p class="hint" id="probeNote"></p>
-    <div class="actions" id="fillActions">
-      <button class="btn btn-ghost" id="fillAll">全部填入</button>
-      <button class="btn btn-ghost" id="fillDocs">只填有 docs 的</button>
-      <button class="btn btn-ghost" id="fillReadme">填有文档的（docs 或 README）</button>
+      <div class="row row-col">
+        <label>写入方式 <span class="hint">抓回来的结果怎么写进 data/github.json</span></label>
+        <div class="seg seg-sm" id="mergeSeg">
+          <button data-merge="replace">覆盖</button>
+          <button data-merge="update">更新</button>
+          <button data-merge="append">追加</button>
+        </div>
+        <p class="hint" id="mergeHint"></p>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="saveBtnWrite">保存写入方式</button>
+      </div>
     </div>
-    <table class="table" id="probeTable">
-      <thead><tr><th>仓库</th><th>docs/</th><th>README</th><th>最近提交</th><th>大小</th><th>说明</th><th></th></tr></thead>
-      <tbody id="probeRows"></tbody>
-    </table>
+
+    <div class="tab-pane" data-pane="probe" hidden id="probePanel">
+      <div class="actions" id="fillActions" hidden>
+        <button class="btn btn-ghost" id="fillAll">全部填入</button>
+        <button class="btn btn-ghost" id="fillDocs">只填有 docs 的</button>
+        <button class="btn btn-ghost" id="fillReadme">填有文档的（docs 或 README）</button>
+        <span class="muted">按资料情况决定抓谁</span>
+      </div>
+      <p class="hint" id="probeNote"></p>
+      <table class="table" id="probeTable" hidden>
+        <thead><tr><th>仓库</th><th>docs/</th><th>README</th><th>最近提交</th><th>大小</th><th>说明</th><th></th></tr></thead>
+        <tbody id="probeRows"></tbody>
+      </table>
+    </div>
   </section>
 </main>
 

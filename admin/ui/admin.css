@@ -77,6 +77,9 @@ textarea { resize: vertical; font-family: ui-monospace, "SF Mono", Menlo, monosp
 .tabs { margin: 2px 0 16px; width: fit-content; max-width: 100%; }
 .tabs button { padding: 7px 16px; font-size: 13.5px; }
 .tab-pane { animation: tabIn .18s ease-out; }
+.tab-count { color: var(--muted); font-size: 12px; }
+.tab-status { margin: -8px 0 12px; min-height: 18px; font-size: 12.5px; color: var(--ink-soft); }
+.tab-status:empty { display: none; }
 .tab-lead { margin: 0 0 12px; font-size: 13px; color: var(--ink-soft); }
 @keyframes tabIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 .seg-sm button { padding: 5px 12px; font-size: 13px; }
@@ -96,6 +99,9 @@ textarea { resize: vertical; font-family: ui-monospace, "SF Mono", Menlo, monosp
 .table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
 .table th, .table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .table th { font-weight: 600; color: var(--ink-soft); font-size: 12px; }
+.table th, .table td { white-space: nowrap; }
+.table td.muted { white-space: normal; min-width: 180px; }
+.table .btn { white-space: nowrap; }
 .yes { color: var(--green); }
 .no { color: var(--accent); }
 
@@ -108,7 +114,7 @@ textarea { resize: vertical; font-family: ui-monospace, "SF Mono", Menlo, monosp
 .log {
   margin: 0; background: #1e1b18; color: #e8e1d5; border-radius: 10px;
   padding: 14px 16px; font: 12.5px/1.65 ui-monospace, "SF Mono", Menlo, monospace;
-  max-height: 340px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+  max-height: 52vh; min-height: 300px; overflow: auto; white-space: pre-wrap; word-break: break-word;
 }
 
 [hidden] { display: none !important; }
@@ -217,7 +223,7 @@ textarea { resize: vertical; font-family: ui-monospace, "SF Mono", Menlo, monosp
 /* 指定清单：账户仓库勾选列表 */
 .pick-bar { margin: 2px 0 8px; gap: 10px; }
 .pick {
-  max-height: 320px; overflow: auto; border: 1px solid var(--line);
+  max-height: 260px; overflow: auto; border: 1px solid var(--line);
   border-radius: 8px; background: #fff; padding: 4px 0;
 }
 .pick label {
@@ -230,6 +236,12 @@ textarea { resize: vertical; font-family: ui-monospace, "SF Mono", Menlo, monosp
 .pick .n { font-weight: 600; }
 .pick .m { color: var(--muted); font-size: 12px; }
 .pick .d { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-split { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+.pick-split .pick { max-height: 260px; }
+.pick-side { display: flex; flex-direction: column; gap: 10px; }
+.pick-side .picked { margin-top: 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 10px 12px; max-height: 196px; overflow: auto; }
+.pick-side .manual { margin-top: 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 8px 12px; }
+@media (max-width: 1000px) { .pick-split { grid-template-columns: 1fr; } }
 .manual { margin-top: 8px; }
 .manual summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 .manual textarea { margin-top: 8px; }

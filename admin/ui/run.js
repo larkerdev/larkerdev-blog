@@ -3,6 +3,7 @@
   var A = window.Admin;
   var $ = function (id) { return document.getElementById(id); };
   var jobId = null, since = 0, timer = null;
+  var showTab = null;      // A.tabs 返回的切换函数
 
   function setState(s) {
     var el = $('jobState');
@@ -73,6 +74,7 @@
       since = 0;
       $('log').textContent = '';
       setState(d.job);
+      if (showTab) showTab('log');     // 跑起来就切到日志，别让人在「步骤」页干等
       poll();
     }).catch(function (e) {
       $('log').textContent = '启动失败：' + e.message;
@@ -139,10 +141,13 @@
     }).catch(function (e) { A.toast('保存失败：' + e.message); });
   });
 
+  showTab = A.tabs('runTabs', { fallback: 'steps' });
+
   A.loadState().then(function (s) {
     $('autoPush').checked = !!(s.config.build || {}).autoPush;
     if (s.job) {
       setState(s.job);
+      if (s.job.status === 'running' && showTab) showTab('log');
       if (s.job.status === 'running') {
         jobId = s.job.id;
         since = s.job.total;

@@ -22,6 +22,40 @@
     });
   }
 
+  // 通用 Tab：按钮 [data-tab] + 面板 .tab-pane[data-pane]，状态记在地址栏与本地
+  function initTabs(rootId, opts) {
+    opts = opts || {};
+    var root = document.getElementById(rootId);
+    if (!root) return function () {};
+    var key = 'tabs.' + rootId;
+    var panel = root.closest('.panel') || document;
+    var buttons = Array.prototype.slice.call(root.querySelectorAll('button[data-tab]'));
+    var panes = Array.prototype.slice.call(panel.querySelectorAll('.tab-pane[data-pane]'));
+    function show(name, silent) {
+      if (!buttons.some(function (b) { return b.dataset.tab === name; })) {
+        name = buttons.length ? buttons[0].dataset.tab : name;
+      }
+      buttons.forEach(function (b) {
+        var on = b.dataset.tab === name;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      panes.forEach(function (p) { p.hidden = p.dataset.pane !== name; });
+      try { localStorage.setItem(key, name); } catch (e) {}
+      if (!silent && location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+      if (opts.onChange) opts.onChange(name);
+      return name;
+    }
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('button[data-tab]');
+      if (b) show(b.dataset.tab);
+    });
+    var start = (location.hash || '').slice(1);
+    if (!start) { try { start = localStorage.getItem(key) || ''; } catch (e) {} }
+    show(start || opts.fallback || (buttons[0] && buttons[0].dataset.tab), true);
+    return show;
+  }
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -217,6 +251,7 @@
     toast: toast,
     confirm: confirmBox,
     loadState: loadState,
+    tabs: initTabs,
     saveConfig: saveConfig,
     state: function () { return cached; },
     page: currentPage,

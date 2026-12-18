@@ -15,66 +15,77 @@
 <main>
   <section class="panel">
     <h2>运行 <span class="hint">按顺序点，或者一键跑完 01→04</span></h2>
-    <div class="actions">
-      <button class="btn" data-act="pipeline">一键全流程</button>
-      <span class="muted" id="pipelineNote">同步 → 生成数据 → 构建 → 镜像 → 发布，任一步失败就停</span>
-    </div>
-    <div class="run-steps">
-      <div class="step">
-        <span class="step-no">01</span>
-        <div class="step-body">
-          <strong>同步仓库 <span class="step-when" data-step="sync"></span></strong>
-          <p class="hint">读 GitHub，克隆或更新到 .cache</p>
-          <button class="btn" data-act="sync">同步</button>
-          <button class="btn btn-ghost" data-act="sync-fresh">重新克隆</button>
-        </div>
-      </div>
-      <div class="step">
-        <span class="step-no">02</span>
-        <div class="step-body">
-          <strong>生成数据 <span class="step-when" data-step="data"></span></strong>
-          <p class="hint">读缓存与整理稿，写 data/*.json</p>
-          <button class="btn" data-act="data">生成</button>
-          <button class="btn btn-ghost" data-act="data-check">校验</button>
-        </div>
-      </div>
-      <div class="step">
-        <span class="step-no">03</span>
-        <div class="step-body">
-          <strong>构建与镜像 <span class="step-when" data-step="static"></span></strong>
-          <p class="hint">静态页面，再把 live/ 镜像到 spa/</p>
-          <button class="btn" data-act="static">构建静态版</button>
-          <button class="btn btn-ghost" data-act="mirror">镜像 spa</button>
-        </div>
-      </div>
-      <div class="step">
-        <span class="step-no">04</span>
-        <div class="step-body">
-          <strong>发布 <span class="step-when" data-step="publish"></span></strong>
-          <p class="hint">门禁通过后覆盖推送 main</p>
-          <button class="btn btn-ghost" data-act="publish-dry">预演</button>
-          <button class="btn btn-warn" data-act="publish">发布到 main</button>
-        </div>
-      </div>
+
+    <div class="seg tabs" id="runTabs">
+      <button data-tab="steps" class="is-on">步骤</button>
+      <button data-tab="log">日志</button>
+      <button data-tab="opt">发布选项</button>
     </div>
 
-    <div class="run-head">
-      <span id="jobState" class="state">空闲</span>
-      <button class="link" id="cancelBtn" hidden>取消任务</button>
-      <a class="link" id="logLink" href="#" target="_blank" hidden>下载日志</a>
-      <a class="link" href="/admin/">回概览看 diff</a>
+    <div class="tab-pane" data-pane="steps">
+      <div class="actions">
+        <button class="btn" data-act="pipeline">一键全流程</button>
+        <span class="muted" id="pipelineNote">同步 → 生成数据 → 构建 → 镜像 → 发布，任一步失败就停</span>
+      </div>
+      <div class="run-steps">
+        <div class="step">
+          <span class="step-no">01</span>
+          <div class="step-body">
+            <strong>同步仓库 <span class="step-when" data-step="sync"></span></strong>
+            <p class="hint">读 GitHub，克隆或更新到 .cache</p>
+            <button class="btn" data-act="sync">同步</button>
+            <button class="btn btn-ghost" data-act="sync-fresh">重新克隆</button>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-no">02</span>
+          <div class="step-body">
+            <strong>生成数据 <span class="step-when" data-step="data"></span></strong>
+            <p class="hint">读缓存与整理稿，写 data/*.json</p>
+            <button class="btn" data-act="data">生成</button>
+            <button class="btn btn-ghost" data-act="data-check">校验</button>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-no">03</span>
+          <div class="step-body">
+            <strong>构建与镜像 <span class="step-when" data-step="static"></span></strong>
+            <p class="hint">静态页面，再把 live/ 镜像到 spa/</p>
+            <button class="btn" data-act="static">构建静态版</button>
+            <button class="btn btn-ghost" data-act="mirror">镜像 spa</button>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-no">04</span>
+          <div class="step-body">
+            <strong>发布 <span class="step-when" data-step="publish"></span></strong>
+            <p class="hint">门禁通过后覆盖推送 main</p>
+            <button class="btn btn-ghost" data-act="publish-dry">预演</button>
+            <button class="btn btn-warn" data-act="publish">发布到 main</button>
+          </div>
+        </div>
+      </div>
+      <p class="hint">点任意按钮会自动切到「日志」看进度。</p>
     </div>
-    <pre class="log" id="log">（等待运行）</pre>
-  </section>
 
-  <section class="panel">
-    <h2>发布选项</h2>
-    <label class="check"><input id="autoPush" type="checkbox"> 发布时自动推送到远端</label>
-    <div class="actions">
-      <button class="btn btn-ghost" id="saveOpt">保存</button>
-      <span class="muted" id="optNote"></span>
+    <div class="tab-pane" data-pane="log" hidden>
+      <div class="run-head">
+        <span id="jobState" class="state">空闲</span>
+        <button class="link" id="cancelBtn" hidden>取消任务</button>
+        <a class="link" id="logLink" href="#" target="_blank" hidden>下载日志</a>
+        <a class="link" href="/admin/">回概览看 diff</a>
+      </div>
+      <pre class="log" id="log">（等待运行）</pre>
     </div>
-    <p class="hint">关掉时 publish 只做本地提交，什么时间推由你决定。</p>
+
+    <div class="tab-pane" data-pane="opt" hidden>
+      <label class="check"><input id="autoPush" type="checkbox"> 发布时自动推送到远端</label>
+      <div class="actions">
+        <button class="btn btn-ghost" id="saveOpt">保存</button>
+        <span class="muted" id="optNote"></span>
+      </div>
+      <p class="hint">关掉时 publish 只做本地提交，什么时间推由你决定。</p>
+    </div>
   </section>
 </main>
 

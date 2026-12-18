@@ -17,6 +17,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 import zipfile
@@ -201,6 +202,35 @@ def parse_spec(spec, default_owner=""):
     return (default_owner, s) if default_owner else None
 
 
+def list_names(owner, include_forks=False, limit=200):
+    """只要清单，不做 docs/README 检查：一次分页请求就够，用于「刷新清单」。"""
+    out, page = [], 1
+    while len(out) < limit:
+        batch = gh(f"https://api.github.com/users/{owner}/repos?per_page=100&page={page}"
+                   f"&sort=pushed&type=owner")
+        if not batch:
+            break
+        for r in batch:
+            if r.get("fork") and not include_forks:
+                continue
+            out.append({
+                "name": r["name"],
+                "full": f"{owner}/{r['name']}",
+                "fork": bool(r.get("fork")),
+                "archived": bool(r.get("archived")),
+                "size": r.get("size", 0),
+                "pushed": (r.get("pushed_at") or "")[:10],
+                "desc": r.get("description") or "",
+                "lang": r.get("language") or "",
+            })
+            if len(out) >= limit:
+                break
+        if len(batch) < 100:
+            break
+        page += 1
+    return out
+
+
 def probe_repos(specs, include_forks=False):
     """按仓库清单探测（不 clone）：支持跨账户。"""
     from concurrent.futures import ThreadPoolExecutor
@@ -321,6 +351,7 @@ def parse_args(argv):
         "archive": bool(src.get("archive")),
         "fresh": False,
         "probe": False,
+        "names": False,
         "repo": "",
     }
     i = 0
@@ -332,6 +363,8 @@ def parse_args(argv):
             opts["archive"] = True
         elif a == "--probe":
             opts["probe"] = True
+        elif a == "--names":
+            opts["names"] = True
         elif a == "--all":
             opts["mode"], opts["scope"] = "account", "all"
         elif a == "--list":
@@ -387,8 +420,21 @@ def probe_main(opts):
                   f, ensure_ascii=False, indent=1)
 
 
+def names_main(opts):
+    rows = list_names(opts["owner"], opts["include_forks"], max(opts["limit"], 200))
+    payload = {"owner": opts["owner"], "fetchedAt": time.strftime("%Y-%m-%d %H:%M"),
+               "repos": rows}
+    os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+    with open(os.path.join(ROOT, ".cache", "account.json"), "w") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=1)
+    print(f"{opts['owner']}：{len(rows)} 个仓库（不含 fork 时已过滤）")
+
+
 def main():
     opts = parse_args(sys.argv[1:])
+    if opts["names"]:
+        names_main(opts)
+        return
     if opts["probe"]:
         probe_main(opts)
         return

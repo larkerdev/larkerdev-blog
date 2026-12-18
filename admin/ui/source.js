@@ -5,6 +5,7 @@
   var mode = 'account';     // account | url
   var scope = 'list';       // account 模式下的范围：all | list
   var probe = null;
+  var accountRows = null;      // 「刷新清单」拉到的该账户仓库
 
   function paint() {
     Array.prototype.forEach.call($('modeSeg').children, function (b) {
@@ -29,6 +30,67 @@
     mode = src.mode === 'url' ? 'url' : 'account';
     scope = src.scope === 'all' ? 'all' : 'list';
     paint();
+    if (accountRows) syncPick();
+  }
+
+  function syncPick() {
+    var box = $('repoPick');
+    if (!accountRows || !accountRows.length) return;
+    var sel = lines('repos');
+    Array.prototype.forEach.call(box.querySelectorAll('input[type=checkbox]'), function (cb) {
+      cb.checked = sel.indexOf(cb.value) >= 0;
+    });
+    var n = box.querySelectorAll('input:checked').length;
+    $('pickNote').textContent = accountRows.length + ' 个仓库，已选 ' + n + ' 个' +
+      (box.dataset.fetchedAt ? ' · 取于 ' + box.dataset.fetchedAt : '');
+  }
+
+  function renderPick(payload) {
+    accountRows = (payload && payload.repos) || [];
+    var box = $('repoPick');
+    box.dataset.fetchedAt = (payload && payload.fetchedAt) || '';
+    if (!accountRows.length) {
+      box.hidden = true;
+      box.innerHTML = '';
+      $('pickNote').textContent = '还没拉过清单，点「刷新清单」按账户取一次';
+      return;
+    }
+    var sel = lines('repos');
+    box.innerHTML = accountRows.map(function (r) {
+      var on = sel.indexOf(r.name) >= 0 ? ' checked' : '';
+      var size = r.size >= 1024 ? (r.size / 1024).toFixed(1) + ' MB' : (r.size || 0) + ' KB';
+      return '<label><input type="checkbox" value="' + A.esc(r.name) + '"' + on + '>' +
+        '<span class="n">' + A.esc(r.name) + '</span>' +
+        '<span class="m">' + A.esc(r.pushed || '') + '</span>' +
+        '<span class="m">' + size + '</span>' +
+        (r.fork ? '<span class="m">fork</span>' : '') +
+        (r.desc ? '<span class="d">' + A.esc(r.desc) + '</span>' : '') +
+        '</label>';
+    }).join('');
+    box.hidden = false;
+    syncPick();
+  }
+
+  function refreshList() {
+    var owner = $('owner').value.trim();
+    if (!owner) { A.toast('先填 GitHub 账户'); return; }
+    var btn = $('refreshList');
+    btn.disabled = true;
+    $('pickNote').textContent = '正在拉 ' + owner + ' 的仓库清单…';
+    A.api('/api/account?owner=' + encodeURIComponent(owner) + '&refresh=1&forks=' +
+      ($('includeForks').checked ? 1 : 0) + '&limit=' + (parseInt($('limit').value, 10) || 50))
+      .then(function (d) {
+        if (d.error) { $('pickNote').textContent = d.error; return; }
+        // 保留已经勾好、且清单里仍存在的项
+        var keep = lines('repos').filter(function (n) {
+          return d.repos.some(function (r) { return r.name === n; });
+        });
+        $('repos').value = keep.join('\n');
+        renderPick(d);
+        A.toast('已拉取 ' + d.repos.length + ' 个仓库，已保留原先勾选的 ' + keep.length + ' 个');
+      })
+      .catch(function (e) { $('pickNote').textContent = '拉取失败：' + e.message; })
+      .then(function () { btn.disabled = false; });
   }
 
   function lines(id) {
@@ -113,6 +175,32 @@
     paint();
   });
 
+  $('refreshList').addEventListener('click', refreshList);
+  $('repoPick').addEventListener('change', function () {
+    var names = [];
+    Array.prototype.forEach.call($('repoPick').querySelectorAll('input:checked'), function (cb) {
+      names.push(cb.value);
+    });
+    // 清单里没有、但手动加过（比如还没刷新的旧项）继续保留
+    var extra = lines('repos').filter(function (n) {
+      return !accountRows.some(function (r) { return r.name === n; }) && names.indexOf(n) < 0;
+    });
+    $('repos').value = names.concat(extra).join('\n');
+    syncPick();
+  });
+  $('pickAll').addEventListener('click', function () {
+    if (!accountRows) { A.toast('先点「刷新清单」'); return; }
+    $('repos').value = accountRows.map(function (r) { return r.name; }).join('\n');
+    syncPick();
+  });
+  $('pickNone').addEventListener('click', function () {
+    $('repos').value = '';
+    syncPick();
+  });
+  $('owner').addEventListener('change', function () {
+    $('pickNote').textContent = '账户改了，点「刷新清单」重新取这个账户的仓库';
+  });
+
   $('saveBtn').addEventListener('click', function () { save(false); });
   $('probeBtn').addEventListener('click', function () {
     $('cfgNote').textContent = '探测中…';
@@ -149,5 +237,12 @@
   A.loadState().then(function (s) {
     fill(s.config);
     renderProbe(s.probe);
+    var owner = $('owner').value.trim();
+    if (owner) {
+      // 有缓存就直接显示，不额外消耗 API
+      A.api('/api/account?owner=' + encodeURIComponent(owner))
+        .then(function (d) { if (!d.error) renderPick(d); })
+        .catch(function () {});
+    }
   });
 })();

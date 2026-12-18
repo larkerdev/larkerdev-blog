@@ -203,3 +203,22 @@ textarea { resize: vertical; font-family: ui-monospace, "SF Mono", Menlo, monosp
   font-size: 13px; line-height: 1.7;
 }
 .offline code { background: #fff; border: 1px solid #edd7b8; border-radius: 4px; padding: 1px 4px; }
+
+/* 指定清单：账户仓库勾选列表 */
+.pick-bar { margin: 2px 0 8px; gap: 10px; }
+.pick {
+  max-height: 320px; overflow: auto; border: 1px solid var(--line);
+  border-radius: 8px; background: #fff; padding: 4px 0;
+}
+.pick label {
+  display: flex; align-items: baseline; gap: 8px; padding: 7px 12px;
+  border-bottom: 1px solid #f2efe9; font-size: 13px; cursor: pointer;
+}
+.pick label:last-child { border-bottom: 0; }
+.pick label:hover { background: #fbf8f4; }
+.pick .n { font-weight: 600; }
+.pick .m { color: var(--muted); font-size: 12px; }
+.pick .d { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.manual { margin-top: 8px; }
+.manual summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.manual textarea { margin-top: 8px; }

@@ -210,6 +210,38 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/state":
             self.send_json(state())
             return
+        if path == "/api/account":
+            # 拉某账户的仓库清单：只查列表（1 次分页请求），不做 docs/README 检查
+            owner = (q.get("owner") or [""])[0].strip()
+            if not owner:
+                self.send_json({"error": "缺少 owner"}, 400)
+                return
+            refresh = (q.get("refresh") or ["0"])[0] == "1"
+            forks = (q.get("forks") or ["0"])[0] == "1"
+            limit = int((q.get("limit") or ["200"])[0] or 200)
+            cached_path = os.path.join(ROOT, ".cache", "account.json")
+            if not refresh and os.path.exists(cached_path):
+                try:
+                    cached = json.load(open(cached_path, encoding="utf-8"))
+                    if cached.get("owner") == owner:
+                        cached["cached"] = True
+                        self.send_json(cached)
+                        return
+                except ValueError:
+                    pass
+            cmd = [sys.executable, os.path.join(ROOT, "scripts", "sync_github.py"),
+                   "--names", "--owner", owner, "--limit", str(max(limit, 200))]
+            if forks:
+                cmd.append("--include-forks")
+            r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=40)
+            if r.returncode != 0 or not os.path.exists(cached_path):
+                tail = (r.stderr or r.stdout or "").strip().splitlines()[-3:]
+                self.send_json({"error": "拉取清单失败：" + " / ".join(tail)}, 502)
+                return
+            data = json.load(open(cached_path, encoding="utf-8"))
+            data["cached"] = False
+            self.send_json(data)
+            return
         if path == "/api/probe":
             p = os.path.join(ROOT, ".cache", "probe.json")
             if os.path.exists(p):

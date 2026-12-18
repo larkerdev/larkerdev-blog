@@ -60,5 +60,42 @@ window.Blog = (function () {
     return new URLSearchParams(location.search).get(name) || '';
   }
 
-  return { STATUS: STATUS, STATUS_NAME: STATUS_NAME, esc: esc, badge: badge, label: label, getJSON: getJSON, fail: fail, loading: loading, param: param };
+  // 站点身份：骨架里只留 data-site / data-site-href / data-site-title 标记，
+  // 品牌名、后缀、方章字、GitHub 链接、页面标题一律按 data/site.json 填，
+  // 换账户或换站名只改配置，不动 live/ 里的 HTML。
+  var siteCache = null;
+  function site() {
+    if (!siteCache) {
+      siteCache = getJSON('../data/site.json').catch(function () { return {}; });
+    }
+    return siteCache;
+  }
+
+  function fillSite() {
+    return site().then(function (s) {
+      if (!s) return s;
+      document.querySelectorAll('[data-site]').forEach(function (el) {
+        var v = s[el.getAttribute('data-site')];
+        if (v) el.textContent = v;
+      });
+      document.querySelectorAll('[data-site-href]').forEach(function (el) {
+        var v = s[el.getAttribute('data-site-href')];
+        if (v) el.setAttribute('href', v);
+      });
+      var t = document.querySelector('title');
+      if (t && t.dataset && t.dataset.siteTitle && s.title) {
+        t.textContent = t.dataset.siteTitle.replace('%s', s.title);
+      }
+      return s;
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { fillSite(); });
+  } else {
+    fillSite();
+  }
+
+  return { STATUS: STATUS, STATUS_NAME: STATUS_NAME, esc: esc, badge: badge, label: label,
+    getJSON: getJSON, fail: fail, loading: loading, param: param, site: site, fillSite: fillSite };
 })();

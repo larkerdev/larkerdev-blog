@@ -1,16 +1,8 @@
-// 运行时关于页：统计数字与资料状态表来自 data/projects.json
+// 运行时关于页：标题与正文来自 data/about.json，统计数字与状态表来自 data/projects.json
 (function () {
   var B = window.Blog;
   var table = document.getElementById('statusTable');
   var order = { full: 0, partial: 1, missing: 2 };
-
-  function fillStats(s) {
-    document.getElementById('sProjects').textContent = s.projects || 0;
-    document.getElementById('sFull').textContent = s.full || 0;
-    document.getElementById('sPartial').textContent = s.partial || 0;
-    document.getElementById('sMissing').textContent = s.missing || 0;
-    document.getElementById('sCommits').textContent = s.commits || 0;
-  }
 
   function fillTable(projects) {
     var rows = projects.slice().sort(function (a, b) {
@@ -25,9 +17,35 @@
     document.getElementById('tableLoading').hidden = true;
   }
 
-  B.getJSON('../data/projects.json').then(function (d) {
-    fillStats(d.stats || {});
-    fillTable(d.projects || []);
+  function tokens(about, stats, site) {
+    var src = site || {};
+    var label = src.mode === 'url'
+      ? (src.ownerLabel || '指定的仓库')
+      : ('账户 ' + (src.owner || src.brand || '') + ' 下的仓库');
+    return function (text) {
+      return String(text || '')
+        .replace(/\{\{source\}\}/g, label)
+        .replace(/\{\{stats\.(\w+)\}\}/g, function (m, k) { return stats[k] == null ? '—' : stats[k]; });
+    };
+  }
+
+  Promise.all([
+    B.getJSON('../data/about.json').catch(function () { return null; }),
+    B.getJSON('../data/projects.json'),
+    B.getJSON('../data/site.json').catch(function () { return null; })
+  ]).then(function (res) {
+    var about = res[0], listing = res[1], site = res[2];
+    var stats = listing.stats || {};
+    var fill = tokens(about || {}, stats, site);
+    if (about) {
+      document.getElementById('aboutTitle').textContent = fill(about.title || '关于');
+      document.getElementById('aboutLead').textContent = fill(about.lead || '');
+      document.getElementById('aboutProse').innerHTML = fill(about.html || '');
+      if (site && site.title) document.title = '关于 · ' + site.title + '（实时版）';
+    } else {
+      document.getElementById('proseLoading').textContent = '正文没读出来。';
+    }
+    fillTable(listing.projects || []);
   }).catch(function () {
     document.getElementById('tableLoading').hidden = true;
     B.fail(document.getElementById('errorBox'), '数据没读出来', 'load');

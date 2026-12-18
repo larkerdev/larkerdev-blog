@@ -31,15 +31,15 @@
     <h2>为什么做</h2>
     <p>项目多了以后，仓库列表只能回答「有哪些」，回答不了「当时为什么这么设计」。而恰恰是后一件事，在半年后重看时最有用——踩过的坑、否掉的方案、临时妥协的地方，都藏在提交记录和零散文档里，翻一次要半小时。</p>
     <p>所以把两件事合到一个站点：<strong>项目列表从 GitHub 自动同步</strong>，<strong>创作过程从各项目自己的 docs 整理</strong>。缺文档的项目也照实写「缺记录」，而不是替它编一段过程。</p>
-
+    
     <h2>数据从哪儿来</h2>
     <ul>
-      <li><strong>仓库事实</strong>：<code>scripts/sync_github.py</code> 克隆 <code>larkerdev</code> 下的仓库，读 <code>git log</code> 与文件树，得到提交数、首末提交、文件数、docs 清单、自定义域名。</li>
+      <li><strong>仓库事实</strong>：<code>scripts/sync_github.py</code> 克隆 <code>1</code> 个指定仓库，读 <code>git log</code> 与文件树，得到提交数、首末提交、文件数、docs 清单、自定义域名。</li>
       <li><strong>创作过程</strong>：人工整理自各仓库 <code>docs/</code>，写成 <code>docs/projects/&lt;id&gt;.md</code>。</li>
       <li><strong>数据文件</strong>：<code>scripts/build_data.py</code> 合成 <code>data/meta.json</code>、<code>data/projects.json</code> 和每个项目一份的 <code>data/projects/&lt;id&gt;.json</code>。</li>
       <li><strong>两个版本</strong>：根目录是构建时渲染的静态页面，<code>live/</code> 是浏览器读 JSON 的实时版，两者数据同源。</li>
     </ul>
-
+    
     <h2>资料完整度</h2>
     <p>三个状态，如实标注，不做美化：</p>
     <ul>
@@ -47,12 +47,12 @@
       <li><strong>有文档</strong>：有 README 或设计文档，但没有过程记录。</li>
       <li><strong>缺记录</strong>：没有 docs，也没有 README，过程只能从提交历史反推。</li>
     </ul>
-    <p>目前 17 个项目中，5 个缺记录、6 个只有文档。完整清单见仓库 <code>docs/资料完整度清单.md</code>。</p>
-
+    <p>目前 17 个项目中，5 个缺记录、6 个只有文档、6 个记录完整，累计 256 次提交。完整清单见仓库 <code>docs/资料完整度清单.md</code>。</p>
+    
     <h2>怎么更新</h2>
     <pre class="code">python3 scripts/sync_github.py --archive   # 拉仓库事实 + 归档 docs
-python3 scripts/build_data.py             # 合成数据 JSON（不碰页面）
-python3 scripts/build_static.py           # 仅当要刷新静态版时才跑</pre>
+    python3 scripts/build_data.py             # 合成数据 JSON（不碰页面）
+    python3 scripts/build_static.py           # 仅当要刷新静态版时才跑</pre>
     <p>只改某个项目的创作记录时：改 <code>docs/projects/&lt;id&gt;.md</code> → 跑 <code>build_data.py</code> → 推送，实时版立刻生效；静态版再跑一次 <code>build_static.py</code>。</p>
   </div>
 

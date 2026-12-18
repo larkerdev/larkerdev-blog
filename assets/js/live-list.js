@@ -9,6 +9,27 @@
   var loading = document.getElementById('loading');
   var note = document.getElementById('filterNote');
 
+  // 首屏三行来自 data/site.json，骨架里只留占位
+  function fillHero() {
+    B.getJSON('../data/site.json').then(function (site) {
+      var eb = document.querySelector('[data-cfg="hero.eyebrow"]');
+      var h1 = document.querySelector('[data-cfg="hero.title"]');
+      var lead = document.querySelector('[data-cfg="hero.lead"]');
+      if (eb && site.eyebrow) eb.textContent = site.eyebrow;
+      if (h1 && site.heroTitle) {
+        h1.innerHTML = site.heroTitle.split('\n').filter(function (x) { return x.trim(); })
+          .map(function (x) { return B.esc(x.trim()); }).join('<br>');
+      }
+      if (lead && site.heroLead) {
+        var link = '<a href="' + B.esc(site.repo || '#') + '" target="_blank" rel="noopener">' + B.esc(site.brand || '') + '</a>';
+        lead.innerHTML = B.esc(site.heroLead).replace(/\{brand\}/g, link);
+      }
+      if (site.title) document.title = site.title + ' · 实时版';
+    }).catch(function () {});
+  }
+
+  fillHero();
+
   function renderStats(meta) {
     var s = meta.stats || {};
     var items = [

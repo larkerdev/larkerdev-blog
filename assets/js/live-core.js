@@ -21,6 +21,12 @@ window.Blog = (function () {
     return (STATUS[status] || STATUS.missing).label;
   }
 
+  var STATUS_NAME = {
+    full: STATUS.full.label,
+    partial: STATUS.partial.label,
+    missing: STATUS.missing.label
+  };
+
   function getJSON(url) {
     return fetch(url, { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error(url + ' → HTTP ' + r.status);
@@ -54,5 +60,5 @@ window.Blog = (function () {
     return new URLSearchParams(location.search).get(name) || '';
   }
 
-  return { STATUS: STATUS, esc: esc, badge: badge, label: label, getJSON: getJSON, fail: fail, loading: loading, param: param };
+  return { STATUS: STATUS, STATUS_NAME: STATUS_NAME, esc: esc, badge: badge, label: label, getJSON: getJSON, fail: fail, loading: loading, param: param };
 })();

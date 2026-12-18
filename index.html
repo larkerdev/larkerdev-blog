@@ -37,10 +37,13 @@
 
   <section class="toolbar">
     <div class="chips"><button class="chip is-on" data-cat="全部">全部</button><button class="chip" data-cat="信息聚合">信息聚合</button><button class="chip" data-cat="教育成长">教育成长</button><button class="chip" data-cat="家庭生活">家庭生活</button><button class="chip" data-cat="班级工具">班级工具</button><button class="chip" data-cat="效率工具">效率工具</button><button class="chip" data-cat="内容站点">内容站点</button><button class="chip" data-cat="设计与实验">设计与实验</button><button class="chip" data-cat="站点与归档">站点与归档</button></div>
-    <label class="search">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><path d="M13.5 13.5 18 18"></path></svg>
-      <input id="q" type="search" placeholder="搜索项目、技术栈" autocomplete="off">
-    </label>
+    <div class="toolbar-end">
+      <div class="view-switch" id="viewSwitch" role="tablist" aria-label="展示方式"></div>
+      <label class="search">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><path d="M13.5 13.5 18 18"></path></svg>
+        <input id="q" type="search" placeholder="搜索项目、技术栈" autocomplete="off">
+      </label>
+    </div>
   </section>
 
   <p class="filter-note" id="filterNote" hidden></p>
@@ -286,11 +289,13 @@
   </section>
   <p class="empty" id="empty" hidden>没有匹配的项目，换个关键词试试。</p>
 </main>
+<script type="application/json" id="siteData">{"projects":[{"id":"tools-resource-collect","name":"集页","tagline":"37 小时，从一条视频到一个能自己更新的内容站","category":"信息聚合","stack":["Python 采集","静态站","GitHub Actions"],"commits":130,"first":"2026-11-25","last":"2026-12-17","docStatus":"full","contentKind":"story"},{"id":"xiaozhao2027","name":"2027 届校招信息站","tagline":"把散在各处的计算机类校招信息，收成一张能每天刷新的表","category":"信息聚合","stack":["HTML","CSS","原生 JS"],"commits":28,"first":"2026-12-04","last":"2026-12-17","docStatus":"missing","contentKind":"story"},{"id":"diandian-games","name":"点点的游戏和学习","tagline":"9 个打开即用的网页小项目，一个稳定的总入口","category":"教育成长","stack":["HTML","CSS","原生 JS"],"commits":9,"first":"2026-12-16","last":"2026-12-17","docStatus":"full","contentKind":"story"},{"id":"tools-clock","name":"全屏时钟","tagline":"手机平板放桌上，一屏只看时间","category":"效率工具","stack":["单文件 HTML","原生 JS","Canvas 音频"],"commits":5,"first":"2026-12-17","last":"2026-12-17","docStatus":"full","contentKind":"story"},{"id":"baby-food-calendar","name":"辅食日历","tagline":"输入生日，按天告诉你今天吃什么、什么时候睡","category":"家庭生活","stack":["单文件 HTML","原生 JS","localStorage"],"commits":12,"first":"2026-12-16","last":"2026-12-16","docStatus":"full","contentKind":"story"},{"id":"tools-banpei","name":"班配","tagline":"班级搭配助手，从版式到字都能自己改","category":"班级工具","stack":["单文件 HTML","原生 JS"],"commits":16,"first":"2026-12-10","last":"2026-12-10","docStatus":"partial","contentKind":"story"},{"id":"poetry-of-china","name":"古诗站","tagline":"以《全唐诗》级数据打底，做成能读、能查、能听的静态站","category":"内容站点","stack":["Astro 静态站点","数据构建"],"commits":14,"first":"2026-11-20","last":"2026-12-05","docStatus":"partial","contentKind":"story"},{"id":"poetry-of-china-preview","name":"古诗站 · 草稿预览","tagline":"定稿之前先看一眼，正式站只发确认过的版本","category":"内容站点","stack":["Astro 构建产物"],"commits":4,"first":"2026-12-05","last":"2026-12-05","docStatus":"missing","contentKind":"story"},{"id":"K12Ace","name":"K12Ace 中小学赛事","tagline":"小程序手感的竞赛信息站，数据与样式彻底分开","category":"教育成长","stack":["HTML","CSS","原生 JS"],"commits":5,"first":"2026-12-04","last":"2026-12-04","docStatus":"partial","contentKind":"story"},{"id":"gongwuyuan2027","name":"公务员招考信息","tagline":"340 条招考信息，一个能按地区、单位、时间筛的静态站","category":"信息聚合","stack":["HTML","CSS","原生 JS"],"commits":3,"first":"2026-12-04","last":"2026-12-04","docStatus":"missing","contentKind":"story"},{"id":"k12-family-study-nav","name":"起步线 K12","tagline":"8 个页面，把「孩子学什么」拆成能照着做的清单","category":"教育成长","stack":["HTML","CSS","原生 JS"],"commits":4,"first":"2026-11-24","last":"2026-11-24","docStatus":"full","contentKind":"story"},{"id":"tools-class-star","name":"班级之星打印工具","tagline":"A4 横向双人版式，填完就能打印","category":"班级工具","stack":["单文件 HTML","原生 JS","localStorage"],"commits":8,"first":"2026-11-23","last":"2026-11-23","docStatus":"full","contentKind":"story"},{"id":"design.ai-web","name":"AI 生成网页设计系统","tagline":"说一句话，出布局、颜色、字体，再导出成代码","category":"设计与实验","stack":["Vue","纯前端","AI 接口"],"commits":4,"first":"2026-11-20","last":"2026-11-20","docStatus":"partial","contentKind":"story"},{"id":"design.qifuyizhan","name":"企服驿站","tagline":"企业全流程服务网站，内容全在 JSON 里","category":"设计与实验","stack":["静态 HTML","JSON 数据层"],"commits":3,"first":"2026-11-20","last":"2026-11-20","docStatus":"partial","contentKind":"story"},{"id":"art-class-wall","name":"小小美术馆","tagline":"美术班的作品墙，每幅画都有自己的位置","category":"教育成长","stack":["HTML","CSS","原生 JS"],"commits":3,"first":"2026-11-19","last":"2026-11-19","docStatus":"missing","contentKind":"story"},{"id":"demo_sjz2025","name":"干细胞学院网站 Demo","tagline":"一个科普机构的整站 Demo，含三套风格试验","category":"设计与实验","stack":["HTML","CSS","原生 JS"],"commits":3,"first":"2026-11-19","last":"2026-11-19","docStatus":"partial","contentKind":"story"},{"id":"larkerdev.github.io","name":"早期演示站","tagline":"2024 年的第一块自留地，登录页与 SMES 的试验场","category":"站点与归档","stack":["HTML","CSS","原生 JS"],"commits":5,"first":"2024-09-08","last":"2024-09-18","docStatus":"missing","contentKind":"story"}]}</script>
+<script src="assets/js/views.js"></script>
 <script src="assets/js/site.js"></script>
 <footer class="site-foot">
   <p>收录 17 个项目 · 资料与原文归档在仓库 <code>docs/</code> 目录</p>
   <p class="muted">数据来自 GitHub 2026-12-17 22:57 自动同步，创作过程整理自各项目 docs。</p>
-  <p class="muted">这是构建时渲染的静态版本，卡片已经写进 HTML · <a href="live/index.html">看实时版</a></p>
+  <p class="muted">这是构建时渲染的静态版本，卡片已经写进 HTML；开 JS 可切换卡片 / 列表 / 时间轴 · <a href="live/index.html">看实时版</a></p>
 </footer>
 </body>
 </html>

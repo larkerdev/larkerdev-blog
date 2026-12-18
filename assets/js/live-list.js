@@ -1,4 +1,4 @@
-// 运行时列表页：data/projects.json → 统计、分类、卡片、筛选
+// 运行时列表页：data/projects.json → 统计、分类，再交给 BlogViews 渲染三种展示方式
 (function () {
   var B = window.Blog;
   var grid = document.getElementById('grid');
@@ -8,7 +8,6 @@
   var empty = document.getElementById('empty');
   var loading = document.getElementById('loading');
   var note = document.getElementById('filterNote');
-  var data = null, cat = '全部', status = '';
 
   function renderStats(meta) {
     var s = meta.stats || {};
@@ -30,73 +29,23 @@
     chipsBox.innerHTML = cats.map(function (c, i) {
       return '<button class="chip' + (i === 0 ? ' is-on' : '') + '" data-cat="' + B.esc(c) + '">' + B.esc(c) + '</button>';
     }).join('');
-    Array.prototype.forEach.call(chipsBox.querySelectorAll('.chip'), function (c) {
-      c.addEventListener('click', function () {
-        Array.prototype.forEach.call(chipsBox.querySelectorAll('.chip'), function (x) { x.classList.remove('is-on'); });
-        c.classList.add('is-on');
-        cat = c.dataset.cat;
-        apply();
-      });
-    });
-  }
-
-  function card(p, idx) {
-    var tags = (p.stack || []).map(function (t) { return '<span>' + B.esc(t) + '</span>'; }).join('');
-    var key = ((p.name || '') + (p.tagline || '') + p.id + (p.stack || []).join(' ')).toLowerCase();
-    return '<a class="card" href="project.html?id=' + encodeURIComponent(p.id) + '"' +
-      ' data-cat="' + B.esc(p.category) + '" data-status="' + B.esc(p.docStatus) + '"' +
-      ' data-key="' + B.esc(key) + '">' +
-      '<div class="card-top"><span class="card-no">' + String(idx + 1).padStart(2, '0') + '</span>' + B.badge(p.docStatus) + '</div>' +
-      '<h3>' + B.esc(p.name) + '</h3>' +
-      '<p class="card-tag">' + B.esc(p.tagline) + '</p>' +
-      '<div class="card-tags">' + tags + '</div>' +
-      '<div class="card-meta"><span>' + B.esc(p.category) + '</span>' +
-      '<span>' + (p.commits || 0) + ' 次提交</span>' +
-      '<span>更新 ' + B.esc(p.last || '—') + '</span></div></a>';
-  }
-
-  function apply() {
-    if (!data) return;
-    var kw = (input && input.value || '').trim().toLowerCase();
-    var shown = 0;
-    Array.prototype.forEach.call(grid.querySelectorAll('.card'), function (el) {
-      var okCat = cat === '全部' || el.dataset.cat === cat;
-      var okStatus = !status || el.dataset.status === status;
-      var okKw = !kw || (el.dataset.key || '').indexOf(kw) > -1;
-      var ok = okCat && okStatus && okKw;
-      el.hidden = !ok;
-      if (ok) shown++;
-    });
-    empty.hidden = shown > 0;
-    if (status) {
-      note.hidden = false;
-      note.innerHTML = '只看「' + B.label(status) + '」的项目 · <a href="#" id="clearFilter">显示全部</a>';
-      document.getElementById('clearFilter').onclick = function (e) {
-        e.preventDefault();
-        status = '';
-        history.replaceState(null, '', location.pathname + location.search);
-        apply();
-      };
-    } else {
-      note.hidden = true;
-    }
   }
 
   function boot(payload) {
-    data = payload.projects || [];
     loading.hidden = true;
     renderStats(payload);
     renderChips(payload.categories || ['全部']);
-    grid.innerHTML = data.map(card).join('');
-    var hash = (location.hash || '').replace('#', '');
-    if (B.STATUS[hash]) status = hash;
-    apply();
+    window.BlogViews.init({
+      projects: payload.projects || [],
+      grid: grid,
+      switchBox: document.getElementById('viewSwitch'),
+      input: input,
+      empty: empty,
+      note: note,
+      statusNames: B.STATUS_NAME,
+      hrefFor: function (p) { return 'project.html?id=' + encodeURIComponent(p.id); }
+    });
   }
-
-  input.addEventListener('input', apply);
-  input.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { input.value = ''; apply(); }
-  });
 
   B.loading(loading);
   B.getJSON('../data/projects.json').then(boot).catch(function () {

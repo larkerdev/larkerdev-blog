@@ -31,6 +31,7 @@
     scope = src.scope === 'all' ? 'all' : 'list';
     paint();
     if (accountRows) syncPick();
+    renderPicked();
   }
 
   function syncPick() {
@@ -61,14 +62,24 @@
       var size = r.size >= 1024 ? (r.size / 1024).toFixed(1) + ' MB' : (r.size || 0) + ' KB';
       return '<label><input type="checkbox" value="' + A.esc(r.name) + '"' + on + '>' +
         '<span class="n">' + A.esc(r.name) + '</span>' +
-        '<span class="m">' + A.esc(r.pushed || '') + '</span>' +
-        '<span class="m">' + size + '</span>' +
-        (r.fork ? '<span class="m">fork</span>' : '') +
+        '<span class="meta"><span>' + A.esc(r.pushed || '') + '</span><span>' + size + '</span>' +
+        (r.fork ? '<span>fork</span>' : '') +
         (r.desc ? '<span class="d">' + A.esc(r.desc) + '</span>' : '') +
-        '</label>';
+        '</span></label>';
     }).join('');
     box.hidden = false;
     syncPick();
+  }
+
+  function renderPicked() {
+    var box = $('pickedList');
+    if (!box) return;
+    var sel = lines('repos');
+    box.innerHTML = sel.map(function (n) {
+      return '<span class="chip">' + A.esc(n) +
+        '<button type="button" data-drop="' + A.esc(n) + '" title="从待抓取清单移除">×</button></span>';
+    }).join('');
+    $('pickedNote').textContent = sel.length + ' 个';
   }
 
   function refreshList() {
@@ -175,6 +186,8 @@
       $('repos').value = hit.map(function (r) { return r.name; }).join('\n');
       if (probe.owner) $('owner').value = probe.owner;
     }
+    syncPick();
+    renderPicked();
     A.toast('已填入 ' + hit.length + ' 个仓库，记得保存');
   }
 
@@ -203,15 +216,32 @@
     });
     $('repos').value = names.concat(extra).join('\n');
     syncPick();
+    renderPicked();
   });
   $('pickAll').addEventListener('click', function () {
     if (!accountRows) { A.toast('先点「刷新清单」'); return; }
     $('repos').value = accountRows.map(function (r) { return r.name; }).join('\n');
     syncPick();
+    renderPicked();
   });
   $('pickNone').addEventListener('click', function () {
     $('repos').value = '';
     syncPick();
+    renderPicked();
+  });
+  $('showMeta').addEventListener('change', function () {
+    $('repoPick').classList.toggle('show-meta', $('showMeta').checked);
+  });
+  $('pickedList').addEventListener('click', function (e) {
+    var name = e.target.getAttribute && e.target.getAttribute('data-drop');
+    if (!name) return;
+    $('repos').value = lines('repos').filter(function (n) { return n !== name; }).join('\n');
+    syncPick();
+    renderPicked();
+  });
+  $('repos').addEventListener('input', function () {
+    syncPick();
+    renderPicked();
   });
   $('owner').addEventListener('change', function () {
     $('pickNote').textContent = '账户改了，点「刷新清单」重新取这个账户的仓库';

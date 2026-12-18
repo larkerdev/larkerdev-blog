@@ -44,9 +44,18 @@
           <button class="btn btn-ghost btn-mini" id="refreshList">刷新清单</button>
           <button class="link" id="pickAll">全选</button>
           <button class="link" id="pickNone">清空</button>
+          <label class="check check-inline"><input id="showMeta" type="checkbox"> 显示详情</label>
           <span class="muted" id="pickNote">还没拉过清单，点「刷新清单」按账户取一次</span>
         </div>
         <div class="pick" id="repoPick" hidden></div>
+
+        <div class="picked">
+          <div class="picked-head">
+            <strong>待抓取清单</strong>
+            <span class="muted" id="pickedNote">0 个</span>
+          </div>
+          <div class="picked-list" id="pickedList"></div>
+        </div>
         <details class="manual">
           <summary>手动编辑清单</summary>
           <textarea id="repos" rows="6" spellcheck="false"

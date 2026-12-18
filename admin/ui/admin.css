@@ -211,7 +211,8 @@ textarea { resize: vertical; font-family: ui-monospace, "SF Mono", Menlo, monosp
   border-radius: 8px; background: #fff; padding: 4px 0;
 }
 .pick label {
-  display: flex; align-items: baseline; gap: 8px; padding: 7px 12px;
+  display: flex; flex-direction: row; align-items: center; flex: 0 0 auto;
+  gap: 8px; padding: 7px 12px; margin: 0;
   border-bottom: 1px solid #f2efe9; font-size: 13px; cursor: pointer;
 }
 .pick label:last-child { border-bottom: 0; }
@@ -222,3 +223,28 @@ textarea { resize: vertical; font-family: ui-monospace, "SF Mono", Menlo, monosp
 .manual { margin-top: 8px; }
 .manual summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 .manual textarea { margin-top: 8px; }
+
+/* 清单：一行一个仓库名，详情默认折叠 */
+.pick label .n { flex: 0 0 auto; }
+.pick .meta { display: none; gap: 10px; color: var(--muted); font-size: 12px; }
+.pick.show-meta .meta { display: inline-flex; }
+.pick .d { max-width: 46ch; }
+.check-inline { font-size: 13px; color: var(--muted); }
+
+/* 待抓取清单 */
+.picked { margin-top: 12px; }
+.picked-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; font-size: 13px; }
+.picked-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.picked-list:empty::after {
+  content: "还没勾选仓库"; color: var(--muted); font-size: 12px;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #fff; border: 1px solid var(--line); border-radius: 999px;
+  padding: 3px 6px 3px 10px; font-size: 12.5px;
+}
+.chip button {
+  border: 0; background: transparent; color: var(--muted); cursor: pointer;
+  font-size: 14px; line-height: 1; padding: 0 2px;
+}
+.chip button:hover { color: var(--accent, #8c2f27); }

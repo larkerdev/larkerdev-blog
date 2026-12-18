@@ -74,6 +74,11 @@ textarea { resize: vertical; font-family: ui-monospace, "SF Mono", Menlo, monosp
 }
 .seg button.is-on { background: var(--ink); color: #fff; }
 .seg-sm { margin-top: 4px; }
+.tabs { margin: 2px 0 16px; width: fit-content; max-width: 100%; }
+.tabs button { padding: 7px 16px; font-size: 13.5px; }
+.tab-pane { animation: tabIn .18s ease-out; }
+.tab-lead { margin: 0 0 12px; font-size: 13px; color: var(--ink-soft); }
+@keyframes tabIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 .seg-sm button { padding: 5px 12px; font-size: 13px; }
 
 .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }

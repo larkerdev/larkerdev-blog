@@ -15,6 +15,13 @@
 <main>
   <section class="panel">
     <h2>站点设置 <span class="hint">写进 site.config.json，构建时套到每个页面</span></h2>
+    <div class="seg tabs" id="siteTabs">
+      <button data-tab="brand" class="is-on">站点信息</button>
+      <button data-tab="hero">首页首屏</button>
+      <button data-tab="raw">当前配置</button>
+    </div>
+
+    <div class="tab-pane" data-pane="brand">
     <div class="row">
       <label>站点标题
         <input id="title" autocomplete="off" placeholder="站点标题，比如「某某 创作志」">
@@ -42,10 +49,10 @@
       <span class="dirty" id="dirtyTag" hidden>未保存修改</span>
       <span class="muted" id="cfgNote"></span>
     </div>
-  </section>
+    </div>
 
-  <section class="panel">
-    <h2>首页首屏 <span class="hint">首页最上面的那三行：眉标、大标题、摘要</span></h2>
+    <div class="tab-pane" data-pane="hero" hidden>
+    <p class="tab-lead">首页最上面的那三行：眉标、大标题、摘要</p>
     <div class="row row-col">
       <label>眉标 <span class="hint">标题上方的小字，比如「2024 — 2026 · 项目手记」</span>
         <input id="eyebrow" autocomplete="off">
@@ -58,15 +65,20 @@
       </label>
     </div>
     <div class="actions">
-      <button class="btn" id="saveBtnHero">保存设置</button>
+      <button class="btn" id="saveBtnHero">保存首屏</button>
       <button class="btn btn-ghost" id="previewBtn">看静态首页</button>
       <span class="muted" id="heroNote">这三段写进 site.config，重建一次首页就变；改过任意一项时 live/ 首页也一起同步</span>
     </div>
-  </section>
+    </div>
 
-  <section class="panel">
-    <h2>当前配置 <span class="hint">保存后立即生效，构建一次才会落到页面</span></h2>
+    <div class="tab-pane" data-pane="raw" hidden>
+    <p class="tab-lead">保存后立即生效，构建一次才会落到页面。想手改或备份，直接复制这段。</p>
     <pre class="diff" id="cfgJson"></pre>
+    <div class="actions">
+      <button class="btn btn-ghost" id="copyCfg">复制 JSON</button>
+      <span class="muted" id="copyNote"></span>
+    </div>
+    </div>
   </section>
 </main>
 

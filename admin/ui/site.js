@@ -66,5 +66,46 @@
     window.open('/', '_blank');
   });
 
+  $('copyCfg').addEventListener('click', function () {
+    var text = $('cfgJson').textContent || '';
+    var done = function () {
+      $('copyNote').textContent = '已复制';
+      setTimeout(function () { $('copyNote').textContent = ''; }, 2000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { $('copyNote').textContent = '复制失败，手动选中吧'; });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { $('copyNote').textContent = '复制失败，手动选中吧'; }
+      document.body.removeChild(ta);
+    }
+  });
+
+  // Tab：站点信息 / 首页首屏 / 当前配置。地址栏带 #hero 这类锚点，刷新不会跳回第一页
+  var TAB_KEY = 'site.tab';
+  function showTab(name) {
+    if (!document.querySelector('.tab-pane[data-pane="' + name + '"]')) name = 'brand';
+    Array.prototype.forEach.call(document.querySelectorAll('#siteTabs button'), function (b) {
+      b.classList.toggle('is-on', b.getAttribute('data-tab') === name);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.tab-pane'), function (p) {
+      p.hidden = p.getAttribute('data-pane') !== name;
+    });
+    try { localStorage.setItem(TAB_KEY, name); } catch (e) {}
+    if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+  }
+
+  document.getElementById('siteTabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-tab]');
+    if (b) showTab(b.getAttribute('data-tab'));
+  });
+
+  var startTab = (location.hash || '').slice(1);
+  if (!startTab) { try { startTab = localStorage.getItem(TAB_KEY) || ''; } catch (e) {} }
+  showTab(startTab || 'brand');
+
   A.loadState().then(function (s) { fill(s.config); });
 })();

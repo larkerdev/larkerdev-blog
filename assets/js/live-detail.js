@@ -49,8 +49,24 @@
     return html + '</nav>';
   }
 
+  // 站点身份也走数据：标题里的品牌名从 data/site.json 取，骨架里不留个人账户占位
+  var siteInfo = { title: '创作志' };
+  window.Blog.getJSON('../data/site.json').then(function (site) {
+    siteInfo = site || siteInfo;
+    if (document.title.indexOf(' · ') > 0 && !root.dataset.loaded) {
+      // 还没渲染出项目时，只把后缀补上
+      var cur = document.title.split(' · ')[0];
+      document.title = cur + ' · ' + (site.title || siteInfo.title);
+    }
+  }).catch(function () {});
+
+  function brandTitle(head) {
+    return head + ' · ' + (siteInfo.title || '创作志');
+  }
+
   function render(d) {
-    document.title = d.name + ' · larkerdev 创作志';
+    root.dataset.loaded = '1';
+    document.title = brandTitle(d.name);
     var meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute('content', d.tagline || '');
 
@@ -86,7 +102,7 @@
 
   function missing(what, kind) {
     document.getElementById('loading').hidden = true;
-    document.title = '没有找到这个项目 · larkerdev 创作志';
+    document.title = brandTitle('没有找到这个项目');
     B.fail(document.getElementById('errorBox'), what, kind);
   }
 

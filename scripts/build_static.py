@@ -391,18 +391,15 @@ def sync_live_pages():
     for name in sorted(f for f in os.listdir(LIVE_DIR) if f.endswith(".html")):
         path = os.path.join(LIVE_DIR, name)
         src = open(path, encoding="utf-8").read()
-        out = SITE_TEXT.sub(lambda m: (
-            "<" + m.group("tag") + m.group("a1") + ' data-site="' + m.group("key") + '"' + m.group("a2") + ">"
-            + html.escape(texts[m.group("key")]) + "</" + m.group("tag") + ">"), src)
+        # 品牌/后缀/方章字/标题不在构建时写进骨架：这些是数据，浏览器读
+        # data/site.json 渲染。骨架里留空，换账户或换站名都不用改 live/ 文件。
+        out = src
 
         def fix_href(m):
             attrs = re.sub(r'\shref="[^"]*"', "", m.group("attrs"))
             return '<a href="' + html.escape(repo) + '"' + attrs + ">"
 
-        out = SITE_HREF.sub(fix_href, out)
-        out = SITE_TITLE.sub(lambda m: (
-            "<title" + m.group("attrs") + ">" + html.escape(m.group("pat").replace("%s", site.get("title") or ""))
-            + "</title>"), out)
+        # GitHub 链接也留给运行时按 data/site.json 填，骨架里不放账户地址
 
         if out != src:
             with open(path, "w", encoding="utf-8") as f:

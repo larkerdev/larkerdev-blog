@@ -126,6 +126,11 @@ def main():
         owner, repo = m.split("/", 1)
         pages = f"{owner}.github.io/{repo}"
 
+    # main 只有远端有（或本地从没建过）时，先拉下来再发布，别直接报「无法检出 main」
+    if git("rev-parse", "--verify", "--quiet", branch, check=False).returncode != 0:
+        git("fetch", "origin", f"{branch}:refs/remotes/origin/{branch}", check=False)
+        git("branch", branch, f"origin/{branch}", check=False)
+
     tmp = tempfile.mkdtemp(prefix="publish-")
     worktree = os.path.join(tmp, "site")
     added_worktree = False

@@ -79,18 +79,47 @@
     renderDiff(state);
   }
 
+  // 概览页的快捷动作和「运行」页做同样的把关：会清空数据的、会推送 main 的先问一句
+  function confirmFor(act) {
+    var cfg = (A.state() && A.state().config) || {};
+    var merge = (cfg.source || {}).merge || 'update';
+    if (act === 'sync' && merge === 'replace') {
+      return A.confirm({
+        title: '同步会覆盖现有数据',
+        html: '当前写入方式是<b>覆盖</b>：同步完成后 <code>data/github.json</code> 会被这轮结果整体替换，' +
+              '原来收录的仓库不再保留（旧文件会备份到 <code>.cache/github.bak.json</code>）。<br>想保留已有记录，先去「数据源」把写入方式改成「更新」。',
+        danger: true, confirm: '仍然覆盖'
+      });
+    }
+    if (act === 'publish') {
+      return A.confirm({
+        title: '发布到 main',
+        message: '会把构建产物提交到 main（' + (cfg.build && cfg.build.autoPush ? '并推送到远端' : '只做本地提交') + '）。',
+        confirm: '发布'
+      });
+    }
+    return Promise.resolve(true);
+  }
+
   document.querySelectorAll('[data-act]').forEach(function (b) {
     b.addEventListener('click', function () {
+      confirmFor(b.dataset.act).then(function (ok) {
+        if (!ok) return;
+        run(b.dataset.act);
+      });
+    });
+  });
+
+  function run(act) {
       $('quickNote').textContent = '已启动…';
-      A.api('/api/run', { action: b.dataset.act }).then(function () {
+      A.api('/api/run', { action: act }).then(function () {
         A.toast('已启动，日志见「运行」页');
         $('quickNote').textContent = '';
         setTimeout(function () { A.loadState().then(paint); }, 600);
       }).catch(function (e) {
         $('quickNote').textContent = '启动失败：' + e.message;
       });
-    });
-  });
+  }
 
   A.loadState().then(paint);
 })();

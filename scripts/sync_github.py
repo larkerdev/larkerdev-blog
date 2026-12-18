@@ -175,9 +175,13 @@ def gh_token():
                 return m.group(1).strip()
         except Exception:
             pass
-    path = os.path.expanduser("~/.git-credentials")
-    if os.path.exists(path):
-        m = re.search(r"https://[^:]+:([^@]+)@github\.com", open(path, encoding="utf-8").read())
+    # 也可能是分账户存的（git credential-store --file=~/.git-credentials-xxx）
+    import glob
+    for path in sorted(glob.glob(os.path.expanduser("~/.git-credentials*"))):
+        try:
+            m = re.search(r"https://[^:]+:([^@]+)@github\.com", open(path, encoding="utf-8").read())
+        except OSError:
+            continue
         if m:
             return m.group(1)
     return ""

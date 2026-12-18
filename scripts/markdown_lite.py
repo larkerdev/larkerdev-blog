@@ -64,7 +64,7 @@ def to_html(md):
         elif re.match(r"^\d+\. ", s):
             items = []
             while i < n and re.match(r"^\d+\. ", lines[i].strip()):
-                items.append(f"<li>{inline(re.sub(r'^\\d+\\. ', '', lines[i].strip()))}</li>")
+                items.append(f"<li>{inline(re.sub(r'^\d+\.\s*', '', lines[i].strip()))}</li>")
                 i += 1
             out.append("<ol>" + "".join(items) + "</ol>")
         elif re.match(r"^---+$", s):

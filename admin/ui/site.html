@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>站点设置 · 创作志管理端</title>
+<link rel="icon" href="/admin/icon-192.png" type="image/png">
+<link rel="manifest" href="/admin/manifest.webmanifest">
+<meta name="theme-color" content="#8c2f27">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<header id="topbar"></header>
+
+<main>
+  <section class="panel">
+    <h2>站点设置 <span class="hint">写进 site.config.json，构建时套到每个页面</span></h2>
+    <div class="row">
+      <label>站点标题
+        <input id="title" autocomplete="off" placeholder="larkerdev 创作志">
+      </label>
+      <label>品牌名
+        <input id="brand" autocomplete="off" placeholder="larkerdev">
+      </label>
+    </div>
+    <div class="row row-col">
+      <label>站点简介 <span class="hint">首页 meta description 与页脚</span>
+        <input id="description" autocomplete="off">
+      </label>
+      <label>GitHub 链接
+        <input id="repoUrl" autocomplete="off" placeholder="https://github.com/…">
+      </label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="saveBtn">保存设置</button>
+      <span class="muted" id="cfgNote"></span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>当前配置 <span class="hint">保存后立即生效，构建一次才会落到页面</span></h2>
+    <pre class="diff" id="cfgJson"></pre>
+  </section>
+</main>
+
+<script src="/admin/core.js"></script>
+<script src="/admin/site.js"></script>
+</body>
+</html>

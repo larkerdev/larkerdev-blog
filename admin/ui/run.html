@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>运行 · 创作志管理端</title>
+<link rel="icon" href="/admin/icon-192.png" type="image/png">
+<link rel="manifest" href="/admin/manifest.webmanifest">
+<meta name="theme-color" content="#8c2f27">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<header id="topbar"></header>
+
+<main>
+  <section class="panel">
+    <h2>运行 <span class="hint">按顺序点，日志实时回显</span></h2>
+    <div class="run-steps">
+      <div class="step">
+        <span class="step-no">01</span>
+        <div class="step-body">
+          <strong>同步仓库</strong>
+          <p class="hint">读 GitHub，克隆或更新到 .cache</p>
+          <button class="btn" data-act="sync">同步</button>
+          <button class="btn btn-ghost" data-act="sync-fresh">重新克隆</button>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-no">02</span>
+        <div class="step-body">
+          <strong>生成数据</strong>
+          <p class="hint">读缓存与整理稿，写 data/*.json</p>
+          <button class="btn" data-act="data">生成</button>
+          <button class="btn btn-ghost" data-act="data-check">校验</button>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-no">03</span>
+        <div class="step-body">
+          <strong>构建与镜像</strong>
+          <p class="hint">静态页面，再把 live/ 镜像到 spa/</p>
+          <button class="btn" data-act="static">构建静态版</button>
+          <button class="btn btn-ghost" data-act="mirror">镜像 spa</button>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-no">04</span>
+        <div class="step-body">
+          <strong>发布</strong>
+          <p class="hint">门禁通过后覆盖推送 main</p>
+          <button class="btn btn-ghost" data-act="publish-dry">预演</button>
+          <button class="btn btn-warn" data-act="publish">发布到 main</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="run-head">
+      <span id="jobState" class="state">空闲</span>
+      <button class="link" id="cancelBtn" hidden>取消任务</button>
+      <a class="link" id="logLink" href="#" target="_blank" hidden>下载日志</a>
+      <a class="link" href="/admin/">回概览看 diff</a>
+    </div>
+    <pre class="log" id="log">（等待运行）</pre>
+  </section>
+
+  <section class="panel">
+    <h2>发布选项</h2>
+    <label class="check"><input id="autoPush" type="checkbox"> 发布时自动推送到远端</label>
+    <div class="actions">
+      <button class="btn btn-ghost" id="saveOpt">保存</button>
+      <span class="muted" id="optNote"></span>
+    </div>
+    <p class="hint">关掉时 publish 只做本地提交，什么时间推由你决定。</p>
+  </section>
+</main>
+
+<script src="/admin/core.js"></script>
+<script src="/admin/run.js"></script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>管理端 · 创作志</title>
+<title>概览 · 创作志管理端</title>
 <link rel="icon" href="/admin/icon-192.png" type="image/png">
 <link rel="manifest" href="/admin/manifest.webmanifest">
 <meta name="theme-color" content="#8c2f27">
@@ -13,154 +13,59 @@
 <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
-<header class="bar">
-  <div class="bar-l">
-    <span class="mark">记</span>
-    <strong>创作志 · 管理端</strong>
-    <span class="tag" id="branch">—</span>
-    <span class="tag tag-quiet" id="dirty">—</span>
-  </div>
-  <div class="bar-r">
-    <span class="muted" id="lastCommit"></span>
-    <button class="link" id="installBtn" hidden>安装</button>
-    <a class="link" id="siteLink" href="/index.html" target="_blank">看静态站</a>
-  </div>
-</header>
+<header id="topbar"></header>
 
 <main>
+  <section class="run-strip" id="runStrip">
+    <span class="state" id="jobState">空闲</span>
+    <span class="muted" id="jobMeta"></span>
+    <a class="link" href="/admin/run" id="jobLink">去运行</a>
+  </section>
+
   <section class="cards" id="statCards"></section>
+
+  <h2 class="sec-title">各模块</h2>
+  <section class="mods">
+    <a class="mod" href="/admin/source">
+      <strong>数据源</strong>
+      <span class="mod-desc">抓谁的仓库、抓哪些</span>
+      <span class="mod-state" id="modSource">—</span>
+    </a>
+    <a class="mod" href="/admin/site">
+      <strong>站点设置</strong>
+      <span class="mod-desc">标题、品牌、简介、链接</span>
+      <span class="mod-state" id="modSite">—</span>
+    </a>
+    <a class="mod" href="/admin/stories">
+      <strong>整理稿</strong>
+      <span class="mod-desc">缺稿的项目可以一键起骨架</span>
+      <span class="mod-state" id="modStory">—</span>
+    </a>
+    <a class="mod" href="/admin/run">
+      <strong>运行与发布</strong>
+      <span class="mod-desc">同步、生成、构建、发到 main</span>
+      <span class="mod-state" id="modRun">—</span>
+    </a>
+  </section>
+
   <details class="panel diff-panel" id="diffPanel" hidden>
     <summary>未提交改动</summary>
     <pre class="diff" id="diffBox"></pre>
   </details>
 
   <section class="panel">
-    <h2>数据源 <span class="hint">抓谁的仓库、抓哪些</span></h2>
-    <div class="row">
-      <label>GitHub 账户
-        <input id="owner" placeholder="larkerdev" autocomplete="off">
-      </label>
-      <label>最多抓几个
-        <input id="limit" type="number" min="1" max="500" value="50">
-      </label>
-      <label class="check"><input id="includeForks" type="checkbox"> 包含 fork</label>
-    </div>
-
-    <div class="seg" id="modeSeg">
-      <button data-mode="all">全部仓库</button>
-      <button data-mode="list">指定清单</button>
-      <button data-mode="repo">单个仓库</button>
-    </div>
-
-    <div id="listBox" class="row row-col">
-      <label>仓库清单 <span class="hint">一行一个，留空表示不抓</span>
-        <textarea id="repos" rows="6" spellcheck="false"></textarea>
-      </label>
-    </div>
-
-    <div id="repoBox" class="row">
-      <label>仓库
-        <input id="repo" placeholder="owner/name" autocomplete="off">
-      </label>
-    </div>
-
+    <h2>常用动作 <span class="hint">跑起来后到「运行」页看日志</span></h2>
     <div class="actions">
-      <button class="btn" id="saveBtn">保存配置</button>
-      <button class="btn btn-ghost" id="probeBtn">试抓（只探测，不下载）</button>
-      <span class="muted" id="cfgNote"></span>
-    </div>
-
-    <div id="probeWrap" hidden>
-      <p class="hint" id="probeNote"></p>
-      <div class="actions">
-        <button class="btn btn-ghost" id="fillAll">全部填入清单</button>
-        <button class="btn btn-ghost" id="fillDocs">只填有 docs 的</button>
-        <button class="btn btn-ghost" id="fillReadme">填有文档的（docs 或 README）</button>
-      </div>
-      <table class="table">
-        <thead><tr><th>仓库</th><th>docs/</th><th>README</th><th>最近提交</th><th>大小</th><th>说明</th><th></th></tr></thead>
-        <tbody id="probeRows"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2>站点设置 <span class="hint">标题、品牌、页脚链接</span></h2>
-    <div class="row">
-      <label>站点标题
-        <input id="title" autocomplete="off">
-      </label>
-      <label>品牌名
-        <input id="brand" autocomplete="off">
-      </label>
-    </div>
-    <div class="row row-col">
-      <label>站点简介
-        <input id="description" autocomplete="off">
-      </label>
-      <label>GitHub 链接
-        <input id="repoUrl" autocomplete="off">
-      </label>
-    </div>
-    <div class="row">
-      <label class="check"><input id="archive" type="checkbox"> 同步时归档 docs 原文</label>
-      <label class="check"><input id="autoPush" type="checkbox"> 发布时自动 push</label>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2>整理稿 <span class="hint">缺的可以一键起个骨架</span></h2>
-    <p class="hint" id="storyNote">读取中…</p>
-    <table class="probe" id="storyTable" hidden>
-      <thead><tr><th>项目</th><th>docs/</th><th>README</th><th>提交</th><th>正文来源</th><th></th></tr></thead>
-      <tbody></tbody>
-    </table>
-    <div class="actions">
-      <button class="btn" id="scaffoldAll" hidden>起骨架</button>
-      <a class="btn btn-ghost" href="/index.html" target="_blank">预览静态版</a>
-      <a class="btn btn-ghost" href="/live/index.html" target="_blank">预览 live</a>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2>运行 <span class="hint">按顺序点，日志实时回显</span></h2>
-    <div class="actions run-grid">
       <button class="btn" data-act="sync">同步仓库</button>
       <button class="btn" data-act="data">生成数据</button>
       <button class="btn" data-act="static">构建静态版</button>
-      <button class="btn" data-act="mirror">镜像 spa</button>
-      <button class="btn btn-ghost" data-act="data-check">校验数据</button>
-      <button class="btn btn-ghost" data-act="sync-fresh">重新克隆</button>
-      <a class="btn btn-ghost" id="logLink" href="#" target="_blank" hidden>下载日志</a>
       <button class="btn btn-ghost" data-act="publish-dry">发布预演</button>
-      <button class="btn btn-warn" data-act="publish">发布到 main</button>
+      <span class="muted" id="quickNote"></span>
     </div>
-    <div class="run-head">
-      <span id="jobState" class="state">空闲</span>
-      <button class="link" id="cancelBtn" hidden>取消任务</button>
-    </div>
-    <pre class="log" id="log">（等待运行）</pre>
   </section>
 </main>
 
-<script src="/admin/app.js"></script>
-  <script>
-    // 安装成独立窗口（可选）：浏览器支持时在头部露出「安装」
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/admin/sw.js', { scope: '/admin/' }).catch(function () {});
-    }
-    let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', function (e) {
-      e.preventDefault(); deferredPrompt = e;
-      const btn = document.getElementById('installBtn');
-      if (btn) { btn.hidden = false; }
-    });
-    document.addEventListener('click', function (e) {
-      if (e.target && e.target.id === 'installBtn' && deferredPrompt) {
-        deferredPrompt.prompt(); deferredPrompt = null;
-        e.target.hidden = true;
-      }
-    });
-  </script>
+<script src="/admin/core.js"></script>
+<script src="/admin/overview.js"></script>
 </body>
 </html>

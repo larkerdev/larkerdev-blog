@@ -162,7 +162,11 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path.startswith("/admin/"):
             name = os.path.basename(path)          # 不允许 ../ 穿越
-            self.send_file(os.path.join(UI, name))
+            target = os.path.join(UI, name)
+            # 分页用无扩展名地址：/admin/source → source.html
+            if name and "." not in name:
+                target += ".html"
+            self.send_file(target)
             return
         # 顺手把构建好的站点也挂出来，方便点开预览（只放公开产物）
         if path in PUBLIC_FILES or path.startswith(PUBLIC_PREFIXES):

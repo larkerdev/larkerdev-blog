@@ -43,6 +43,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 22px 18px 60px; }
 }
 .card strong { display: block; font: 700 24px/1.2 Georgia, "Songti SC", serif; }
 .card span { font-size: 12px; color: var(--ink-soft); }
+.card strong.sm { font-size: 17px; line-height: 1.6; white-space: nowrap; }
 
 .panel {
   background: var(--card); border: 1px solid var(--line); border-radius: 12px;
@@ -113,3 +114,82 @@ textarea { resize: vertical; font-family: ui-monospace, "SF Mono", Menlo, monosp
 
 .btn-mini { padding: 4px 10px; font-size: 12px; }
 .sub { font-weight: 400; font-size: 12px; color: var(--ink-soft); margin-left: 8px; }
+
+/* ---------- 顶栏与分页导航 ---------- */
+.mark { text-decoration: none; }
+.bar { padding-bottom: 10px; }
+.tabs {
+  position: sticky; top: 0; z-index: 4;
+  display: flex; gap: 4px; overflow-x: auto;
+  padding: 0 22px; border-bottom: 1px solid var(--line);
+  background: rgba(250, 246, 238, .94); backdrop-filter: blur(6px);
+}
+.tabs a {
+  flex: 0 0 auto; position: relative; text-decoration: none; color: var(--ink-soft);
+  font-size: 14px; padding: 10px 12px 9px; border-bottom: 2px solid transparent;
+}
+.tabs a:hover { color: var(--ink); }
+.tabs a.is-on { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+.tabs .dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--amber); margin-left: 5px; vertical-align: 2px;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+
+/* ---------- 概览 ---------- */
+.run-strip {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 16px; margin-bottom: 14px;
+}
+.sec-title {
+  font: 700 16px/1.4 Georgia, "Songti SC", serif;
+  margin: 22px 0 10px; padding-left: 10px; border-left: 3px solid var(--accent);
+}
+.mods { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.mod {
+  display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 14px 16px; box-shadow: var(--shadow);
+  transition: transform .16s ease, border-color .16s ease;
+}
+.mod:hover { transform: translateY(-2px); border-color: var(--accent); }
+.mod strong { font: 700 15px/1.4 Georgia, "Songti SC", serif; }
+.mod-desc { font-size: 12px; color: var(--ink-soft); }
+.mod-state { margin-top: 6px; font-size: 12.5px; color: var(--ink); word-break: break-word; }
+
+/* ---------- 运行分步 ---------- */
+.run-steps { display: grid; gap: 10px; margin-bottom: 18px; }
+.step {
+  display: grid; grid-template-columns: 34px 1fr; gap: 12px;
+  border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #fff;
+}
+.step-no { font: 700 14px/1.6 Georgia, serif; color: var(--accent); }
+.step-body strong { display: block; font-size: 14px; }
+.step-body .hint { display: block; margin: 2px 0 8px; }
+.step-body .btn { margin-right: 6px; }
+
+.plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.plain li {
+  display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  font-size: 13px; padding-bottom: 6px; border-bottom: 1px dotted var(--line);
+}
+.plain li span { color: var(--ink-soft); }
+
+.toast {
+  position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 12px);
+  background: var(--ink); color: #fff; border-radius: 999px;
+  padding: 9px 18px; font-size: 13px; opacity: 0; pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease; z-index: 50; max-width: 86vw;
+}
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 640px) {
+  main { padding: 16px 12px 50px; }
+  .bar { padding: 12px 14px 8px; }
+  .tabs { padding: 0 14px; }
+  .panel { padding: 14px 14px; }
+  .mods { grid-template-columns: 1fr 1fr; }
+  .step { grid-template-columns: 26px 1fr; gap: 8px; padding: 10px 12px; }
+}

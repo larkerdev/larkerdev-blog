@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>整理稿 · 创作志管理端</title>
+<link rel="icon" href="/admin/icon-192.png" type="image/png">
+<link rel="manifest" href="/admin/manifest.webmanifest">
+<meta name="theme-color" content="#8c2f27">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<header id="topbar"></header>
+
+<main>
+  <section class="panel">
+    <h2>整理稿 <span class="hint">docs/projects/&lt;id&gt;.md，决定详情页有没有「怎么做的」</span></h2>
+    <p class="hint" id="storyNote">读取中…</p>
+    <table class="table" id="storyTable" hidden>
+      <thead><tr><th>项目</th><th>docs/</th><th>README</th><th>提交</th><th>缺稿时正文</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="actions">
+      <button class="btn" id="scaffoldAll" hidden>起骨架</button>
+      <a class="btn btn-ghost" href="/index.html" target="_blank">预览静态版</a>
+      <a class="btn btn-ghost" href="/live/index.html" target="_blank">预览 live</a>
+    </div>
+    <p class="hint">骨架只搭结构（缘起 / 过程 / 取舍 / 资料现状 / 待补清单），正文留空等人写；已有整理稿不会被覆盖。</p>
+  </section>
+
+  <section class="panel">
+    <h2>已完成 <span class="hint">这些项目的详情页是完整创作记录</span></h2>
+    <ul class="plain" id="doneList"></ul>
+  </section>
+</main>
+
+<script src="/admin/core.js"></script>
+<script src="/admin/stories.js"></script>
+</body>
+</html>

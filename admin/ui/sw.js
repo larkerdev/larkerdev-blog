@@ -1,7 +1,9 @@
 /* 管理端外壳缓存：页面走「网络优先」，断网时回落到缓存；接口一律不缓存。 */
-const CACHE = 'admin-shell-v1';
-const SHELL = ['/admin/', '/admin/app.js', '/admin/admin.css',
-  '/admin/icon-192.png', '/admin/manifest.webmanifest'];
+const CACHE = 'admin-shell-v2';
+const SHELL = ['/admin/', '/admin/core.js', '/admin/admin.css', '/admin/manifest.webmanifest',
+  '/admin/source', '/admin/site', '/admin/stories', '/admin/run',
+  '/admin/source.js', '/admin/site.js', '/admin/stories.js', '/admin/run.js', '/admin/overview.js',
+  '/admin/icon-192.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () {

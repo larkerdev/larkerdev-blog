@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据源 · 创作志管理端</title>
+<link rel="icon" href="/admin/icon-192.png" type="image/png">
+<link rel="manifest" href="/admin/manifest.webmanifest">
+<meta name="theme-color" content="#8c2f27">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<header id="topbar"></header>
+
+<main>
+  <section class="panel">
+    <h2>数据源 <span class="hint">抓谁的仓库、抓哪些</span></h2>
+    <div class="row">
+      <label>GitHub 账户
+        <input id="owner" placeholder="larkerdev" autocomplete="off">
+      </label>
+      <label>最多抓几个
+        <input id="limit" type="number" min="1" max="500" value="50">
+      </label>
+    </div>
+    <div class="row">
+      <label class="check"><input id="includeForks" type="checkbox"> 包含 fork</label>
+    </div>
+
+    <div class="seg" id="modeSeg">
+      <button data-mode="all">全部仓库</button>
+      <button data-mode="list">指定清单</button>
+      <button data-mode="repo">单个仓库</button>
+    </div>
+
+    <div id="listBox" class="row row-col">
+      <label>仓库清单 <span class="hint">一行一个，留空表示不抓</span>
+        <textarea id="repos" rows="8" spellcheck="false"></textarea>
+      </label>
+    </div>
+
+    <div id="repoBox" class="row">
+      <label>仓库
+        <input id="repo" placeholder="owner/name" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="row">
+      <label class="check"><input id="archive" type="checkbox"> 同步时归档 docs 原文</label>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="saveBtn">保存配置</button>
+      <button class="btn btn-ghost" id="probeBtn">试抓（只探测，不下载）</button>
+      <span class="muted" id="cfgNote"></span>
+    </div>
+  </section>
+
+  <section class="panel" id="probePanel" hidden>
+    <h2>试抓结果 <span class="hint">按资料情况决定抓谁</span></h2>
+    <p class="hint" id="probeNote"></p>
+    <div class="actions">
+      <button class="btn btn-ghost" id="fillAll">全部填入清单</button>
+      <button class="btn btn-ghost" id="fillDocs">只填有 docs 的</button>
+      <button class="btn btn-ghost" id="fillReadme">填有文档的（docs 或 README）</button>
+    </div>
+    <table class="table" id="probeTable">
+      <thead><tr><th>仓库</th><th>docs/</th><th>README</th><th>最近提交</th><th>大小</th><th>说明</th><th></th></tr></thead>
+      <tbody id="probeRows"></tbody>
+    </table>
+  </section>
+</main>
+
+<script src="/admin/core.js"></script>
+<script src="/admin/source.js"></script>
+</body>
+</html>

@@ -57,12 +57,20 @@ open "\$URL"
 LAUNCH
 chmod +x "$APP/Contents/MacOS/launch"
 
-TMP=$(mktemp -d)
-for s in 16 32 64 128 256 512; do
-  sips -z $s $s "$ROOT/admin/ui/icon-512.png" --out "$TMP/icon_${s}x${s}.png" >/dev/null
-done
-cp "$TMP/icon_256x256.png" "$TMP/icon_128x128@2x.png"
-sips -z 1024 1024 "$ROOT/admin/ui/icon-512.png" --out "$TMP/icon_512x512@2x.png" >/dev/null
+TMP="$(mktemp -d)/icon.iconset"
+mkdir -p "$TMP"
+# iconutil 要求完整的 iconset 命名，缺一个就报 Invalid Iconset
+make_icon() { sips -z "$2" "$2" "$ROOT/admin/ui/icon-512.png" --out "$TMP/$1" >/dev/null; }
+make_icon icon_16x16.png 16
+make_icon icon_16x16@2x.png 32
+make_icon icon_32x32.png 32
+make_icon icon_32x32@2x.png 64
+make_icon icon_128x128.png 128
+make_icon icon_128x128@2x.png 256
+make_icon icon_256x256.png 256
+make_icon icon_256x256@2x.png 512
+make_icon icon_512x512.png 512
+make_icon icon_512x512@2x.png 1024
 iconutil -c icns "$TMP" -o "$APP/Contents/Resources/icon.icns"
 rm -rf "$TMP"
 

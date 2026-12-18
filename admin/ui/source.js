@@ -150,6 +150,12 @@
     return $(id).value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
   }
 
+  function uniq(list) {
+    var out = [];
+    list.forEach(function (x) { if (x && out.indexOf(x) < 0) out.push(x); });
+    return out;
+  }
+
   function collect() {
     var src = {
       mode: mode,
@@ -159,8 +165,15 @@
       includeForks: $('includeForks').checked,
       archive: $('archive').checked,
       merge: merge,
-      repos: lines('repos'),
-      urls: lines('urls')
+      repos: uniq(lines('repos')),
+      urls: (function () {
+        var out = [], seen = [];
+        lines('urls').forEach(function (u) {
+          var k = canonUrl(u);
+          if (seen.indexOf(k) < 0) { seen.push(k); out.push(u); }
+        });
+        return out;
+      })()
     };
     return { source: src };
   }
@@ -174,11 +187,25 @@
   }
 
   // 与后端 probe_sig 对应的指纹
+  // 与后端 parse_spec 对齐：带不带 .git、末尾斜杠、重复粘贴都归一成 owner/name
+  function canonUrl(x) {
+    var s = String(x || '').trim().replace(/\/+$/, '').replace(/\.git$/, '');
+    var m = /github\.com[:/]+([^/]+)\/([^/]+)/.exec(s);
+    if (m) return m[1] + '/' + m[2];
+    var parts = s.split('/');
+    if (parts.length >= 2 && parts[0] && parts[1]) return parts[0] + '/' + parts[1];
+    return '';
+  }
+
   function sigOf(src) {
     src = src || {};
     if (src.mode === 'url') {
-      return 'url:' + (src.urls || []).map(function (x) { return x.trim(); })
-        .filter(Boolean).sort().join(',');
+      var keys = [];
+      (src.urls || []).forEach(function (x) {
+        var k = canonUrl(x);
+        if (k && keys.indexOf(k) < 0) keys.push(k);
+      });
+      return 'url:' + keys.sort().join(',');
     }
     if (src.scope === 'all') return 'account:' + (src.owner || '') + ':all';
     return 'account:' + (src.owner || '') + ':list:' + (src.repos || []).slice().sort().join(',');
@@ -193,10 +220,16 @@
   function renderProbe(p) {
     probe = p;
     var panel = $('probePanel');
-    if (!p || !p.repos || !p.repos.length) {
+    if (!p) {
       panel.hidden = true;
       if ($('probeRows')) $('probeRows').innerHTML = '';
       if ($('probeNote')) $('probeNote').textContent = '';
+      return;
+    }
+    if (!p.repos || !p.repos.length) {
+      panel.hidden = false;
+      $('probeRows').innerHTML = '';
+      $('probeNote').textContent = '没探测到任何仓库：检查链接是否写对、仓库是否为私有，或者令牌被限流（看「运行」页日志）。';
       return;
     }
     panel.hidden = false;
@@ -211,7 +244,7 @@
       return '<tr><td><code>' + A.esc(full) + '</code></td><td>' + cell(r.hasDocs) + '</td><td>' +
         cell(r.hasReadme) + '</td><td class="muted">' + A.esc(r.pushed) + '</td><td class="muted">' +
         (r.size >= 1024 ? (r.size / 1024).toFixed(1) + ' MB' : r.size + ' KB') + '</td><td class="muted">' +
-        A.esc(r.desc || '') + '</td><td><button class="btn btn-mini" data-only="' +
+        A.esc(r.error ? ('探测失败：' + r.error) : (r.desc || '')) + '</td><td><button class="btn btn-mini" data-only="' +
         A.esc(full) + '">只抓这个</button></td></tr>';
     }).join('');
   }
@@ -322,8 +355,13 @@
       if (j.status === 'running') { setTimeout(function () { waitProbe(id); }, 800); return; }
       $('cfgNote').textContent = j.status === 'done' ? '' : '探测' + (j.status === 'failed' ? '失败' : '结束') + '，看「运行」页日志';
       A.api('/api/probe').then(function (p) {
-        if (p && p.sig && p.sig !== sigOf(collect().source)) renderProbe(null);
-        else renderProbe(p);
+        if (p && p.sig && p.sig !== sigOf(collect().source)) {
+          renderProbe(null);
+          $('cfgNote').textContent = '拿到了结果，但和当前配置不一致（可能刚改过），再点一次「试抓」';
+          return;
+        }
+        renderProbe(p);
+        $('probePanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     }).catch(function (e) { $('cfgNote').textContent = '读取结果失败：' + e.message; });
   }

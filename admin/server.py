@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 sys.path.insert(0, os.path.join(ROOT, "admin"))
 
 import siteconfig  # noqa: E402
+import sync_github  # noqa: E402
 import scaffold  # noqa: E402
 from jobs import MANAGER  # noqa: E402
 
@@ -307,6 +308,22 @@ class Handler(BaseHTTPRequestHandler):
             for key in ("repos", "urls"):
                 if isinstance(cfg["source"].get(key), str):
                     cfg["source"][key] = [r.strip() for r in cfg["source"][key].splitlines() if r.strip()]
+            # 去重：同一个仓库贴两遍不该变成两次探测、两条同步目标
+            if cfg["source"].get("urls"):
+                keep, seen = [], set()
+                for u in cfg["source"]["urls"]:
+                    key = sync_github.parse_spec(u)
+                    if key and key in seen:
+                        continue
+                    seen.add(key)
+                    keep.append(u)
+                cfg["source"]["urls"] = keep
+            if cfg["source"].get("repos"):
+                out = []
+                for r in cfg["source"]["repos"]:
+                    if r and r not in out:
+                        out.append(r)
+                cfg["source"]["repos"] = out
             cfg = siteconfig.normalize(cfg)
             siteconfig.save(cfg)
             self.send_json({"ok": True, "config": cfg})

@@ -235,11 +235,12 @@ def probe_repos(specs, include_forks=False):
     """按仓库清单探测（不 clone）：支持跨账户。"""
     from concurrent.futures import ThreadPoolExecutor
 
-    rows = []
+    rows, seen = [], set()
     for spec in specs:
         got = parse_spec(spec)
-        if not got:
+        if not got or got in seen:
             continue
+        seen.add(got)
         owner, name = got
         try:
             r = gh(f"https://api.github.com/repos/{owner}/{name}")
@@ -404,10 +405,15 @@ def parse_args(argv):
 
 
 def probe_sig(opts):
-    """给这轮探测打个指纹：模式或仓库集合一变，旧的探测结果就不该再显示。"""
+    """给这轮探测打个指纹：模式或仓库集合一变，旧的探测结果就不该再显示。
+
+    一律按解析后的 owner/name 归一：带不带 .git、末尾斜杠、重复粘贴同一个地址，
+    都算同一套仓库——否则前端和后端算出来的指纹对不上，结果就被误判成过期藏起来。
+    """
     if opts["mode"] == "url":
         items = [x.strip() for x in (opts["urls"] or opts["repos"]) if x.strip()]
-        return "url:" + ",".join(sorted(items))
+        keys = sorted({"%s/%s" % t for t in (parse_spec(x) for x in items) if t})
+        return "url:" + ",".join(keys)
     if opts["scope"] == "all":
         return f"account:{opts['owner']}:all"
     return f"account:{opts['owner']}:list:" + ",".join(sorted(opts["repos"]))

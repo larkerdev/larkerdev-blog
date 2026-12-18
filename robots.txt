@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /live/
+Disallow: /spa/
+
+Sitemap: https://larkerdev.github.io/larkerdev-blog/sitemap.xml

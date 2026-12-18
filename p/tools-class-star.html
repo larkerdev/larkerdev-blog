@@ -6,6 +6,15 @@
 <title>班级之星打印工具 · larkerdev 创作志</title>
 <meta name="description" content="A4 横向双人版式，填完就能打印">
 <meta name="theme-color" content="#f6f2ea">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="larkerdev 创作志">
+<meta property="og:title" content="班级之星打印工具 · larkerdev 创作志">
+<meta property="og:description" content="A4 横向双人版式，填完就能打印">
+<meta property="og:image" content="https://larkerdev.github.io/larkerdev-blog/assets/img/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="班级之星打印工具 · larkerdev 创作志">
+<meta name="twitter:description" content="A4 横向双人版式，填完就能打印">
+<meta name="twitter:image" content="https://larkerdev.github.io/larkerdev-blog/assets/img/og-cover.png">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/style.css">
 </head>
@@ -41,7 +50,7 @@
 <ul><li><strong>V1 初始需求</strong>：A4 一页 2 人，字段含称号、姓名、职务、简介，支持多人录入与自动分页，强制单人信息不跨页。</li><li><strong>V2 版式与排版规则</strong>：把 Word 模板的每一条视觉规则翻译成 CSS——标题描边、姓名职务同排右对齐、简介缩进。</li><li><strong>V3 字号策略调整</strong>：标题过长时逐级降字号（最低 22pt），仍放不下就换行，不再静默截断。</li><li><strong>V4 UI 布局优化</strong>：编辑区与预览区独立滚动，窄屏降级为普通文档滚动。</li><li><strong>V5 文件与图片能力</strong>：本地选图后在浏览器内压缩成 JPEG（长边最大 1100px、质量 0.85），以 base64 存储；草稿与历史方案存 localStorage。</li><li><strong>V6 全局字号与颜色校正</strong>：全局基准字号只对新增人员生效，已手动设置字号的保持不动；打印强制保留色彩。</li></ul>
 <p><strong>2026-11-23 一天完成 8 次提交</strong>，从「安全校验、打印修正」到「面板折叠、清空拆分、人物单独收起」，是典型的「先跑通打印，再收编辑体验」。</p>
 <h2 id="六个坑-六条解法">六个坑，六条解法</h2>
-<ol><li>1. <strong>CSS 多栏流式布局会让人物被拆到两页</strong> → 放弃流式分栏，改成固定卡片数组分页，每两人封装成一个 A4 页面容器，卡片强制不可分割。</li><li>2. <strong>打印预览与屏幕不一致，红标题打印变灰</strong> → 加 <code>-webkit-print-color-adjust: exact</code> 强制保留打印色彩。</li><li>3. <strong>全局缩放会把标题、姓名职务一起缩小</strong> → 元素隔离，只让简介文本做溢出缩减，标题、姓名职务、照片尺寸锁死。</li><li>4. <strong>多人独立字号容易覆盖已设置的人</strong> → 人物对象里存独立字号字段，<code>null</code> 表示跟随全局，改全局不覆盖个人设置。</li><li>5. <strong>Word XML 里有渐变属性，渲染出来却是黑字</strong> → 以实际渲染输出为准，不靠 XML 标签判断样式。</li><li>6. <strong>左右分栏时两区滚动互相带动</strong> → PC 下两个容器独立滚动，窄屏改为文档整体滚动。</li></ol>
+<ol><li><strong>CSS 多栏流式布局会让人物被拆到两页</strong> → 放弃流式分栏，改成固定卡片数组分页，每两人封装成一个 A4 页面容器，卡片强制不可分割。</li><li><strong>打印预览与屏幕不一致，红标题打印变灰</strong> → 加 <code>-webkit-print-color-adjust: exact</code> 强制保留打印色彩。</li><li><strong>全局缩放会把标题、姓名职务一起缩小</strong> → 元素隔离，只让简介文本做溢出缩减，标题、姓名职务、照片尺寸锁死。</li><li><strong>多人独立字号容易覆盖已设置的人</strong> → 人物对象里存独立字号字段，<code>null</code> 表示跟随全局，改全局不覆盖个人设置。</li><li><strong>Word XML 里有渐变属性，渲染出来却是黑字</strong> → 以实际渲染输出为准，不靠 XML 标签判断样式。</li><li><strong>左右分栏时两区滚动互相带动</strong> → PC 下两个容器独立滚动，窄屏改为文档整体滚动。</li></ol>
 <h2 id="取舍">取舍</h2>
 <ul><li><strong>只做 2 人一页</strong>：评优公示就是两栏版式，多一种版式就多一套排版风险，索性不做。</li><li><strong>不做账号与云端</strong>：数据全在 localStorage，换设备要导出 JSON 备份——换来的是断网、离线、数据不出本机。</li><li><strong>照片只留一份压缩图</strong>：原图不进存储，避免 localStorage 被撑爆。</li></ul>
 <h2 id="资料现状">资料现状</h2>

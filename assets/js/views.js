@@ -211,6 +211,16 @@
     var hash = (location.hash || '').replace('#', '');
     if (STATUS_NAME[hash]) status = hash;
 
+    // 首屏那三个统计数字是页内锚点（#full / #partial / #missing）：
+    // 点它们只改 hash、不会重载页面，所以要在这里跟着变，否则点了没反应
+    window.addEventListener('hashchange', function () {
+      var h = (location.hash || '').replace('#', '');
+      status = STATUS_NAME[h] ? h : '';
+      paint(false);
+      var target = document.getElementById('grid');
+      if (target && STATUS_NAME[h]) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
     renderSwitch();
     paint(false);
   }

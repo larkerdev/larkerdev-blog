@@ -195,7 +195,8 @@ def parse_spec(spec, default_owner=""):
     m = re.search(r"github\.com[:/]+([^/]+)/([^/]+)", s)
     if m:
         return m.group(1), m.group(2)
-    if "/" in s:
+    # 只有「o/n」这种裸写法才走到这里；带协议或 git@ 却匹配不上的，说明链接本身写残了
+    if "/" in s and "://" not in s and not s.startswith("git@") and "github.com" not in s:
         o, n = s.split("/", 1)
         if o and n:
             return o, n.split("/")[0]

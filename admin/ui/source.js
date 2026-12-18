@@ -192,6 +192,7 @@
     var s = String(x || '').trim().replace(/\/+$/, '').replace(/\.git$/, '');
     var m = /github\.com[:/]+([^/]+)\/([^/]+)/.exec(s);
     if (m) return m[1] + '/' + m[2];
+    if (s.indexOf('://') >= 0 || s.indexOf('github.com') >= 0) return '';
     var parts = s.split('/');
     if (parts.length >= 2 && parts[0] && parts[1]) return parts[0] + '/' + parts[1];
     return '';

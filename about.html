@@ -34,7 +34,7 @@
     
     <h2>数据从哪儿来</h2>
     <ul>
-      <li><strong>仓库事实</strong>：<code>scripts/sync_github.py</code> 克隆 <code>1</code> 个指定仓库，读 <code>git log</code> 与文件树，得到提交数、首末提交、文件数、docs 清单、自定义域名。</li>
+      <li><strong>仓库事实</strong>：<code>scripts/sync_github.py</code> 克隆 <code>larkerdev</code> 下的仓库，读 <code>git log</code> 与文件树，得到提交数、首末提交、文件数、docs 清单、自定义域名。</li>
       <li><strong>创作过程</strong>：人工整理自各仓库 <code>docs/</code>，写成 <code>docs/projects/&lt;id&gt;.md</code>。</li>
       <li><strong>数据文件</strong>：<code>scripts/build_data.py</code> 合成 <code>data/meta.json</code>、<code>data/projects.json</code> 和每个项目一份的 <code>data/projects/&lt;id&gt;.json</code>。</li>
       <li><strong>两个版本</strong>：根目录是构建时渲染的静态页面，<code>live/</code> 是浏览器读 JSON 的实时版，两者数据同源。</li>

@@ -162,6 +162,19 @@ def gh_token():
     tok = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if tok:
         return tok
+    # macOS：git 把令牌存在钥匙串里，不在环境变量也不在 ~/.git-credentials
+    if sys.platform == "darwin":
+        try:
+            r = subprocess.run(
+                ["git", "credential-osxkeychain", "get"],
+                input="protocol=https\nhost=github.com\n\n",
+                capture_output=True, text=True, timeout=8,
+            )
+            m = re.search(r"^password=(.+)$", r.stdout or "", re.M)
+            if m and m.group(1).strip():
+                return m.group(1).strip()
+        except Exception:
+            pass
     path = os.path.expanduser("~/.git-credentials")
     if os.path.exists(path):
         m = re.search(r"https://[^:]+:([^@]+)@github\.com", open(path, encoding="utf-8").read())

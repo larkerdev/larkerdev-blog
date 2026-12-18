@@ -6,6 +6,9 @@
   var scope = 'list';       // account 模式下的范围：all | list
   var merge = 'replace';    // 写入方式：replace | update | append
   var probe = null;
+  var probeId = null;        // 正在跑的试抓任务
+  var probeCancelled = false;
+  var probeTick = null;
   var accountRows = null;      // 「刷新清单」拉到的该账户仓库
   var MERGE_HINT = {
     replace: '只保留这次抓到的仓库：没抓到的会从站点消失，适合「这个站就这些项目」。',
@@ -341,30 +344,77 @@
   });
 
   $('saveBtn').addEventListener('click', function () { save(false); });
+  function setProbeBusy(on) {
+    $('probeBtn').disabled = on;
+    $('probeBtn').textContent = on ? '试抓中…' : '试抓（只探测，不下载）';
+    $('probeCancelBtn').hidden = !on;
+    if (probeTick) { clearInterval(probeTick); probeTick = null; }
+  }
+
+  function noteElapsed(since) {
+    if (probeTick) clearInterval(probeTick);
+    var paint = function () {
+      var sec = Math.max(1, Math.round((Date.now() - since) / 1000));
+      $('cfgNote').textContent = '探测中…已跑 ' + sec + ' 秒（可点「取消试抓」停下）';
+    };
+    paint();
+    probeTick = setInterval(paint, 1000);
+  }
+
   $('probeBtn').addEventListener('click', function () {
+    if (probeId) return;               // 已经在跑，别重复起
     renderProbe(null);                 // 旧结果先清掉，等这次跑完再显示
-    $('cfgNote').textContent = '探测中…';
+    probeCancelled = false;
     save(true).then(function () {
       return A.api('/api/run', { action: 'probe' });
-    }).then(function (d) { waitProbe(d.job.id); })
-      .catch(function (e) { $('cfgNote').textContent = '启动失败：' + e.message; });
+    }).then(function (d) {
+      probeId = d.job.id;
+      setProbeBusy(true);
+      noteElapsed(Date.now());
+      waitProbe(d.job.id);
+    })
+      .catch(function (e) { setProbeBusy(false); $('cfgNote').textContent = '启动失败：' + e.message; });
   });
+
+  $('probeCancelBtn').addEventListener('click', function () {
+    if (!probeId) return;
+    probeCancelled = true;
+    $('probeCancelBtn').disabled = true;
+    $('cfgNote').textContent = '正在停下…';
+    A.api('/api/job/cancel', {}).catch(function () {}).then(function () { waitProbe(probeId); });
+  });
+
+  function endProbe(job) {
+    probeId = null;
+    $('probeCancelBtn').disabled = false;
+    setProbeBusy(false);
+    if (job.status === 'cancelled' || probeCancelled) {
+      // 取消了就当没抓过：清掉半截结果，别让人误以为这就是这个账户的全部仓库
+      renderProbe(null);
+      $('probeNote').textContent = '';
+      $('cfgNote').textContent = '已取消试抓，结果已清空（可以再点一次「试抓」）';
+      return;
+    }
+    $('cfgNote').textContent = job.status === 'done' ? '' : '探测' + (job.status === 'failed' ? '失败' : '结束') + '，看「运行」页日志';
+    A.api('/api/probe').then(function (p) {
+      if (probeCancelled) return;
+      if (p && p.sig && p.sig !== sigOf(collect().source)) {
+        renderProbe(null);
+        $('cfgNote').textContent = '拿到了结果，但和当前配置不一致（可能刚改过），再点一次「试抓」';
+        return;
+      }
+      renderProbe(p);
+      $('probePanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
 
   // 探测任务结束后再取结果，避免读到上一次的 probe.json
   function waitProbe(id) {
+    if (!id) return;
     A.api('/api/job?id=' + id + '&since=0').then(function (j) {
       if (j.status === 'running') { setTimeout(function () { waitProbe(id); }, 800); return; }
-      $('cfgNote').textContent = j.status === 'done' ? '' : '探测' + (j.status === 'failed' ? '失败' : '结束') + '，看「运行」页日志';
-      A.api('/api/probe').then(function (p) {
-        if (p && p.sig && p.sig !== sigOf(collect().source)) {
-          renderProbe(null);
-          $('cfgNote').textContent = '拿到了结果，但和当前配置不一致（可能刚改过），再点一次「试抓」';
-          return;
-        }
-        renderProbe(p);
-        $('probePanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    }).catch(function (e) { $('cfgNote').textContent = '读取结果失败：' + e.message; });
+      endProbe(j);
+    }).catch(function (e) { setProbeBusy(false); $('cfgNote').textContent = '读取结果失败：' + e.message; });
   }
 
   $('probeRows').addEventListener('click', function (e) {
@@ -387,6 +437,13 @@
     // 配置改过（模式/账户/仓库集合变了）就不再显示上一轮的探测结果
     if (s.probe && s.probe.sig && s.probe.sig !== sigOf(s.config.source)) renderProbe(null);
     else renderProbe(s.probe);
+    // 上次离开页面时试抓还在跑：接着盯它，并给出「取消试抓」
+    if (s.job && s.job.name === 'probe' && s.job.status === 'running') {
+      probeId = s.job.id;
+      setProbeBusy(true);
+      noteElapsed(Date.now() - (s.job.elapsed || 0) * 1000);
+      waitProbe(probeId);
+    }
     var owner = $('owner').value.trim();
     if (owner && scope === 'all' && !accountRows) ensureAccount();
     if (owner) {

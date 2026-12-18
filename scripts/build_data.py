@@ -228,7 +228,7 @@ def build(facts, projects):
             "tagline": p.get("tagline", ""),
             "category": p["category"],
             "stack": split_stack(p.get("stack")),
-            "repo": f.get("url", f"https://github.com/larkerdev/{pid}"),
+            "repo": f.get("url") or f"https://github.com/{siteconfig.get('source.owner') or ''}/{pid}",
             "site": f.get("site", ""),
             "commits": f.get("commits", 0),
             "files": f.get("files", 0),

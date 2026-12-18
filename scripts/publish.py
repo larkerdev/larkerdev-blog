@@ -120,7 +120,7 @@ def main():
         sys.exit("没有可发布的文件")
 
     remote = git("remote", "get-url", "origin", check=False).stdout.strip()
-    pages = "larkerdev.github.io/larkerdev-blog"
+    pages = "（未识别远端）"
     m = remote.split("github.com")[-1].lstrip(":/").removesuffix(".git")
     if "/" in m:
         owner, repo = m.split("/", 1)

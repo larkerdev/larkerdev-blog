@@ -1,0 +1,14 @@
+{
+  "brand": "larkerdev",
+  "description": "larkerdev GitHub 账户下的项目索引，以及每个项目的创作过程记录。",
+  "eyebrow": "2024 — 2026 · 项目手记",
+  "heroLead": "这里收录 GitHub 账户 {brand} 下的项目。每个项目除了「是什么」，还整理了一份「怎么做」——来自项目自己的 docs 目录，没有文档的也如实标注。",
+  "heroTitle": "把做过的东西，\n连同怎么做的，一起留下来。",
+  "mark": "记",
+  "mode": "url",
+  "owner": "larkerdev",
+  "ownerLabel": "0 个仓库",
+  "repo": "https://github.com/larkerdev",
+  "suffix": "创作志",
+  "title": "larkerdev 创作志"
+}

@@ -7,8 +7,13 @@
     var s = cfg.site || {};
     $('title').value = s.title || '';
     $('brand').value = s.brand || '';
+    $('suffix').value = s.suffix || '';
+    $('mark').value = s.mark || '';
     $('description').value = s.description || '';
     $('repoUrl').value = s.repo || '';
+    $('eyebrow').value = s.eyebrow || '';
+    $('heroTitle').value = s.heroTitle || '';
+    $('heroLead').value = s.heroLead || '';
     $('cfgJson').textContent = JSON.stringify(cfg, null, 2);
   }
 
@@ -17,8 +22,13 @@
       site: {
         title: $('title').value.trim(),
         brand: $('brand').value.trim(),
+        suffix: $('suffix').value.trim(),
+        mark: $('mark').value.trim(),
         description: $('description').value.trim(),
-        repo: $('repoUrl').value.trim()
+        repo: $('repoUrl').value.trim(),
+        eyebrow: $('eyebrow').value.trim(),
+        heroTitle: $('heroTitle').value.replace(/\s+$/, ''),
+        heroLead: $('heroLead').value.trim()
       }
     };
   }
@@ -30,6 +40,10 @@
       $('cfgNote').textContent = '已保存 ' + new Date().toLocaleTimeString();
       setTimeout(function () { $('cfgNote').textContent = ''; }, 3000);
     }).catch(function (e) { A.toast('保存失败：' + e.message); });
+  });
+
+  $('previewBtn').addEventListener('click', function () {
+    window.open('/', '_blank');
   });
 
   A.loadState().then(function (s) { fill(s.config); });

@@ -15,8 +15,15 @@ DEFAULTS = {
     "site": {
         "title": "larkerdev 创作志",
         "brand": "larkerdev",
+        # 品牌后缀（顶栏「品牌 + 后缀」）与左上角方章里那个字
+        "suffix": "创作志",
+        "mark": "记",
         "description": "GitHub 项目索引与创作过程记录。",
         "repo": "https://github.com/larkerdev",
+        # 首页首屏：眉标 / 大标题 / 摘要。大标题里换行=分行；摘要可用 {brand} 占位
+        "eyebrow": "2024 — 2026 · 项目手记",
+        "heroTitle": "把做过的东西，\n连同怎么做的，一起留下来。",
+        "heroLead": "这里收录 GitHub 账户 {brand} 下的项目。每个项目除了「是什么」，还整理了一份「怎么做」——来自项目自己的 docs 目录，没有文档的也如实标注。",
     },
     "source": {
         # 两种抓取方式：account=按账户（全部/清单）；url=按仓库链接（可多个，跨账户）

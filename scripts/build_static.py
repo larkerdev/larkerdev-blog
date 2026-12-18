@@ -16,6 +16,7 @@ import hashlib
 import html
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -23,6 +24,7 @@ import siteconfig  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
+CONTENT = os.path.join(ROOT, "content")
 SITE = siteconfig.load()["site"]
 
 MANIFEST = os.path.join(ROOT, ".cache", "static-manifest.json")
@@ -36,6 +38,53 @@ STATUS_LABEL = {
 
 def jload(name):
     return json.load(open(os.path.join(DATA, name), encoding="utf-8"))
+
+
+def hero_eyebrow():
+    return html.escape((SITE.get("eyebrow") or "").strip())
+
+
+def hero_title():
+    """标题里的换行当分行的 <br>，其余按纯文本转义。"""
+    lines = [l.strip() for l in (SITE.get("heroTitle") or "").splitlines() if l.strip()]
+    return "<br>".join(html.escape(l) for l in lines)
+
+
+def hero_lead():
+    """摘要按纯文本转义，只保留 {brand} 这一个占位，替换成指向仓库的链接。"""
+    brand = SITE.get("brand") or ""
+    link = f'<a href="{html.escape(SITE.get("repo") or "#")}" target="_blank" rel="noopener">{html.escape(brand)}</a>'
+    return html.escape((SITE.get("heroLead") or "").strip()).replace("{brand}", link).replace("\n", "<br>")
+
+
+def source_label():
+    """关于页里描述「抓的是谁」：账户模式给账户名，链接模式说明是逐个仓库。"""
+    src = siteconfig.load()["source"]
+    if src.get("mode") == "url":
+        n = len(src.get("urls") or [])
+        return f"<code>{n}</code> 个指定仓库" if n else "指定的仓库"
+    owner = src.get("owner") or SITE.get("brand") or ""
+    return f"<code>{html.escape(owner)}</code> 下的仓库"
+
+
+def site_payload():
+    """给 live/ 运行时用：骨架里不留个人账户信息，全从这里填。"""
+    src = siteconfig.load()["source"]
+    owner = src.get("owner") or ""
+    return {
+        "title": SITE.get("title") or "",
+        "brand": SITE.get("brand") or "",
+        "suffix": SITE.get("suffix") or "",
+        "mark": SITE.get("mark") or "",
+        "description": SITE.get("description") or "",
+        "repo": SITE.get("repo") or "",
+        "eyebrow": SITE.get("eyebrow") or "",
+        "heroTitle": SITE.get("heroTitle") or "",
+        "heroLead": SITE.get("heroLead") or "",
+        "mode": src.get("mode") or "account",
+        "owner": owner,
+        "ownerLabel": owner if src.get("mode") != "url" else f"{len(src.get('urls') or [])} 个仓库",
+    }
 
 
 def head(title, desc, prefix=""):
@@ -56,13 +105,13 @@ def head(title, desc, prefix=""):
 def header(prefix="", home="index.html", about="about.html"):
     return f"""<header class="site-head">
   <a class="brand" href="{prefix}{home}">
-    <span class="brand-mark">记</span>
-    <span class="brand-text"><strong>{SITE['brand']}</strong><em>创作志</em></span>
+    <span class="brand-mark">{html.escape(SITE.get('mark') or '·')}</span>
+    <span class="brand-text"><strong>{html.escape(SITE['brand'])}</strong><em>{html.escape(SITE.get('suffix') or '')}</em></span>
   </a>
   <nav class="site-nav">
     <a href="{prefix}{home}">项目</a>
     <a href="{prefix}{about}">关于</a>
-    <a href="https://github.com/larkerdev" target="_blank" rel="noopener">GitHub</a>
+    <a href="{html.escape(SITE.get('repo') or '#')}" target="_blank" rel="noopener">GitHub</a>
   </nav>
 </header>"""
 
@@ -126,10 +175,9 @@ def build_index(meta, listing):
     return head(f"{SITE['title']} · 项目与创作过程", SITE["description"]) + header() + f"""
 <main class="wrap">
   <section class="hero">
-    <p class="eyebrow">2024 — 2026 · 项目手记</p>
-    <h1>把做过的东西，<br>连同怎么做的，一起留下来。</h1>
-    <p class="lead">这里收录 GitHub 账户 <a href="{SITE['repo']}" target="_blank" rel="noopener">{SITE['brand']}</a> 下的项目。
-      每个项目除了「是什么」，还整理了一份「怎么做」——来自项目自己的 <code>docs/</code>，没有文档的也如实标注。</p>
+    <p class="eyebrow" data-cfg="hero.eyebrow">{hero_eyebrow()}</p>
+    <h1 data-cfg="hero.title">{hero_title()}</h1>
+    <p class="lead" data-cfg="hero.lead">{hero_lead()}</p>
     <div class="stats">
       <div><strong>{s['projects']}</strong><span>个项目</span></div>
       <a href="#full"><strong>{s['full']}</strong><span>记录完整</span></a>
@@ -250,6 +298,32 @@ def build_detail(d):
              '返回 <a href="../index.html">静态列表</a> 或 <a href="../live/index.html">运行时列表</a>')
 
 
+def about_source():
+    """关于页的正文与标题：正文是 content/about.html 片段，两版共用一份。"""
+    meta = {}
+    try:
+        with open(os.path.join(CONTENT, "about.json"), encoding="utf-8") as f:
+            meta = json.load(f)
+    except (OSError, ValueError):
+        pass
+    try:
+        with open(os.path.join(CONTENT, "about.html"), encoding="utf-8") as f:
+            body = f.read()
+    except OSError:
+        body = "<p>还没有写关于页。</p>"
+    return {
+        "title": meta.get("title") or "关于",
+        "lead": meta.get("lead") or "",
+        "html": body.strip() + "\n",
+    }
+
+
+def fill_tokens(text, values):
+    for k, v in values.items():
+        text = text.replace("{{" + k + "}}", str(v))
+    return text
+
+
 def build_about(meta, listing):
     order = {"full": 0, "partial": 1, "missing": 2}
     rows = "".join(
@@ -259,41 +333,24 @@ def build_about(meta, listing):
         for p in sorted(listing["projects"], key=lambda x: (order[x["docStatus"]], x["id"]))
     )
     s = meta["stats"]
+    about = about_source()
+    body = fill_tokens(about["html"], {
+        "source": source_label(),
+        "stats.projects": s["projects"], "stats.full": s["full"],
+        "stats.partial": s["partial"], "stats.missing": s["missing"],
+        "stats.commits": s["commits"],
+    })
+    body = "\n".join("    " + line for line in body.rstrip().splitlines())
     return head(f"关于 · {SITE['title']}", "这个博客怎么来的、数据从哪儿取、怎么更新。") + header() + f"""
 <main class="wrap article">
   <p class="crumb"><a href="index.html">项目</a> / 关于</p>
   <header class="article-head">
-    <h1>关于这本创作志</h1>
-    <p class="lead">一个只做两件事的博客：列出项目，记录做法。</p>
+    <h1>{about['title']}</h1>
+    <p class="lead">{about['lead']}</p>
   </header>
 
   <div class="prose">
-    <h2>为什么做</h2>
-    <p>项目多了以后，仓库列表只能回答「有哪些」，回答不了「当时为什么这么设计」。而恰恰是后一件事，在半年后重看时最有用——踩过的坑、否掉的方案、临时妥协的地方，都藏在提交记录和零散文档里，翻一次要半小时。</p>
-    <p>所以把两件事合到一个站点：<strong>项目列表从 GitHub 自动同步</strong>，<strong>创作过程从各项目自己的 docs 整理</strong>。缺文档的项目也照实写「缺记录」，而不是替它编一段过程。</p>
-
-    <h2>数据从哪儿来</h2>
-    <ul>
-      <li><strong>仓库事实</strong>：<code>scripts/sync_github.py</code> 克隆 <code>larkerdev</code> 下的仓库，读 <code>git log</code> 与文件树，得到提交数、首末提交、文件数、docs 清单、自定义域名。</li>
-      <li><strong>创作过程</strong>：人工整理自各仓库 <code>docs/</code>，写成 <code>docs/projects/&lt;id&gt;.md</code>。</li>
-      <li><strong>数据文件</strong>：<code>scripts/build_data.py</code> 合成 <code>data/meta.json</code>、<code>data/projects.json</code> 和每个项目一份的 <code>data/projects/&lt;id&gt;.json</code>。</li>
-      <li><strong>两个版本</strong>：根目录是构建时渲染的静态页面，<code>live/</code> 是浏览器读 JSON 的实时版，两者数据同源。</li>
-    </ul>
-
-    <h2>资料完整度</h2>
-    <p>三个状态，如实标注，不做美化：</p>
-    <ul>
-      <li><strong>记录完整</strong>：<code>docs/</code> 里有创作过程或设计决策记录。</li>
-      <li><strong>有文档</strong>：有 README 或设计文档，但没有过程记录。</li>
-      <li><strong>缺记录</strong>：没有 docs，也没有 README，过程只能从提交历史反推。</li>
-    </ul>
-    <p>目前 {s['projects']} 个项目中，{s['missing']} 个缺记录、{s['partial']} 个只有文档。完整清单见仓库 <code>docs/资料完整度清单.md</code>。</p>
-
-    <h2>怎么更新</h2>
-    <pre class="code">python3 scripts/sync_github.py --archive   # 拉仓库事实 + 归档 docs
-python3 scripts/build_data.py             # 合成数据 JSON（不碰页面）
-python3 scripts/build_static.py           # 仅当要刷新静态版时才跑</pre>
-    <p>只改某个项目的创作记录时：改 <code>docs/projects/&lt;id&gt;.md</code> → 跑 <code>build_data.py</code> → 推送，实时版立刻生效；静态版再跑一次 <code>build_static.py</code>。</p>
+{body}
   </div>
 
   <section class="sect">
@@ -306,6 +363,76 @@ python3 scripts/build_static.py           # 仅当要刷新静态版时才跑</p
 </main>
 """ + footer(listing["count"], listing["generatedAt"],
              '这是静态版本 · <a href="live/about.html">看实时版</a>')
+
+
+LIVE_DIR = os.path.join(ROOT, "live")
+HERO_BLOCK = re.compile(r'(<(?P<tag>\w+)[^>]*data-cfg="hero\.(?P<key>\w+)"[^>]*>)(?P<body>.*?)(</(?P=tag)>)', re.S)
+SITE_TEXT = re.compile(r'<(?P<tag>\w+)(?P<a1>[^>]*?)\sdata-site="(?P<key>brand|suffix|mark)"(?P<a2>[^>]*)>(?P<body>.*?)</(?P=tag)>', re.S)
+SITE_HREF = re.compile(r'<a(?P<attrs>[^>]*data-site-href="repo"[^>]*)>', re.S)
+SITE_TITLE = re.compile(r'<title(?P<attrs>[^>]*data-site-title="(?P<pat>[^"]*)"[^>]*)>(?P<body>.*?)</title>', re.S)
+
+
+def sync_live_pages():
+    """把配置里的站点身份写进 live/ 骨架。
+
+    live/ 是手工维护的运行时版本，页面骨架不写死账户名：品牌、后缀、方章字、
+    GitHub 链接、页面标题都带 data-site 标记，构建时按 site.config 填一次当兜底；
+    首页首屏与关于页正文由浏览器读 data/site.json、data/about.json 渲染。
+    """
+    if not os.path.isdir(LIVE_DIR):
+        return []
+    site = siteconfig.load()["site"]
+    dflt = siteconfig.DEFAULTS["site"]
+    texts = {"brand": site.get("brand") or "", "suffix": site.get("suffix") or "",
+             "mark": site.get("mark") or ""}
+    repo = site.get("repo") or ""
+    touched = []
+
+    for name in sorted(f for f in os.listdir(LIVE_DIR) if f.endswith(".html")):
+        path = os.path.join(LIVE_DIR, name)
+        src = open(path, encoding="utf-8").read()
+        out = SITE_TEXT.sub(lambda m: (
+            "<" + m.group("tag") + m.group("a1") + ' data-site="' + m.group("key") + '"' + m.group("a2") + ">"
+            + html.escape(texts[m.group("key")]) + "</" + m.group("tag") + ">"), src)
+
+        def fix_href(m):
+            attrs = re.sub(r'\shref="[^"]*"', "", m.group("attrs"))
+            return '<a href="' + html.escape(repo) + '"' + attrs + ">"
+
+        out = SITE_HREF.sub(fix_href, out)
+        out = SITE_TITLE.sub(lambda m: (
+            "<title" + m.group("attrs") + ">" + html.escape(m.group("pat").replace("%s", site.get("title") or ""))
+            + "</title>"), out)
+
+        if out != src:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(out)
+            touched.append("live/" + name)
+    return touched
+
+
+def write_about_json():
+    about = about_source()
+    path = os.path.join(DATA, "about.json")
+    payload = json.dumps(about, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    old = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+    if old == payload:
+        return []
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(payload)
+    return ["data/about.json"]
+
+
+def write_site_json():
+    """data/site.json：live/ 与外部使用者按需读的站点身份。"""
+    path = os.path.join(DATA, "site.json")
+    payload = json.dumps(site_payload(), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    old = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+    if old == payload:
+        return []
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(payload)
+    return ["data/site.json"]
 
 
 def load_manifest():
@@ -346,8 +473,10 @@ def main():
         manifest[rel] = fp_value
         built.append(rel)
 
-    emit("index.html", build_index(meta, listing), fingerprint([meta, listing]))
-    emit("about.html", build_about(meta, listing), fingerprint([meta, listing]))
+    # 首屏三行来自配置，关于页正文来自 content/，都要进指纹，否则改文案不会重建
+    hero_cfg = {k: SITE.get(k) for k in ("eyebrow", "heroTitle", "heroLead", "brand", "suffix", "mark", "repo")}
+    emit("index.html", build_index(meta, listing), fingerprint([meta, listing, hero_cfg]))
+    emit("about.html", build_about(meta, listing), fingerprint([meta, listing, about_source()]))
 
     for pid in ids:
         with open(os.path.join(DATA, "projects", pid + ".json"), encoding="utf-8") as f:
@@ -369,6 +498,9 @@ def main():
     os.makedirs(os.path.dirname(MANIFEST), exist_ok=True)
     with open(MANIFEST, "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1, sort_keys=True)
+
+    extra = write_site_json() + write_about_json() + sync_live_pages()
+    built.extend(extra)
 
     verb = "全量重建" if force else "增量构建"
     print(f"static: {verb} — 重建 {len(built)} 页，跳过 {len(skipped)} 页")

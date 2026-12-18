@@ -17,7 +17,9 @@ import html
 import json
 import os
 import re
+import subprocess
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import siteconfig  # noqa: E402
@@ -87,6 +89,117 @@ def site_payload():
     }
 
 
+def site_base():
+    """把仓库地址推成 Pages 地址：https://github.com/o/r → https://o.github.io/r/"""
+    candidates = [(SITE.get("repo") or "").strip().rstrip("/")]
+    # site.repo 常常填的是账户主页，推不出 Pages 地址；这时用本仓库的远端兜底
+    try:
+        candidates.append(subprocess.run(["git", "remote", "get-url", "origin"], cwd=ROOT,
+                                         capture_output=True, text=True, timeout=5).stdout.strip())
+    except Exception:
+        pass
+    repo = ""
+    for c in candidates:
+        if re.search(r"github\.com[:/][^/]+/[^/]+", c or ""):
+            repo = c
+            break
+    repo = re.sub(r"^git@github\.com:", "https://github.com/", repo)
+    m = re.match(r"https?://(?:[^@/]+@)?github\.com/([^/]+)/([^/]+?)(?:\.git)?$", repo)
+    if not m:
+        return ""
+    owner, name = m.group(1), m.group(2)
+    if name.lower() == f"{owner.lower()}.github.io":
+        return f"https://{owner}.github.io/"
+    return f"https://{owner}.github.io/{name}/"
+
+
+OG_COVER = os.path.join(ROOT, "assets", "img", "og-cover.png")
+OG_STAMP = os.path.join(ROOT, ".cache", "og-cover.json")
+
+
+def make_og_cover():
+    """分享卡封面：1200×630，品牌名 + 主标题 + 一句摘要。
+
+    内容没变就不重画，避免每次构建都改这张图。
+    """
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return None
+    title = (SITE.get("heroTitle") or SITE.get("title") or "").replace("\n", " ").strip()
+    want = {"title": SITE.get("title"), "brand": SITE.get("brand"), "hero": title}
+    try:
+        if json.load(open(OG_STAMP, encoding="utf-8")) == want and os.path.exists(OG_COVER):
+            return "assets/img/og-cover.png"
+    except (OSError, ValueError):
+        pass
+
+    serif = None
+    for fp in ("/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc",
+               "/System/Library/Fonts/Supplemental/Songti.ttc"):
+        if os.path.exists(fp):
+            serif = fp
+            break
+    if not serif:
+        return None
+
+    W, H = 1200, 630
+    img = Image.new("RGB", (W, H), "#f6f2ea")
+    d = ImageDraw.Draw(img)
+    # 左侧竖条 + 方章
+    d.rectangle([0, 0, 12, H], fill="#8c2f27")
+    d.rectangle([80, 84, 152, 156], fill="#8c2f27")
+    f_mark = ImageFont.truetype(serif, 40)
+    mark = (SITE.get("mark") or "记")[:1]
+    d.text((116, 120), mark, font=f_mark, fill="#f6f2ea", anchor="mm")
+
+    f_brand = ImageFont.truetype(serif, 30)
+    brand = f"{SITE.get('brand') or ''} {SITE.get('suffix') or ''}".strip()
+    d.text((180, 100), brand, font=f_brand, fill="#3c332c")
+
+    size = 62
+    while size > 34:
+        f_title = ImageFont.truetype(serif, size)
+        # 按标点切段再贪心拼行，避免把「一」「起」这类断在行尾
+        segs, buf = [], ""
+        for ch in title:
+            buf += ch
+            if ch in "，。；：、！？":
+                segs.append(buf)
+                buf = ""
+        if buf:
+            segs.append(buf)
+        lines, cur = [], ""
+        for seg in segs:
+            if cur and d.textlength(cur + seg, font=f_title) > W - 220:
+                lines.append(cur)
+                cur = seg
+            else:
+                cur += seg
+        if cur:
+            lines.append(cur)
+        if len(lines) <= 3:
+            break
+        size -= 6
+    y = 250
+    for line in lines:
+        d.text((80, y), line, font=f_title, fill="#241d18")
+        y += int(size * 1.35)
+
+    f_desc = ImageFont.truetype(serif, 26)
+    desc = (SITE.get("description") or "").strip()
+    if desc:
+        cut = desc if d.textlength(desc, font=f_desc) <= W - 160 else desc[:24].rstrip("，。、 ") + "…"
+        d.text((80, H - 120), cut, font=f_desc, fill="#6b6055")
+    d.rectangle([80, H - 60, 200, H - 56], fill="#8c2f27")
+
+    os.makedirs(os.path.dirname(OG_COVER), exist_ok=True)
+    img.save(OG_COVER, "PNG", optimize=True)
+    os.makedirs(os.path.dirname(OG_STAMP), exist_ok=True)
+    json.dump(want, open(OG_STAMP, "w", encoding="utf-8"), ensure_ascii=False)
+    return "assets/img/og-cover.png"
+
+
 def head(title, desc, prefix=""):
     return f"""<!doctype html>
 <html lang="zh-CN">
@@ -96,6 +209,15 @@ def head(title, desc, prefix=""):
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 <meta name="theme-color" content="#f6f2ea">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{html.escape(SITE.get('title') or '')}">
+<meta property="og:title" content="{html.escape(title)}">
+<meta property="og:description" content="{html.escape(desc)}">
+<meta property="og:image" content="{html.escape(site_base() + 'assets/img/og-cover.png') if site_base() else prefix + 'assets/img/og-cover.png'}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{html.escape(title)}">
+<meta name="twitter:description" content="{html.escape(desc)}">
+<meta name="twitter:image" content="{html.escape(site_base() + 'assets/img/og-cover.png') if site_base() else prefix + 'assets/img/og-cover.png'}">
 <link rel="icon" href="{prefix}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{prefix}assets/css/style.css">
 </head>
@@ -372,6 +494,59 @@ SITE_HREF = re.compile(r'<a(?P<attrs>[^>]*data-site-href="repo"[^>]*)>', re.S)
 SITE_TITLE = re.compile(r'<title(?P<attrs>[^>]*data-site-title="(?P<pat>[^"]*)"[^>]*)>(?P<body>.*?)</title>', re.S)
 
 
+def build_404(listing):
+    """404 页：GitHub Pages 会自动用根目录的 404.html。"""
+    title = "没有这个页面 · " + (SITE.get("title") or "")
+    count = listing.get("count") or len(listing.get("projects") or [])
+    generated = listing.get("generatedAt") or ""
+    body = f"""  <section class="sect">
+    <p class="crumb"><a href="index.html">项目</a> / 404</p>
+    <h1>没有这个页面</h1>
+    <p>链接可能写错了，或者这个项目已经下线、改了名字。</p>
+    <div class="actions" style="margin-top:18px">
+      <a class="btn" href="index.html">回项目列表</a>
+      <a class="btn btn-ghost" href="about.html">看关于页</a>
+    </div>
+  </section>"""
+    return (head(title, "页面不存在", "") + header()
+            + '<main class="wrap">' + body + '</main>'
+            + footer(count, generated, '<a href="live/index.html">看实时版</a>')
+            + "</body></html>")
+
+
+def write_seo(listing):
+    """robots.txt 与 sitemap.xml：只放静态版的页面，live/ 和 spa/ 是重复渲染，不进索引。"""
+    base = site_base()
+    wrote = []
+    robots = ("User-agent: *\nAllow: /\n"
+              "Disallow: /live/\nDisallow: /spa/\n"
+              + (f"\nSitemap: {base}sitemap.xml\n" if base else ""))
+    with open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8") as f:
+        f.write(robots)
+    wrote.append("robots.txt")
+
+    if base:
+        urls = [(base, "index.html")]
+        urls.append((base + "about.html", "about.html"))
+        for p in listing["projects"]:
+            urls.append((base + f"p/{p['id']}.html", f"p/{p['id']}.html"))
+        items = []
+        for loc, rel in urls:
+            fp = os.path.join(ROOT, rel)
+            try:
+                last = time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(fp)))
+            except OSError:
+                last = time.strftime("%Y-%m-%d")
+            items.append(f"  <url><loc>{html.escape(loc)}</loc><lastmod>{last}</lastmod></url>")
+        xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+               + "\n".join(items) + "\n</urlset>\n")
+        with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
+            f.write(xml)
+        wrote.append("sitemap.xml")
+    return wrote
+
+
 def sync_live_pages():
     """把配置里的站点身份写进 live/ 骨架。
 
@@ -472,7 +647,9 @@ def main():
 
     # 首屏三行来自配置，关于页正文来自 content/，都要进指纹，否则改文案不会重建
     hero_cfg = {k: SITE.get(k) for k in ("eyebrow", "heroTitle", "heroLead", "brand", "suffix", "mark", "repo")}
+    make_og_cover()
     emit("index.html", build_index(meta, listing), fingerprint([meta, listing, hero_cfg]))
+    emit("404.html", build_404(listing), fingerprint([SITE, listing.get("count")]))
     emit("about.html", build_about(meta, listing), fingerprint([meta, listing, about_source()]))
 
     for pid in ids:
@@ -496,7 +673,7 @@ def main():
     with open(MANIFEST, "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1, sort_keys=True)
 
-    extra = write_site_json() + write_about_json() + sync_live_pages()
+    extra = write_site_json() + write_about_json() + sync_live_pages() + write_seo(listing)
     built.extend(extra)
 
     verb = "全量重建" if force else "增量构建"

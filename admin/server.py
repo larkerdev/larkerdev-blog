@@ -27,10 +27,28 @@ sys.path.insert(0, os.path.join(ROOT, "admin"))
 import siteconfig  # noqa: E402
 import sync_github  # noqa: E402
 import scaffold  # noqa: E402
-from jobs import MANAGER  # noqa: E402
+from jobs import MANAGER, load_history  # noqa: E402
 
 PORT = 8800
 STARTED_AT = time.strftime("%Y-%m-%d %H:%M:%S")
+
+
+def load_jobs():
+    """按动作名取最近一次结果，给「运行」页标注每步上次跑成什么样。"""
+    latest = {}
+    for item in load_history():
+        latest[item.get("name") or "?"] = item
+    return latest
+
+
+def story_path(pid):
+    """整理稿只认 docs/projects/<id>.md，id 先过白名单。"""
+    if not pid or "/" in pid or "\\" in pid or pid.startswith("."):
+        return None
+    known = {i["id"] for i in scaffold.plan()}
+    if pid not in known:
+        return None
+    return os.path.join(ROOT, "docs", "projects", pid + ".md")
 
 
 def ui_hash():
@@ -111,11 +129,13 @@ def state():
         "scaffold": {i["id"]: {k: v for k, v in i.items() if not k.startswith("_")}
                      for i in scaffold.plan()} if os.path.exists(os.path.join(ROOT, "data", "github.json")) else {},
         "job": MANAGER.current.snapshot(0) if MANAGER.current else None,
+        "jobs": load_jobs(),
         "server": {"startedAt": STARTED_AT, "pid": os.getpid(), "uiHash": ui_hash(), "port": PORT},
     }
 
 
-def run_action(action):
+def build_cmd(action):
+    """把一个动作翻译成命令行；返回 (cmd, 错误信息)。全流程也会用它。"""
     if action not in ACTIONS:
         return None, f"未知动作 {action}"
     cfg = siteconfig.load()
@@ -150,6 +170,23 @@ def run_action(action):
                 cmd.append("--archive")
     if action == "publish" and not cfg["build"].get("autoPush", False):
         cmd.append("--no-push")
+    return cmd, None
+
+
+def run_action(action):
+    if action == "pipeline":
+        steps = []
+        order = [("sync", "同步仓库"), ("data", "生成数据"),
+                 ("static", "构建静态版"), ("mirror", "镜像 spa"), ("publish", "发布到 main")]
+        for act, label in order:
+            cmd, err = build_cmd(act)
+            if err:
+                return None, err
+            steps.append((label, cmd))
+        return MANAGER.start_pipeline("pipeline", steps)
+    cmd, err = build_cmd(action)
+    if err:
+        return None, err
     return MANAGER.start(action, cmd)
 
 
@@ -267,6 +304,28 @@ class Handler(BaseHTTPRequestHandler):
             since = int((q.get("since") or ["0"])[0])
             self.send_json(job.snapshot(since))
             return
+        if path == "/api/story":
+            pid = (q.get("id") or [""])[0]
+            fp = story_path(pid)
+            if not fp:
+                self.send_json({"error": "没有这个项目"}, 404)
+                return
+            exists = os.path.isfile(fp)
+            md = open(fp, encoding="utf-8").read() if exists else ""
+            self.send_json({"id": pid, "exists": exists, "markdown": md,
+                            "path": os.path.relpath(fp, ROOT)})
+            return
+        if path == "/api/story/preview":
+            pid = (q.get("id") or [""])[0]
+            fp = story_path(pid)
+            if not fp or not os.path.isfile(fp):
+                self.send_json({"error": "还没有这篇整理稿"}, 404)
+                return
+            import markdown_lite
+            meta, body = markdown_lite.parse_front_matter(open(fp, encoding="utf-8").read())
+            html, toc = markdown_lite.to_html(body)
+            self.send_json({"html": html, "toc": toc})
+            return
         if path == "/api/scaffold":
             items = scaffold.plan()
             self.send_json({
@@ -336,6 +395,28 @@ class Handler(BaseHTTPRequestHandler):
                 return
             res = scaffold.write(ids, force=bool(body.get("force")))
             self.send_json({"ok": True, **res})
+            return
+
+        if u.path == "/api/story":
+            pid = (body.get("id") or "").strip()
+            md = body.get("markdown")
+            fp = story_path(pid)
+            if not fp:
+                self.send_json({"error": "没有这个项目"}, 404)
+                return
+            if not isinstance(md, str):
+                self.send_json({"error": "markdown 必须是文本"}, 400)
+                return
+            os.makedirs(os.path.dirname(fp), exist_ok=True)
+            if os.path.exists(fp):
+                bak = os.path.join(ROOT, ".cache", "stories", pid + ".md.bak")
+                os.makedirs(os.path.dirname(bak), exist_ok=True)
+                open(bak, "w", encoding="utf-8").write(open(fp, encoding="utf-8").read())
+            tmp = fp + ".tmp"
+            open(tmp, "w", encoding="utf-8").write(md)
+            os.replace(tmp, fp)
+            self.send_json({"ok": True, "bytes": len(md.encode("utf-8")),
+                            "path": os.path.relpath(fp, ROOT)})
             return
 
         if u.path == "/api/run":

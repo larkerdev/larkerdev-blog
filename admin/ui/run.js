@@ -21,6 +21,29 @@
     A.markRunning(s);
   }
 
+  // 每步上次跑成什么样：结果记在 .cache/jobs.json，刷新页面也还在
+  function paintSteps(jobs) {
+    jobs = jobs || {};
+    document.querySelectorAll('.step-when').forEach(function (el) {
+      var key = el.dataset.step;
+      var rec = jobs[key];
+      // 镜像没有单独记录时，用构建那次的结果兜底说明
+      if (!rec && key === 'static') rec = jobs['static'];
+      if (!rec) { el.textContent = '未跑过'; el.className = 'step-when'; return; }
+      var ok = rec.status === 'done';
+      var when = (rec.at || '').slice(11, 16);
+      el.textContent = (ok ? '上次成功 ' : '上次失败 ') + when + ' · ' + rec.elapsed + 's';
+      el.className = 'step-when ' + (ok ? 'is-ok' : 'is-bad');
+      el.title = (rec.at || '') + ' · ' + rec.status + (rec.code != null ? ' · 退出码 ' + rec.code : '');
+    });
+    var p = jobs.pipeline;
+    var note = $('pipelineNote');
+    if (note && p) {
+      note.textContent = '上次全流程：' + (p.status === 'done' ? '成功' : '失败') +
+        ' · ' + (p.at || '').slice(11, 16) + ' · ' + p.elapsed + 's';
+    }
+  }
+
   function poll() {
     if (!jobId) return;
     A.api('/api/job?id=' + jobId + '&since=' + since).then(function (j) {
@@ -37,6 +60,7 @@
       } else {
         jobId = null;
         A.loadState();
+        refreshSteps();
       }
     }).catch(function () { jobId = null; });
   }
@@ -56,6 +80,10 @@
     });
   }
 
+  function refreshSteps() {
+    A.api('/api/state').then(function (s) { paintSteps(s.jobs); }).catch(function () {});
+  }
+
   // 危险动作先确认：覆盖式同步会清掉现有仓库记录，发布是对外可见的
   function confirmFor(action) {
     var cfg = (A.state() && A.state().config) || {};
@@ -68,6 +96,16 @@
           '<br>原数据会先备份到 <code>.cache/github.bak.json</code>，需要时可以还原。' +
           '<br><br>想改成增量的话，去「数据源」把写入方式换成「更新」或「追加」。',
         ok: '覆盖并同步',
+        danger: true
+      });
+    }
+    if (action === 'pipeline') {
+      return A.confirm({
+        title: '跑一遍全流程？',
+        html: '依次执行：<b>同步仓库 → 生成数据 → 构建静态版 → 镜像 spa → 发布到 main</b>。' +
+          '<br>任一步失败会停在那里，后面的不动。' +
+          '<br>如果写入方式是「覆盖」，同步这一步会清空现有仓库记录（有备份）。',
+        ok: '开始全流程',
         danger: true
       });
     }
@@ -114,5 +152,6 @@
         $('log').textContent = s.job.lines.join('\n');
       }
     }
+    paintSteps(s.jobs);
   });
 })();

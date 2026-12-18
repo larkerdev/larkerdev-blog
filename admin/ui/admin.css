@@ -108,6 +108,9 @@ textarea { resize: vertical; font-family: ui-monospace, "SF Mono", Menlo, monosp
 
 [hidden] { display: none !important; }
 .row-col label { flex: 0 0 auto; }
+.step-when { font: 400 12px/1.4 -apple-system, sans-serif; color: var(--ink-soft); margin-left: 8px; }
+.step-when.is-ok { color: var(--green); }
+.step-when.is-bad { color: var(--accent); }
 
 .diff-panel summary { cursor: pointer; font-size: 13px; color: var(--ink-soft); }
 .diff {
@@ -274,3 +277,43 @@ textarea { resize: vertical; font-family: ui-monospace, "SF Mono", Menlo, monosp
   font-size: 12.5px;
 }
 .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+/* 整理稿：左列表 + 右编辑器 */
+.stories { display: grid; grid-template-columns: 280px 1fr; gap: 14px; align-items: start; }
+.story-list {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: var(--shadow); padding: 6px; max-height: 70vh; overflow: auto;
+}
+.story-item {
+  display: grid; grid-template-columns: 10px 1fr; grid-template-rows: auto auto;
+  gap: 2px 8px; width: 100%; text-align: left; background: none; border: 0;
+  border-radius: 8px; padding: 8px 10px; cursor: pointer; color: inherit;
+  font: inherit;
+}
+.story-item:hover { background: #f7f2e8; }
+.story-item.is-on { background: #f3ebdc; }
+.story-item i { grid-row: 1 / span 2; align-self: center; width: 7px; height: 7px; border-radius: 50%; }
+.dot-ok { background: var(--green); }
+.dot-no { background: #cbbfae; }
+.story-name { font-weight: 600; font-size: 13px; }
+.story-sub { font-size: 11px; color: var(--ink-soft); }
+.story-loading { padding: 12px; font-size: 13px; }
+.story-edit {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: var(--shadow); padding: 14px 16px;
+}
+.story-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.story-md {
+  width: 100%; min-height: 46vh; resize: vertical; font: 13px/1.7 ui-monospace, Menlo, monospace;
+}
+.story-preview { margin-top: 12px; background: #fbf7ef; }
+.story-html { max-height: 46vh; overflow: auto; font-size: 14px; line-height: 1.75; }
+.story-html h2 { font-size: 17px; margin: 14px 0 6px; }
+.story-html h3 { font-size: 15px; margin: 12px 0 6px; }
+.story-html p { margin: 8px 0; }
+.story-html ul, .story-html ol { margin: 8px 0 8px 20px; }
+.search-inline input { min-width: 220px; }
+@media (max-width: 900px) {
+  .stories { grid-template-columns: 1fr; }
+  .story-list { max-height: 40vh; }
+}

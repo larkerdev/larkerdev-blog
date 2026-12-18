@@ -2,11 +2,16 @@
   "site": {
     "title": "larkerdev 创作志",
     "brand": "larkerdev",
+    "suffix": "创作志",
+    "mark": "记",
     "description": "larkerdev GitHub 账户下的项目索引，以及每个项目的创作过程记录。",
-    "repo": "https://github.com/larkerdev"
+    "repo": "https://github.com/larkerdev",
+    "eyebrow": "2024 — 2026 · 项目手记",
+    "heroTitle": "把做过的东西，\n连同怎么做的，一起留下来。",
+    "heroLead": "这里收录 GitHub 账户 {brand} 下的项目。每个项目除了「是什么」，还整理了一份「怎么做」——来自项目自己的 docs 目录，没有文档的也如实标注。"
   },
   "source": {
-    "mode": "url",
+    "mode": "account",
     "owner": "larkerdev",
     "scope": "list",
     "repos": [
@@ -31,7 +36,8 @@
     "urls": [],
     "includeForks": false,
     "limit": 50,
-    "archive": true
+    "archive": true,
+    "merge": "update"
   },
   "build": {
     "mirrorSpa": true,

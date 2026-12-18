@@ -14,12 +14,16 @@
 
 <main>
   <section class="panel">
-    <h2>运行 <span class="hint">按顺序点，日志实时回显</span></h2>
+    <h2>运行 <span class="hint">按顺序点，或者一键跑完 01→04</span></h2>
+    <div class="actions">
+      <button class="btn" data-act="pipeline">一键全流程</button>
+      <span class="muted" id="pipelineNote">同步 → 生成数据 → 构建 → 镜像 → 发布，任一步失败就停</span>
+    </div>
     <div class="run-steps">
       <div class="step">
         <span class="step-no">01</span>
         <div class="step-body">
-          <strong>同步仓库</strong>
+          <strong>同步仓库 <span class="step-when" data-step="sync"></span></strong>
           <p class="hint">读 GitHub，克隆或更新到 .cache</p>
           <button class="btn" data-act="sync">同步</button>
           <button class="btn btn-ghost" data-act="sync-fresh">重新克隆</button>
@@ -28,7 +32,7 @@
       <div class="step">
         <span class="step-no">02</span>
         <div class="step-body">
-          <strong>生成数据</strong>
+          <strong>生成数据 <span class="step-when" data-step="data"></span></strong>
           <p class="hint">读缓存与整理稿，写 data/*.json</p>
           <button class="btn" data-act="data">生成</button>
           <button class="btn btn-ghost" data-act="data-check">校验</button>
@@ -37,7 +41,7 @@
       <div class="step">
         <span class="step-no">03</span>
         <div class="step-body">
-          <strong>构建与镜像</strong>
+          <strong>构建与镜像 <span class="step-when" data-step="static"></span></strong>
           <p class="hint">静态页面，再把 live/ 镜像到 spa/</p>
           <button class="btn" data-act="static">构建静态版</button>
           <button class="btn btn-ghost" data-act="mirror">镜像 spa</button>
@@ -46,7 +50,7 @@
       <div class="step">
         <span class="step-no">04</span>
         <div class="step-body">
-          <strong>发布</strong>
+          <strong>发布 <span class="step-when" data-step="publish"></span></strong>
           <p class="hint">门禁通过后覆盖推送 main</p>
           <button class="btn btn-ghost" data-act="publish-dry">预演</button>
           <button class="btn btn-warn" data-act="publish">发布到 main</button>

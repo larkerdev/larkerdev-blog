@@ -25,6 +25,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INCLUDE = [
     "index.html",
     "about.html",
+    "404.html",
+    "robots.txt",
+    "sitemap.xml",
     ".nojekyll",
     "p/",
     "live/",

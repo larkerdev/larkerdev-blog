@@ -39,11 +39,12 @@
       </div>
 
       <div id="listBox" class="row row-col">
-        <label>仓库清单 <span class="hint">勾选要抓的，留空表示不抓</span></label>
+        <label>仓库清单 <span class="hint" id="listHint">勾选要抓的，留空表示不抓</span></label>
         <div class="actions pick-bar">
           <button class="btn btn-ghost btn-mini" id="refreshList">刷新清单</button>
           <button class="link" id="pickAll">全选</button>
           <button class="link" id="pickNone">清空</button>
+          <button class="link" id="toList" hidden>转为指定清单</button>
           <label class="check check-inline"><input id="showMeta" type="checkbox"> 显示详情</label>
           <span class="muted" id="pickNote">还没拉过清单，点「刷新清单」按账户取一次</span>
         </div>

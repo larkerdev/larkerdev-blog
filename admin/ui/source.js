@@ -16,7 +16,34 @@
     });
     $('accountBox').hidden = mode !== 'account';
     $('urlBox').hidden = mode !== 'url';
-    $('listBox').hidden = scope !== 'list';
+    $('listBox').hidden = mode !== 'account';
+
+    var all = scope === 'all';
+    $('repoPick').hidden = all || !(accountRows && accountRows.length);
+    $('pickAll').hidden = all;
+    $('pickNone').hidden = all;
+    $('showMeta').parentNode.hidden = all;
+    $('toList').hidden = !all;
+    $('repos').readOnly = all;
+    $('listHint').textContent = all
+      ? '全部模式：下面是该账户的仓库预览，只读；要挑就用「转为指定清单」'
+      : '勾选要抓的，留空表示不抓';
+    renderPicked();
+  }
+
+  // 待抓取的名字：全部模式取账户清单，指定清单模式取勾选结果
+  function pickedNames() {
+    if (scope === 'all' && accountRows) return accountRows.map(function (r) { return r.name; });
+    return lines('repos');
+  }
+
+  function ensureAccount(done) {
+    var owner = $('owner').value.trim();
+    if (accountRows || !owner) { if (done) done(); return; }
+    A.api('/api/account?owner=' + encodeURIComponent(owner))
+      .then(function (d) { if (!d.error) renderPick(d); })
+      .catch(function () {})
+      .then(function () { if (done) done(); });
   }
 
   function fill(cfg) {
@@ -67,19 +94,23 @@
         (r.desc ? '<span class="d">' + A.esc(r.desc) + '</span>' : '') +
         '</span></label>';
     }).join('');
-    box.hidden = false;
+    box.hidden = scope === 'all';
     syncPick();
+    renderPicked();
   }
 
   function renderPicked() {
     var box = $('pickedList');
     if (!box) return;
-    var sel = lines('repos');
+    var sel = pickedNames();
     box.innerHTML = sel.map(function (n) {
-      return '<span class="chip">' + A.esc(n) +
-        '<button type="button" data-drop="' + A.esc(n) + '" title="从待抓取清单移除">×</button></span>';
+      // 全部模式下清单是预览，不能单个删除
+      var drop = scope === 'all' ? '' :
+        '<button type="button" data-drop="' + A.esc(n) + '" title="从待抓取清单移除">×</button>';
+      return '<span class="chip">' + A.esc(n) + drop + '</span>';
     }).join('');
-    $('pickedNote').textContent = sel.length + ' 个';
+    $('pickedNote').textContent = sel.length + ' 个' +
+      (scope === 'all' ? '（该账户全部）' : '');
   }
 
   function refreshList() {
@@ -202,6 +233,7 @@
     if (!b) return;
     scope = b.dataset.scope;
     paint();
+    if (scope === 'all') ensureAccount();
   });
 
   $('refreshList').addEventListener('click', refreshList);
@@ -228,6 +260,14 @@
     $('repos').value = '';
     syncPick();
     renderPicked();
+  });
+  $('toList').addEventListener('click', function () {
+    if (!accountRows || !accountRows.length) { A.toast('先点「刷新清单」拿到账户仓库'); return; }
+    $('repos').value = accountRows.map(function (r) { return r.name; }).join('\n');
+    scope = 'list';
+    paint();
+    syncPick();
+    A.toast('已把 ' + accountRows.length + ' 个仓库转成指定清单，可再逐项去掉');
   });
   $('showMeta').addEventListener('change', function () {
     $('repoPick').classList.toggle('show-meta', $('showMeta').checked);
@@ -290,6 +330,7 @@
     if (s.probe && s.probe.sig && s.probe.sig !== sigOf(s.config.source)) renderProbe(null);
     else renderProbe(s.probe);
     var owner = $('owner').value.trim();
+    if (owner && scope === 'all' && !accountRows) ensureAccount();
     if (owner) {
       // 有缓存就直接显示，不额外消耗 API
       A.api('/api/account?owner=' + encodeURIComponent(owner))

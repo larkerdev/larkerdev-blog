@@ -14,35 +14,48 @@
 
 <main>
   <section class="panel">
-    <h2>数据源 <span class="hint">抓谁的仓库、抓哪些</span></h2>
-    <div class="row">
-      <label>GitHub 账户
-        <input id="owner" placeholder="larkerdev" autocomplete="off">
-      </label>
-      <label>最多抓几个
-        <input id="limit" type="number" min="1" max="500" value="50">
-      </label>
-    </div>
-    <div class="row">
-      <label class="check"><input id="includeForks" type="checkbox"> 包含 fork</label>
-    </div>
+    <h2>数据源 <span class="hint">按账户抓，或者直接给仓库链接</span></h2>
 
     <div class="seg" id="modeSeg">
-      <button data-mode="all">全部仓库</button>
-      <button data-mode="list">指定清单</button>
-      <button data-mode="repo">单个仓库</button>
+      <button data-mode="account">按账户</button>
+      <button data-mode="url">按仓库链接</button>
     </div>
 
-    <div id="listBox" class="row row-col">
-      <label>仓库清单 <span class="hint">一行一个，留空表示不抓</span>
-        <textarea id="repos" rows="8" spellcheck="false"></textarea>
-      </label>
+    <!-- 账户模式 -->
+    <div id="accountBox">
+      <div class="row">
+        <label>GitHub 账户
+          <input id="owner" placeholder="larkerdev" autocomplete="off">
+        </label>
+        <label>最多抓几个
+          <input id="limit" type="number" min="1" max="500" value="50">
+        </label>
+        <label class="check"><input id="includeForks" type="checkbox"> 包含 fork</label>
+      </div>
+
+      <div class="seg seg-sm" id="scopeSeg">
+        <button data-scope="list">指定清单</button>
+        <button data-scope="all">该账户全部仓库</button>
+      </div>
+
+      <div id="listBox" class="row row-col">
+        <label>仓库清单 <span class="hint">一行一个，只写仓库名，留空表示不抓</span>
+          <textarea id="repos" rows="8" spellcheck="false"></textarea>
+        </label>
+      </div>
     </div>
 
-    <div id="repoBox" class="row">
-      <label>仓库
-        <input id="repo" placeholder="owner/name" autocomplete="off">
-      </label>
+    <!-- 链接模式 -->
+    <div id="urlBox" hidden>
+      <div class="row row-col">
+        <label>仓库链接 <span class="hint">一行一个，可跨账户批量</span>
+          <textarea id="urls" rows="8" spellcheck="false"
+            placeholder="https://github.com/larkerdev/tools-clock
+https://github.com/larkerdev/diandian-games
+owner/name 这种写法也认"></textarea>
+        </label>
+      </div>
+      <p class="hint">支持网页地址、owner/name、git@github.com:owner/name.git；重复的自动去掉。</p>
     </div>
 
     <div class="row">
@@ -59,8 +72,8 @@
   <section class="panel" id="probePanel" hidden>
     <h2>试抓结果 <span class="hint">按资料情况决定抓谁</span></h2>
     <p class="hint" id="probeNote"></p>
-    <div class="actions">
-      <button class="btn btn-ghost" id="fillAll">全部填入清单</button>
+    <div class="actions" id="fillActions">
+      <button class="btn btn-ghost" id="fillAll">全部填入</button>
       <button class="btn btn-ghost" id="fillDocs">只填有 docs 的</button>
       <button class="btn btn-ghost" id="fillReadme">填有文档的（docs 或 README）</button>
     </div>

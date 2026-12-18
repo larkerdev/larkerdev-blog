@@ -19,9 +19,12 @@ DEFAULTS = {
         "repo": "https://github.com/larkerdev",
     },
     "source": {
+        # 两种抓取方式：account=按账户（全部/清单）；url=按仓库链接（可多个，跨账户）
+        "mode": "account",       # account | url
         "owner": "larkerdev",
-        "mode": "list",          # all | list | repo
-        "repos": [],
+        "scope": "list",         # 仅 account 模式：all | list
+        "repos": [],             # account + list 模式用
+        "urls": [],              # url 模式用：github 链接或 owner/name
         "includeForks": False,
         "limit": 50,
         "archive": True,
@@ -29,7 +32,25 @@ DEFAULTS = {
     "build": {"mirrorSpa": True, "autoPush": False},
 }
 
-VALID_MODES = ("all", "list", "repo")
+VALID_MODES = ("account", "url")
+LEGACY_MODES = {"all": ("account", "all"), "list": ("account", "list"), "repo": ("url", "list")}
+
+
+def normalize(cfg):
+    """兼容老配置：mode=all/list/repo → mode=account/url + scope。"""
+    src = cfg.get("source") or {}
+    mode = src.get("mode")
+    if mode in LEGACY_MODES:
+        src["mode"], src["scope"] = LEGACY_MODES[mode]
+    if src.get("mode") not in VALID_MODES:
+        src["mode"] = "account"
+    if src.get("scope") not in ("all", "list"):
+        src["scope"] = "list"
+    src.setdefault("urls", [])
+    if not isinstance(src.get("urls"), list):
+        src["urls"] = []
+    cfg["source"] = src
+    return cfg
 
 
 def _merge(base, over):
@@ -45,9 +66,10 @@ def _merge(base, over):
 def load():
     try:
         with open(PATH, encoding="utf-8") as f:
-            return _merge(DEFAULTS, json.load(f))
+            cfg = _merge(DEFAULTS, json.load(f))
     except (OSError, ValueError):
-        return json.loads(json.dumps(DEFAULTS))
+        cfg = json.loads(json.dumps(DEFAULTS))
+    return normalize(cfg)
 
 
 def save(cfg):

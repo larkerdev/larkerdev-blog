@@ -121,11 +121,21 @@ def run_action(action):
     cmd = list(ACTIONS[action])
     if action in ("sync", "sync-fresh", "probe"):
         src = cfg["source"]
-        cmd += ["--owner", src["owner"], "--limit", str(src["limit"])]
+        cmd += ["--limit", str(src["limit"])]
         if src.get("includeForks"):
             cmd.append("--include-forks")
-        if src.get("mode") == "all":
-            cmd.append("--all")
+        if src.get("mode") == "url":
+            urls = [u for u in (src.get("urls") or []) if u.strip()]
+            if not urls:
+                return None, "还没有仓库链接：在「按仓库链接」里填 github 地址（可多行）"
+            for u in urls:
+                cmd += ["--url", u]
+        else:
+            if not (src.get("owner") or "").strip():
+                return None, "还没有 GitHub 账户：在「按账户」里填用户名"
+            cmd += ["--owner", src["owner"]]
+            if src.get("scope") == "all":
+                cmd.append("--all")
         if action == "sync" and src.get("archive"):
             cmd.append("--archive")
     if action == "publish" and not cfg["build"].get("autoPush", False):
@@ -253,8 +263,10 @@ class Handler(BaseHTTPRequestHandler):
             if mode not in siteconfig.VALID_MODES:
                 self.send_json({"error": f"mode 只能是 {'/'.join(siteconfig.VALID_MODES)}"}, 400)
                 return
-            if isinstance(cfg["source"].get("repos"), str):
-                cfg["source"]["repos"] = [r.strip() for r in cfg["source"]["repos"].splitlines() if r.strip()]
+            for key in ("repos", "urls"):
+                if isinstance(cfg["source"].get(key), str):
+                    cfg["source"][key] = [r.strip() for r in cfg["source"][key].splitlines() if r.strip()]
+            cfg = siteconfig.normalize(cfg)
             siteconfig.save(cfg)
             self.send_json({"ok": True, "config": cfg})
             return

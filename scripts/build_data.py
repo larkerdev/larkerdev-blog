@@ -285,7 +285,7 @@ def build(facts, projects):
     generated = facts.get("generatedAt", "")
 
     meta = {
-        "owner": facts.get("owner", siteconfig.get("source.owner")),
+        "owner": facts.get("owner") or siteconfig.get("source.owner"),
         "site": siteconfig.get("site"),
         "generatedAt": generated,
         "stats": stats,

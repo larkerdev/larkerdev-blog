@@ -6,8 +6,9 @@
     "repo": "https://github.com/larkerdev"
   },
   "source": {
+    "mode": "url",
     "owner": "larkerdev",
-    "mode": "list",
+    "scope": "list",
     "repos": [
       "xiaozhao2027",
       "gongwuyuan2027",
@@ -27,6 +28,7 @@
       "demo_sjz2025",
       "larkerdev.github.io"
     ],
+    "urls": [],
     "includeForks": false,
     "limit": 50,
     "archive": true

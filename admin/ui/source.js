@@ -1,17 +1,21 @@
-// 数据源：账户、模式、清单、试抓
+// 数据源：两种抓取方式（按账户 / 按仓库链接）、试抓、按资料情况回填
 (function () {
   var A = window.Admin;
   var $ = function (id) { return document.getElementById(id); };
-  var mode = 'list';
+  var mode = 'account';     // account | url
+  var scope = 'list';       // account 模式下的范围：all | list
   var probe = null;
 
-  function setMode(next) {
-    mode = next;
+  function paint() {
     Array.prototype.forEach.call($('modeSeg').children, function (b) {
       b.classList.toggle('is-on', b.dataset.mode === mode);
     });
-    $('listBox').hidden = mode !== 'list';
-    $('repoBox').hidden = mode !== 'repo';
+    Array.prototype.forEach.call($('scopeSeg').children, function (b) {
+      b.classList.toggle('is-on', b.dataset.scope === scope);
+    });
+    $('accountBox').hidden = mode !== 'account';
+    $('urlBox').hidden = mode !== 'url';
+    $('listBox').hidden = scope !== 'list';
   }
 
   function fill(cfg) {
@@ -21,22 +25,27 @@
     $('includeForks').checked = !!src.includeForks;
     $('archive').checked = !!src.archive;
     $('repos').value = (src.repos || []).join('\n');
-    setMode(src.mode || 'list');
+    $('urls').value = (src.urls || []).join('\n');
+    mode = src.mode === 'url' ? 'url' : 'account';
+    scope = src.scope === 'all' ? 'all' : 'list';
+    paint();
+  }
+
+  function lines(id) {
+    return $(id).value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
   }
 
   function collect() {
     var src = {
+      mode: mode,
+      scope: scope,
       owner: $('owner').value.trim(),
       limit: parseInt($('limit').value, 10) || 50,
       includeForks: $('includeForks').checked,
       archive: $('archive').checked,
-      repos: $('repos').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean),
-      mode: mode
+      repos: lines('repos'),
+      urls: lines('urls')
     };
-    if (mode === 'repo') {
-      var r = $('repo').value.trim();
-      if (r) src.repos = [r.split('/').pop()];
-    }
     return { source: src };
   }
 
@@ -66,28 +75,44 @@
       ' 个，只有 README ' + onlyReadme + ' 个，两者都没有 ' + none +
       ' 个。只有 README 的按「项目介绍」处理，不当创作记录。';
     $('probeRows').innerHTML = p.repos.map(function (r) {
-      return '<tr><td><code>' + A.esc(r.name) + '</code></td><td>' + cell(r.hasDocs) + '</td><td>' +
+      var full = r.full || ((p.owner ? p.owner + '/' : '') + r.name);
+      return '<tr><td><code>' + A.esc(full) + '</code></td><td>' + cell(r.hasDocs) + '</td><td>' +
         cell(r.hasReadme) + '</td><td class="muted">' + A.esc(r.pushed) + '</td><td class="muted">' +
         (r.size >= 1024 ? (r.size / 1024).toFixed(1) + ' MB' : r.size + ' KB') + '</td><td class="muted">' +
         A.esc(r.desc || '') + '</td><td><button class="btn btn-mini" data-only="' +
-        A.esc(r.name) + '">只抓这个</button></td></tr>';
+        A.esc(full) + '">只抓这个</button></td></tr>';
     }).join('');
   }
 
+  // 回填：账户模式写仓库名；链接模式写完整地址（跨账户也不会串）
   function fillFromProbe(pick) {
     if (!probe || !probe.repos) return;
-    var names = probe.repos.filter(pick).map(function (r) { return r.name; });
-    if (!names.length) { A.toast('没有符合条件的仓库'); return; }
-    setMode('list');
-    $('repos').value = names.join('\n');
-    if (probe.owner) $('owner').value = probe.owner;
-    A.toast('已填入 ' + names.length + ' 个仓库，记得保存');
+    var hit = probe.repos.filter(pick);
+    if (!hit.length) { A.toast('没有符合条件的仓库'); return; }
+    if (mode === 'url') {
+      $('urls').value = hit.map(function (r) {
+        return r.full || ((probe.owner ? probe.owner + '/' : '') + r.name);
+      }).join('\n');
+    } else {
+      $('repos').value = hit.map(function (r) { return r.name; }).join('\n');
+      if (probe.owner) $('owner').value = probe.owner;
+    }
+    A.toast('已填入 ' + hit.length + ' 个仓库，记得保存');
   }
 
   $('modeSeg').addEventListener('click', function (e) {
     var b = e.target.closest('button');
-    if (b) setMode(b.dataset.mode);
+    if (!b) return;
+    mode = b.dataset.mode;
+    paint();
   });
+  $('scopeSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    scope = b.dataset.scope;
+    paint();
+  });
+
   $('saveBtn').addEventListener('click', function () { save(false); });
   $('probeBtn').addEventListener('click', function () {
     $('cfgNote').textContent = '探测中…';
@@ -107,11 +132,12 @@
   }
 
   $('probeRows').addEventListener('click', function (e) {
-    var name = e.target.getAttribute && e.target.getAttribute('data-only');
-    if (!name) return;
-    setMode('repo');
-    $('repo').value = (probe && probe.owner ? probe.owner : $('owner').value) + '/' + name;
-    A.toast('已切到单个仓库，记得保存');
+    var full = e.target.getAttribute && e.target.getAttribute('data-only');
+    if (!full) return;
+    mode = 'url';
+    $('urls').value = full;
+    paint();
+    A.toast('已切到链接模式并填入 ' + full + '，记得保存');
   });
 
   $('fillAll').addEventListener('click', function () { fillFromProbe(function () { return true; }); });

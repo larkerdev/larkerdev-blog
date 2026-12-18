@@ -39,6 +39,7 @@
     </div>
     <div class="actions">
       <button class="btn" id="saveBtn">保存设置</button>
+      <span class="dirty" id="dirtyTag" hidden>未保存修改</span>
       <span class="muted" id="cfgNote"></span>
     </div>
   </section>
@@ -57,6 +58,7 @@
       </label>
     </div>
     <div class="actions">
+      <button class="btn" id="saveBtnHero">保存设置</button>
       <button class="btn btn-ghost" id="previewBtn">看静态首页</button>
       <span class="muted" id="heroNote">这三段写进 site.config，重建一次首页就变；改过任意一项时 live/ 首页也一起同步</span>
     </div>

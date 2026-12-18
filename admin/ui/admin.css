@@ -54,6 +54,8 @@ main { max-width: 1080px; margin: 0 auto; padding: 22px 18px 60px; }
   padding-left: 10px; border-left: 3px solid var(--accent);
 }
 .hint { font: 400 12px/1.4 -apple-system, sans-serif; color: var(--ink-soft); margin-left: 8px; }
+.dirty { font: 500 12px/1.4 -apple-system, sans-serif; color: #b45309; }
+.dirty::before { content: '●'; margin-right: 4px; }
 
 .row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
 .row-col { flex-direction: column; }

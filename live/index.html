@@ -27,17 +27,20 @@
   <section class="hero">
     <p class="eyebrow">实时版 · 页面与数据分离</p>
     <h1>把做过的东西，<br>连同怎么做的，一起留下来。</h1>
-    <p class="lead">这个页面只有骨架：打开后由浏览器读取 <code>data/projects.json</code>，再生成统计、筛选和卡片。
+    <p class="lead">这个页面只有骨架：打开后由浏览器读取 <code>data/projects.json</code>，再生成统计、筛选和卡片 / 列表 / 时间轴三种视图。
       根目录的 <a href="../index.html">静态版本</a> 是同一份数据在构建时写进 HTML 的结果。</p>
     <div class="stats" id="stats"></div>
   </section>
 
   <section class="toolbar">
     <div class="chips" id="chips"></div>
-    <label class="search">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><path d="M13.5 13.5 18 18"></path></svg>
-      <input id="q" type="search" placeholder="搜索项目、技术栈" autocomplete="off">
-    </label>
+    <div class="toolbar-end">
+      <div class="view-switch" id="viewSwitch" role="tablist" aria-label="展示方式"></div>
+      <label class="search">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><path d="M13.5 13.5 18 18"></path></svg>
+        <input id="q" type="search" placeholder="搜索项目、技术栈" autocomplete="off">
+      </label>
+    </div>
   </section>
 
   <p class="filter-note" id="filterNote" hidden></p>
@@ -54,6 +57,7 @@
 </footer>
 
 <script src="../assets/js/live-core.js"></script>
+<script src="../assets/js/views.js"></script>
 <script src="../assets/js/live-list.js"></script>
 </body>
 </html>

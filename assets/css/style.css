@@ -398,3 +398,131 @@ pre.code {
   border-left: 3px solid var(--accent); background: #fdf8ef;
   padding: .6rem .8rem; margin: 0 0 1.2rem; font-size: .9rem; color: var(--ink-soft);
 }
+
+/* ---------- 展示方式切换 ---------- */
+
+.toolbar-end { display: flex; align-items: center; gap: .55rem; }
+
+.view-switch {
+  display: inline-flex; padding: 2px; gap: 2px;
+  border: 1px solid var(--line-strong); border-radius: 999px;
+  background: var(--paper-2);
+}
+.view-btn {
+  font: inherit; font-size: .8rem; line-height: 1.5; white-space: nowrap;
+  color: var(--ink-soft); background: transparent; border: none;
+  padding: .24rem .68rem; border-radius: 999px; cursor: pointer;
+  transition: background .16s ease, color .16s ease;
+}
+.view-btn:hover { color: var(--accent); }
+.view-btn.is-on { background: var(--ink); color: var(--paper-2); }
+.view-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@keyframes viewIn { from { opacity: .3; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.view-enter { animation: viewIn .18s ease both; }
+
+/* ---------- 列表视图 ---------- */
+
+.rows {
+  display: block; background: var(--paper-2);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.row {
+  display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 1rem;
+  padding: 1rem 1.2rem; border-bottom: 1px solid var(--line);
+  transition: background .16s ease;
+}
+.row:last-child { border-bottom: none; }
+.row:hover { background: color-mix(in srgb, var(--paper-3) 55%, var(--paper-2)); color: inherit; }
+.row-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: linear-gradient(155deg, var(--paper-3), var(--paper-2));
+  height: 62px; align-self: start;
+}
+.row-tile em {
+  font-family: var(--serif); font-style: normal; font-size: 1.15rem;
+  letter-spacing: .04em; color: var(--ink);
+}
+.row-tile i { font-style: normal; font-size: .64rem; color: var(--ink-faint); letter-spacing: .02em; }
+.row[data-status="full"] .row-tile { border-color: color-mix(in srgb, var(--green) 30%, var(--line)); }
+.row[data-status="partial"] .row-tile { border-color: color-mix(in srgb, var(--amber) 30%, var(--line)); }
+.row[data-status="missing"] .row-tile { border-color: color-mix(in srgb, var(--accent) 26%, var(--line)); }
+.row-main { display: flex; flex-direction: column; gap: .28rem; min-width: 0; }
+.row-head { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.row-head strong { font-family: var(--serif); font-size: 1.06rem; font-weight: 700; }
+.row-tag {
+  margin: 0; color: var(--ink-soft); font-size: .89rem; line-height: 1.6;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.row-foot {
+  display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: baseline; justify-content: space-between;
+  font-size: .73rem; color: var(--ink-faint);
+}
+.row-stack { display: flex; flex-wrap: wrap; gap: .3rem; }
+.row-stack span { border: 1px solid var(--line); border-radius: 4px; padding: .02rem .35rem; }
+.row-nums { white-space: nowrap; }
+
+/* ---------- 时间轴视图 ---------- */
+
+.timeline { display: block; }
+.tl-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap;
+  margin: 0 0 1.1rem; font-size: .8rem; color: var(--ink-faint);
+}
+.tl-sort { display: inline-flex; padding: 2px; gap: 2px; border: 1px solid var(--line-strong); border-radius: 999px; }
+.tl-sort-btn {
+  font: inherit; font-size: .76rem; color: var(--ink-soft); cursor: pointer;
+  background: transparent; border: none; padding: .18rem .58rem; border-radius: 999px;
+  transition: background .16s ease, color .16s ease;
+}
+.tl-sort-btn.is-on { background: var(--ink); color: var(--paper-2); }
+.tl-year {
+  display: flex; align-items: center; gap: .7rem;
+  margin: 1.5rem 0 .75rem; font-family: var(--serif); font-weight: 700;
+  font-size: 1.12rem; color: var(--ink);
+}
+.tl-year::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.tl-list {
+  list-style: none; margin: 0; padding: 0 0 0 1.15rem;
+  border-left: 1px solid var(--line-strong); display: grid; gap: .85rem;
+}
+.tl-item { position: relative; display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); gap: 1rem; }
+.tl-item::before {
+  content: ""; position: absolute; left: -1.4rem; top: .6rem;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--paper-2); border: 1.5px solid var(--line-strong);
+}
+.tl-item:first-child::before { border-color: var(--accent); background: var(--accent); }
+.tl-item time { font-family: var(--mono); font-size: .76rem; color: var(--ink-faint); padding-top: .18rem; }
+.tl-body {
+  background: var(--paper-2); border: 1px solid var(--line); border-radius: 12px;
+  padding: .72rem .95rem; transition: border-color .16s ease;
+}
+.tl-body:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.tl-link { font-family: var(--serif); font-size: 1rem; font-weight: 650; }
+.tl-tag { margin: .18rem 0 0; font-size: .85rem; line-height: 1.6; color: var(--ink-soft); }
+.tl-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .85rem;
+  margin: .5rem 0 0; font-size: .72rem; color: var(--ink-faint);
+}
+
+@media (max-width: 760px) {
+  .toolbar-end {
+    display: grid; grid-template-columns: auto minmax(0, 1fr);
+    align-items: center; gap: .5rem; width: 100%;
+  }
+  .view-switch { order: -1; }
+  .toolbar-end .search { min-width: 0; }
+  .toolbar-end .search input { width: 100%; }
+  .row { grid-template-columns: 58px minmax(0, 1fr); gap: .75rem; padding: .85rem .9rem; }
+  .row-tile { height: 54px; border-radius: 8px; }
+  .row-tile em { font-size: .98rem; }
+  .row-tile i { font-size: .6rem; }
+  .row-foot { flex-direction: column; align-items: flex-start; gap: .3rem; }
+  .tl-item { grid-template-columns: 1fr; gap: .25rem; }
+  .tl-item::before { top: .35rem; left: -1.2rem; }
+  .tl-list { padding-left: .95rem; }
+  .tl-bar { font-size: .76rem; }
+}

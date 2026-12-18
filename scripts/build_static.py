@@ -85,6 +85,18 @@ def badge(status):
     return f'<span class="badge badge-{status}" title="{html.escape(tip)}">{label}</span>'
 
 
+LISTING_KEYS = ("id", "name", "tagline", "category", "stack", "commits",
+                "first", "last", "docStatus", "contentKind")
+
+
+def listing_json(listing):
+    """给前端三种视图用的最小数据集：嵌在页面里，避免运行时多一次请求。"""
+    slim = [{k: p.get(k) for k in LISTING_KEYS} for p in listing["projects"]]
+    body = json.dumps({"projects": slim}, ensure_ascii=False, separators=(",", ":"))
+    # 防止数据里出现 </script> 提前闭合脚本块
+    return body.replace("<", "\\u003c")
+
+
 def card(p, idx):
     tags = "".join(f"<span>{html.escape(t)}</span>" for t in p.get("stack", []))
     key = (p["name"] + p["tagline"] + p["id"] + " ".join(p.get("stack", []))).lower()
@@ -129,10 +141,13 @@ def build_index(meta, listing):
 
   <section class="toolbar">
     <div class="chips">{chips}</div>
-    <label class="search">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><path d="M13.5 13.5 18 18"></path></svg>
-      <input id="q" type="search" placeholder="搜索项目、技术栈" autocomplete="off">
-    </label>
+    <div class="toolbar-end">
+      <div class="view-switch" id="viewSwitch" role="tablist" aria-label="展示方式"></div>
+      <label class="search">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><path d="M13.5 13.5 18 18"></path></svg>
+        <input id="q" type="search" placeholder="搜索项目、技术栈" autocomplete="off">
+      </label>
+    </div>
   </section>
 
   <p class="filter-note" id="filterNote" hidden></p>
@@ -141,9 +156,11 @@ def build_index(meta, listing):
   </section>
   <p class="empty" id="empty" hidden>没有匹配的项目，换个关键词试试。</p>
 </main>
+<script type="application/json" id="siteData">{listing_json(listing)}</script>
+<script src="assets/js/views.js"></script>
 <script src="assets/js/site.js"></script>
 """ + footer(listing["count"], listing["generatedAt"],
-             '这是构建时渲染的静态版本，卡片已经写进 HTML · <a href="live/index.html">看实时版</a>')
+             '这是构建时渲染的静态版本，卡片已经写进 HTML；开 JS 可切换卡片 / 列表 / 时间轴 · <a href="live/index.html">看实时版</a>')
 
 
 def build_detail(d):

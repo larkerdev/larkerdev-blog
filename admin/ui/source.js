@@ -119,6 +119,17 @@
     }).catch(function (e) { A.toast('保存失败：' + e.message); });
   }
 
+  // 与后端 probe_sig 对应的指纹
+  function sigOf(src) {
+    src = src || {};
+    if (src.mode === 'url') {
+      return 'url:' + (src.urls || []).map(function (x) { return x.trim(); })
+        .filter(Boolean).sort().join(',');
+    }
+    if (src.scope === 'all') return 'account:' + (src.owner || '') + ':all';
+    return 'account:' + (src.owner || '') + ':list:' + (src.repos || []).slice().sort().join(',');
+  }
+
   function cell(v) {
     if (v === true) return '<span class="yes">有</span>';
     if (v === false) return '<span class="no">无</span>';
@@ -128,7 +139,12 @@
   function renderProbe(p) {
     probe = p;
     var panel = $('probePanel');
-    if (!p || !p.repos || !p.repos.length) { panel.hidden = true; return; }
+    if (!p || !p.repos || !p.repos.length) {
+      panel.hidden = true;
+      if ($('probeRows')) $('probeRows').innerHTML = '';
+      if ($('probeNote')) $('probeNote').textContent = '';
+      return;
+    }
     panel.hidden = false;
     var docs = p.repos.filter(function (r) { return r.hasDocs; }).length;
     var onlyReadme = p.repos.filter(function (r) { return r.hasDocs === false && r.hasReadme; }).length;
@@ -203,6 +219,7 @@
 
   $('saveBtn').addEventListener('click', function () { save(false); });
   $('probeBtn').addEventListener('click', function () {
+    renderProbe(null);                 // 旧结果先清掉，等这次跑完再显示
     $('cfgNote').textContent = '探测中…';
     save(true).then(function () {
       return A.api('/api/run', { action: 'probe' });
@@ -215,7 +232,10 @@
     A.api('/api/job?id=' + id + '&since=0').then(function (j) {
       if (j.status === 'running') { setTimeout(function () { waitProbe(id); }, 800); return; }
       $('cfgNote').textContent = j.status === 'done' ? '' : '探测' + (j.status === 'failed' ? '失败' : '结束') + '，看「运行」页日志';
-      A.api('/api/probe').then(renderProbe);
+      A.api('/api/probe').then(function (p) {
+        if (p && p.sig && p.sig !== sigOf(collect().source)) renderProbe(null);
+        else renderProbe(p);
+      });
     }).catch(function (e) { $('cfgNote').textContent = '读取结果失败：' + e.message; });
   }
 
@@ -236,7 +256,9 @@
 
   A.loadState().then(function (s) {
     fill(s.config);
-    renderProbe(s.probe);
+    // 配置改过（模式/账户/仓库集合变了）就不再显示上一轮的探测结果
+    if (s.probe && s.probe.sig && s.probe.sig !== sigOf(s.config.source)) renderProbe(null);
+    else renderProbe(s.probe);
     var owner = $('owner').value.trim();
     if (owner) {
       // 有缓存就直接显示，不额外消耗 API

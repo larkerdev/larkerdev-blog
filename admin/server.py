@@ -119,6 +119,13 @@ def run_action(action):
         return None, f"未知动作 {action}"
     cfg = siteconfig.load()
     cmd = list(ACTIONS[action])
+    if action == "probe":
+        # 先清掉上一次的探测结果：宁可空着，也不要让人看到过期数据
+        try:
+            os.remove(os.path.join(ROOT, ".cache", "probe.json"))
+        except OSError:
+            pass
+
     if action in ("sync", "sync-fresh", "probe"):
         src = cfg["source"]
         cmd += ["--limit", str(src["limit"])]

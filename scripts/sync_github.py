@@ -397,6 +397,16 @@ def parse_args(argv):
     return opts
 
 
+def probe_sig(opts):
+    """给这轮探测打个指纹：模式或仓库集合一变，旧的探测结果就不该再显示。"""
+    if opts["mode"] == "url":
+        items = [x.strip() for x in (opts["urls"] or opts["repos"]) if x.strip()]
+        return "url:" + ",".join(sorted(items))
+    if opts["scope"] == "all":
+        return f"account:{opts['owner']}:all"
+    return f"account:{opts['owner']}:list:" + ",".join(sorted(opts["repos"]))
+
+
 def probe_main(opts):
     if opts["mode"] == "url":
         rows = probe_repos(opts["urls"] or opts["repos"])
@@ -416,8 +426,8 @@ def probe_main(opts):
         print("只有 README：" + "、".join(only_readme))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(os.path.join(ROOT, ".cache", "probe.json"), "w") as f:
-        json.dump({"owner": opts["owner"], "mode": opts["mode"], "repos": rows},
-                  f, ensure_ascii=False, indent=1)
+        json.dump({"owner": opts["owner"], "mode": opts["mode"], "sig": probe_sig(opts),
+                   "repos": rows}, f, ensure_ascii=False, indent=1)
 
 
 def names_main(opts):

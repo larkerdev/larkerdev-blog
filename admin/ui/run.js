@@ -56,8 +56,40 @@
     });
   }
 
+  // 危险动作先确认：覆盖式同步会清掉现有仓库记录，发布是对外可见的
+  function confirmFor(action) {
+    var cfg = (A.state() && A.state().config) || {};
+    var merge = (cfg.source && cfg.source.merge) || 'replace';
+    if ((action === 'sync' || action === 'sync-fresh') && merge === 'replace') {
+      return A.confirm({
+        title: '按「覆盖」方式同步？',
+        html: '覆盖会把 <code>data/github.json</code> 里现有的仓库记录<b>全部清掉</b>，只保留这次抓到的仓库。' +
+          '<br>手写的创作记录（<code>docs/projects/*.md</code>）不受影响。' +
+          '<br>原数据会先备份到 <code>.cache/github.bak.json</code>，需要时可以还原。' +
+          '<br><br>想改成增量的话，去「数据源」把写入方式换成「更新」或「追加」。',
+        ok: '覆盖并同步',
+        danger: true
+      });
+    }
+    if (action === 'publish') {
+      var auto = !!(cfg.build && cfg.build.autoPush);
+      return A.confirm({
+        title: '发布到 main？',
+        html: '会把当前产物推到 <code>main</code> 分支，GitHub Pages 随后对外更新，访客立刻能打开。' +
+          (auto ? '' : '<br>当前 <code>build.autoPush</code> 关闭：只提交到本地 main，不推送远端。') +
+          '<br><br>确定要发布吗？',
+        ok: '发布',
+        danger: true
+      });
+    }
+    return Promise.resolve(true);
+  }
+
   document.querySelectorAll('[data-act]').forEach(function (b) {
-    b.addEventListener('click', function () { run(b.dataset.act); });
+    b.addEventListener('click', function () {
+      var act = b.dataset.act;
+      confirmFor(act).then(function (ok) { if (ok) run(act); });
+    });
   });
   $('cancelBtn').addEventListener('click', function () {
     A.api('/api/job/cancel', {}).catch(function () {});

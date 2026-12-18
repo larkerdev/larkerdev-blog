@@ -125,6 +125,42 @@
     toastTimer = setTimeout(function () { el.classList.remove('is-on'); }, 3200);
   }
 
+  // 危险动作的二次确认：返回 Promise，确认 true / 取消 false
+  function confirmBox(opts) {
+    opts = opts || {};
+    return new Promise(function (resolve) {
+      var wrap = document.createElement('div');
+      wrap.className = 'modal';
+      wrap.innerHTML =
+        '<div class="modal-panel" role="dialog" aria-modal="true">' +
+        '<h3>' + esc(opts.title || '确认') + '</h3>' +
+        '<div class="modal-body">' + (opts.html || esc(opts.message || '')) + '</div>' +
+        '<div class="modal-actions">' +
+        '<button class="btn btn-ghost" data-no>' + esc(opts.cancel || '取消') + '</button>' +
+        '<button class="btn ' + (opts.danger ? 'btn-warn' : '') + '" data-yes>' +
+        esc(opts.ok || '确定') + '</button>' +
+        '</div></div>';
+      function close(v) {
+        wrap.remove();
+        document.removeEventListener('keydown', onKey);
+        resolve(v);
+      }
+      function onKey(e) {
+        if (e.key === 'Escape') close(false);
+        if (e.key === 'Enter') close(true);
+      }
+      wrap.addEventListener('click', function (e) {
+        if (e.target === wrap) return close(false);
+        if (e.target.closest('[data-no]')) return close(false);
+        if (e.target.closest('[data-yes]')) return close(true);
+      });
+      document.addEventListener('keydown', onKey);
+      document.body.appendChild(wrap);
+      var yes = wrap.querySelector('[data-yes]');
+      if (yes) yes.focus();
+    });
+  }
+
   // 任务运行中，在「运行」导航上加个点，切页也能看到
   function markRunning(job) {
     var link = document.querySelector('.tabs a[href="/admin/run"]');
@@ -179,6 +215,7 @@
     esc: esc,
     offline: offline,
     toast: toast,
+    confirm: confirmBox,
     loadState: loadState,
     saveConfig: saveConfig,
     state: function () { return cached; },

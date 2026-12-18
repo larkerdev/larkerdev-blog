@@ -248,3 +248,27 @@ textarea { resize: vertical; font-family: ui-monospace, "SF Mono", Menlo, monosp
   font-size: 14px; line-height: 1; padding: 0 2px;
 }
 .chip button:hover { color: var(--accent, #8c2f27); }
+
+/* 危险动作的二次确认 */
+.modal {
+  position: fixed; inset: 0; z-index: 90;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  background: rgba(28, 24, 20, .42);
+  backdrop-filter: blur(2px);
+}
+.modal-panel {
+  width: min(480px, 100%);
+  background: var(--panel, #fffdf8);
+  border: 1px solid var(--line, #e6ddcd);
+  border-radius: 14px;
+  padding: 20px 22px 16px;
+  box-shadow: 0 18px 48px rgba(40, 30, 18, .22);
+}
+.modal-panel h3 { margin: 0 0 10px; font-size: 17px; }
+.modal-body { font-size: 14px; line-height: 1.75; color: var(--ink, #2c2622); }
+.modal-body code {
+  background: rgba(140, 47, 39, .07); padding: 1px 4px; border-radius: 4px;
+  font-size: 12.5px;
+}
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }

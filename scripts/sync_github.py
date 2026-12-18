@@ -549,6 +549,13 @@ def main():
             data[key] = {"repo": f"{o}/{name}", "error": str(e)}
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    # 覆盖是破坏性写入：先留一份旧的，误操作还能捡回来
+    if merge == "replace" and old_projects and os.path.exists(OUT):
+        bak = os.path.join(ROOT, ".cache", "github.bak.json")
+        os.makedirs(os.path.dirname(bak), exist_ok=True)
+        shutil.copy2(OUT, bak)
+        print(f"覆盖前已备份现有 {len(old_projects)} 个仓库 → {os.path.relpath(bak, ROOT)}")
+
     now_sources = ["%s/%s" % t for t in targets]
     merged = merge_projects(old, data, merge, now_sources)
     merged["generatedAt"] = subprocess.run(["date", "+%Y-%m-%d %H:%M"],

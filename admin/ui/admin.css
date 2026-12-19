@@ -334,3 +334,44 @@ textarea { resize: vertical; font-family: ui-monospace, "SF Mono", Menlo, monosp
   .stories { grid-template-columns: 1fr; }
   .story-list { max-height: 40vh; }
 }
+
+/* ---------- 站点设置 · 主题选择 ---------- */
+.theme-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.theme-pick {
+  display: grid; gap: 3px; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+}
+.theme-pick:hover { border-color: #c9bda9; }
+.theme-pick.is-on { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(164, 64, 47, .12); }
+.theme-pick strong { font-size: 14px; }
+.theme-pick em { font-style: normal; font-size: 12px; color: var(--ink-soft); line-height: 1.5; }
+/* 缩略图：一个小页面的样子（导航条 + 标题两行 + 三张卡） */
+.tp { position: relative; display: block; height: 56px; margin-bottom: 6px; border-radius: 4px; overflow: hidden; }
+.tp::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px;
+  background: var(--tp-line); border-bottom: 1px solid var(--tp-line);
+}
+.tp::after {
+  content: ""; position: absolute; left: 8px; top: 14px; width: 62%; height: 14px;
+  background:
+    linear-gradient(var(--tp-ink), var(--tp-ink)) 0 0 / 100% 5px no-repeat,
+    linear-gradient(var(--tp-ink), var(--tp-ink)) 0 9px / 76% 5px no-repeat;
+  opacity: .8;
+}
+.tp i {
+  position: absolute; bottom: 6px; width: 26%; height: 13px; border-radius: 2px;
+  background: var(--tp-card); border: 1px solid var(--tp-line);
+}
+.tp i:nth-child(1) { left: 8px; }
+.tp i:nth-child(2) { left: 37%; }
+.tp i:nth-child(3) { left: 66%; }
+.tp i:nth-child(4) { display: none; }
+
+.tp-paper { background: #f6f2ea; --tp-line: #e3dacc; --tp-ink: #201d19; --tp-card: #fffdf8; }
+.tp-minimal { background: #fff; --tp-line: #e6e6e3; --tp-ink: #15161a; --tp-card: #ffffff; }
+.tp-minimal i { border-radius: 1px; }
+.tp-magazine { background: #faf6ee; --tp-line: #e2d8c7; --tp-ink: #171512; --tp-card: #faf6ee; }
+.tp-magazine i { border-radius: 0; border-top: 2px solid #1f3a2e; }
+.tp-night { background: #12141a; --tp-line: #2b303a; --tp-ink: #e9eef6; --tp-card: #1a1d24; }
+
+@media (max-width: 640px) { .theme-picks { grid-template-columns: 1fr; } }

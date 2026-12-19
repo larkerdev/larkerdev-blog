@@ -14,6 +14,7 @@
     $('eyebrow').value = s.eyebrow || '';
     $('heroTitle').value = s.heroTitle || '';
     $('heroLead').value = s.heroLead || '';
+    pickTheme(s.theme || 'paper');
     $('cfgJson').textContent = JSON.stringify(cfg, null, 2);
   }
 
@@ -28,7 +29,8 @@
         repo: $('repoUrl').value.trim(),
         eyebrow: $('eyebrow').value.trim(),
         heroTitle: $('heroTitle').value.replace(/\s+$/, ''),
-        heroLead: $('heroLead').value.trim()
+        heroLead: $('heroLead').value.trim(),
+        theme: pickedTheme
       }
     };
   }
@@ -41,9 +43,11 @@
       A.toast('已保存，构建后生效');
       $('cfgNote').textContent = '已保存 ' + new Date().toLocaleTimeString();
       $('heroNote').textContent = '已保存 ' + new Date().toLocaleTimeString() + '，三块首屏文案已写进 site.config';
+      $('themeNote').textContent = '已保存 ' + new Date().toLocaleTimeString() + '，重建静态页后默认风格生效';
       setTimeout(function () {
         $('cfgNote').textContent = '';
         $('heroNote').textContent = '这三段写进 site.config，重建一次首页就变；改过任意一项时 live/ 首页也一起同步';
+        $('themeNote').textContent = '保存后重建一次静态页，线上默认就是这套；访客的选择记在自己浏览器里';
       }, 4000);
     }).catch(function (e) { A.toast('保存失败：' + e.message); });
   }
@@ -53,7 +57,7 @@
     if (tag) tag.hidden = !on;
   }
 
-  ['saveBtn', 'saveBtnHero'].forEach(function (id) {
+  ['saveBtn', 'saveBtnHero', 'saveBtnTheme'].forEach(function (id) {
     var b = $(id);
     if (b) b.addEventListener('click', save);
   });
@@ -63,7 +67,7 @@
   });
 
   $('previewBtn').addEventListener('click', function () {
-    window.open('/', '_blank');
+    window.open('/index.html', '_blank');
   });
 
   $('copyCfg').addEventListener('click', function () {
@@ -84,7 +88,32 @@
     }
   });
 
-  // Tab：站点信息 / 首页首屏 / 当前配置。地址栏带 #hero 这类锚点，刷新不会跳回第一页
+
+  // 主题：四张卡选一张，选中即高亮；预览会带上 ?theme= 打开静态首页
+  var pickedTheme = 'paper';
+  var THEME_KEYS = ['paper', 'minimal', 'magazine', 'night'];
+
+  function pickTheme(k) {
+    pickedTheme = THEME_KEYS.indexOf(k) >= 0 ? k : 'paper';
+    Array.prototype.forEach.call(document.querySelectorAll('#themePicks .theme-pick'), function (b) {
+      var on = b.getAttribute('data-theme-k') === pickedTheme;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  document.getElementById('themePicks').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-theme-k]');
+    if (!b) return;
+    pickTheme(b.getAttribute('data-theme-k'));
+    dirty(true);
+  });
+
+  document.getElementById('themePreview').addEventListener('click', function () {
+    window.open('/index.html?theme=' + encodeURIComponent(pickedTheme), '_blank');
+  });
+
+  // Tab：站点信息 / 首页首屏 / 主题风格 / 当前配置。地址栏带 #hero 这类锚点，刷新不会跳回第一页
   var TAB_KEY = 'site.tab';
   function showTab(name) {
     if (!document.querySelector('.tab-pane[data-pane="' + name + '"]')) name = 'brand';

@@ -83,6 +83,7 @@ def site_payload():
         "eyebrow": SITE.get("eyebrow") or "",
         "heroTitle": SITE.get("heroTitle") or "",
         "heroLead": SITE.get("heroLead") or "",
+        "theme": theme_key(),
         "mode": src.get("mode") or "account",
         "owner": owner,
         "ownerLabel": owner if src.get("mode") != "url" else f"{len(src.get('urls') or [])} 个仓库",
@@ -200,15 +201,26 @@ def make_og_cover():
     return "assets/img/og-cover.png"
 
 
+THEME_KEYS = ("paper", "minimal", "magazine", "night")
+THEME_COLOR = {"paper": "#f6f2ea", "minimal": "#ffffff", "magazine": "#faf6ee", "night": "#12141a"}
+
+
+def theme_key():
+    """站点默认主题：配置里写什么用什么，写错了退回纸墨。"""
+    t = (SITE.get("theme") or "").strip()
+    return t if t in THEME_KEYS else "paper"
+
+
 def head(title, desc, prefix=""):
+    t = theme_key()
     return f"""<!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="{t}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
-<meta name="theme-color" content="#f6f2ea">
+<meta name="theme-color" content="{THEME_COLOR[t]}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{html.escape(SITE.get('title') or '')}">
 <meta property="og:title" content="{html.escape(title)}">
@@ -220,6 +232,7 @@ def head(title, desc, prefix=""):
 <meta name="twitter:image" content="{html.escape(site_base() + 'assets/img/og-cover.png') if site_base() else prefix + 'assets/img/og-cover.png'}">
 <link rel="icon" href="{prefix}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{prefix}assets/css/style.css">
+<script src="{prefix}assets/js/theme.js"></script>
 </head>
 <body>"""
 
@@ -576,6 +589,17 @@ def sync_live_pages():
 
         # GitHub 链接也留给运行时按 data/site.json 填，骨架里不放账户地址
 
+        # 默认主题写进 html 标签，并补上切换脚本：不写死任何颜色
+        t = theme_key()
+
+        def set_theme(m):
+            attrs = re.sub(r'\sdata-theme="[^"]*"', "", m.group(1))
+            return f'<html{attrs} data-theme="{t}">'
+
+        out = re.sub(r"<html([^>]*)>", set_theme, out, count=1)
+        if "assets/js/theme.js" not in out and "</head>" in out:
+            out = out.replace("</head>", '  <script src="../assets/js/theme.js"></script>\n</head>', 1)
+
         if out != src:
             with open(path, "w", encoding="utf-8") as f:
                 f.write(out)
@@ -646,7 +670,7 @@ def main():
         built.append(rel)
 
     # 首屏三行来自配置，关于页正文来自 content/，都要进指纹，否则改文案不会重建
-    hero_cfg = {k: SITE.get(k) for k in ("eyebrow", "heroTitle", "heroLead", "brand", "suffix", "mark", "repo")}
+    hero_cfg = {k: SITE.get(k) for k in ("eyebrow", "heroTitle", "heroLead", "brand", "suffix", "mark", "repo", "theme")}
     make_og_cover()
     emit("index.html", build_index(meta, listing), fingerprint([meta, listing, hero_cfg]))
     emit("404.html", build_404(listing), fingerprint([SITE, listing.get("count")]))

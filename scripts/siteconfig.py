@@ -20,6 +20,8 @@ DEFAULTS = {
         "mark": "记",
         "description": "GitHub 项目索引与创作过程记录。",
         "repo": "https://github.com/larkerdev",
+        # 前端默认风格：paper 纸墨 / minimal 素白 / magazine 杂志 / night 暗夜
+        "theme": "paper",
         # 首页首屏：眉标 / 大标题 / 摘要。大标题里换行=分行；摘要可用 {brand} 占位
         "eyebrow": "2024 — 2026 · 项目手记",
         "heroTitle": "把做过的东西，\n连同怎么做的，一起留下来。",
@@ -42,6 +44,7 @@ DEFAULTS = {
     "build": {"mirrorSpa": True, "autoPush": False},
 }
 
+VALID_THEMES = ("paper", "minimal", "magazine", "night")
 VALID_MODES = ("account", "url")
 VALID_MERGES = ("replace", "update", "append")
 MERGE_LABEL = {"replace": "覆盖", "update": "更新", "append": "追加"}
@@ -64,6 +67,10 @@ def normalize(cfg):
     if src.get("merge") not in VALID_MERGES:
         src["merge"] = "replace"
     cfg["source"] = src
+    site = cfg.get("site") or {}
+    if site.get("theme") not in VALID_THEMES:
+        site["theme"] = "paper"
+    cfg["site"] = site
     return cfg
 
 

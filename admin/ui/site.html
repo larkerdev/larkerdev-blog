@@ -18,6 +18,7 @@
     <div class="seg tabs" id="siteTabs">
       <button data-tab="brand" class="is-on">站点信息</button>
       <button data-tab="hero">首页首屏</button>
+      <button data-tab="theme">主题风格</button>
       <button data-tab="raw">当前配置</button>
     </div>
 
@@ -68,6 +69,38 @@
       <button class="btn" id="saveBtnHero">保存首屏</button>
       <button class="btn btn-ghost" id="previewBtn">看静态首页</button>
       <span class="muted" id="heroNote">这三段写进 site.config，重建一次首页就变；改过任意一项时 live/ 首页也一起同步</span>
+    </div>
+    </div>
+
+
+    <div class="tab-pane" data-pane="theme" hidden>
+    <p class="tab-lead">四套风格：配色、字体、卡片形状和栅格一起换。这里定的是默认值，访客也能在页面右上角自己切。</p>
+    <div class="theme-picks" id="themePicks">
+      <button type="button" class="theme-pick" data-theme-k="paper">
+        <span class="tp tp-paper"><i></i><i></i><i></i><i></i></span>
+        <strong>纸墨</strong>
+        <em>暖纸底色、宋体标题，圆角卡片</em>
+      </button>
+      <button type="button" class="theme-pick" data-theme-k="minimal">
+        <span class="tp tp-minimal"><i></i><i></i><i></i><i></i></span>
+        <strong>素白</strong>
+        <em>无阴影、细线分格，宽屏四列更紧凑</em>
+      </button>
+      <button type="button" class="theme-pick" data-theme-k="magazine">
+        <span class="tp tp-magazine"><i></i><i></i><i></i><i></i></span>
+        <strong>杂志</strong>
+        <em>大字标题、双栏，首条整行放大</em>
+      </button>
+      <button type="button" class="theme-pick" data-theme-k="night">
+        <span class="tp tp-night"><i></i><i></i><i></i><i></i></span>
+        <strong>暗夜</strong>
+        <em>深色底、青色高亮，夜间阅读</em>
+      </button>
+    </div>
+    <div class="actions">
+      <button class="btn" id="saveBtnTheme">保存默认风格</button>
+      <button class="btn btn-ghost" id="themePreview">预览选中的风格</button>
+      <span class="muted" id="themeNote">保存后重建一次静态页，线上默认就是这套；访客的选择记在自己浏览器里</span>
     </div>
     </div>
 
